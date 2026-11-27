@@ -707,7 +707,7 @@ Other Args
     end
 
     CDoom.find_response_file
-
+    
     CDoom.identify_version
 
     Doocr.modifiedgame = 0

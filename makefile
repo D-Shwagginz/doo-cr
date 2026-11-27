@@ -58,7 +58,7 @@ else ifeq ($(DETECTED_OS),macOS)
 	AMMAKE := make
 	RLOUT := libraylib.6.0.0.dylib
 	AMOUT := libADLMIDI.1.6.3.dylib
-	CHANGE_LIB_NAMES := install_name_tool -change "@rpath/libADLMIDI.1.$(LIB_EXT)" "./libADLMIDI.$(LIB_EXT)" $(OUTDIR)/$(EXEC) && install_name_tool -change "@rpath/libraylib.600.$(LIB_EXT)" "./libraylib.$(LIB_EXT)" $(OUTDIR)/$(EXEC)
+	CHANGE_LIB_NAMES := install_name_tool -change "@rpath/libADLMIDI.1.$(LIB_EXT)" "@rpath/libADLMIDI.$(LIB_EXT)" $(OUTDIR)/$(EXEC) && install_name_tool -change "@rpath/libraylib.600.$(LIB_EXT)" "@rpath/libraylib.$(LIB_EXT)" $(OUTDIR)/$(EXEC) && install_name_tool -add_rpath "@executable_path/../Frameworks/" $(OUTDIR)/$(EXEC)
 	CRYSTAL_LIBS :=
 endif
 
@@ -72,7 +72,21 @@ all: prereq libraylib.$(LIB_EXT) libADLMIDI.$(LIB_EXT) $(addprefix $(OUTDIR)/,$(
 	cp -f libADLMIDI.$(LIB_EXT) $(OUTDIR)
 
 	$(CHANGE_LIB_NAMES)
-	
+
+# Package Doo-cr
+ifeq ($(DETECTED_OS),macOS)
+	cp -Rf ./rsrc/doo-cr.app ./bin/
+	cp -f libraylib.dylib ./bin/doo-cr.app/Contents/Frameworks/
+	cp -f libADLMIDI.dylib ./bin/doo-cr.app/Contents/Frameworks/
+	cp -f ./bin/doo-cr ./bin/doo-cr.app/Contents/MacOS/doo-cr_bin
+	chmod +x "./bin/doo-cr.app/Contents/MacOS/doo-cr_bin"
+	chmod +x "./bin/doo-cr.app/Contents/MacOS/doo-cr"
+	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr_bin
+	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr
+
+
+endif
+
 clean:
 	rm -rf raylib
 	rm -rf libADLMIDI

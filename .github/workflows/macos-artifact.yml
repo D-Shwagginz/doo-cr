@@ -19,7 +19,7 @@ jobs:
         run: |
           mkdir -p dist
           cp DOOM1.WAD bin
-          cp bin/* dist/
+          cp -R bin/doo-cr.app dist/
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
