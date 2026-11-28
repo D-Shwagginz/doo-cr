@@ -84,10 +84,6 @@ fun doom_fprint(handle : Void*, str : UInt8*) : Int32
   Doocr.doom_fprint(handle, str)
 end
 
-fun doom_tick_midi : LibC::ULongLong
-  Doocr.doom_tick_midi
-end
-
 fun doom_get_sound_buffer : Int16*
   Doocr.doom_get_sound_buffer
 end
@@ -645,10 +641,6 @@ end
 
 fun i_qry_song_playing = I_QrySongPlaying(handle : LibC::Int) : LibC::Int
   Doocr.i_qry_song_playing(handle)
-end
-
-fun i_tick_song = I_TickSong : LibC::ULongLong
-  Doocr.i_tick_song
 end
 
 fun i_tactile = I_Tactile(on : LibC::Int, off : LibC::Int, total : LibC::Int)

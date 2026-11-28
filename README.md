@@ -19,7 +19,7 @@ Demo Tests<br>
 - Extra in-game settings
 - Bug fixes and little additions <sup>[ask me about them!](mailto:devin@shwaggi.nz)</sup>
 - A handful of limits removed
-- .MIDI (as opposed to .MUS) music support
+- .MIDI and .MUS music support
 - Command line args (see below)
 - A scary look into what very unsafe low level Crystal code looks like!
 - Somewhat compatible demo playback

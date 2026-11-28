@@ -3227,8 +3227,6 @@ lib CDoom
   # See above (register), then think backwards
   fun i_unregister_song = I_UnRegisterSong(handle : LibC::Int)
 
-  # Get next MIDI message
-  fun i_tick_song = I_TickSong : LibC::ULongLong
 
   # __P_INTER__
 

@@ -151,7 +151,7 @@ module Doocr
   @@audio_stream : RAudio::AudioStream?
   @@adl_player : ADLMIDI::Player*?
   @@music_stream : RAudio::AudioStream?
-  @@last_time = 0
+  @@last_time = 0.0
   @@music_buffer = Pointer(Int16).null
   @@midi_tick_accumulator = 0.0
 

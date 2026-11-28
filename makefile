@@ -1,6 +1,6 @@
 # Copyright (C) 2026 Devin Shwagginz
 
-CRYSTAL_FLAGS := -DRANGECHECK -DPRECOMPUTED
+CRYSTAL_FLAGS := -DRANGECHECK -DPRECOMPUTED --release
 EXEC := doo-cr
 OUTDIR := ./bin
 
@@ -83,8 +83,6 @@ ifeq ($(DETECTED_OS),macOS)
 	chmod +x "./bin/doo-cr.app/Contents/MacOS/doo-cr"
 	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr_bin
 	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr
-
-
 endif
 
 clean:
