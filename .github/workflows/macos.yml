@@ -18,5 +18,5 @@ jobs:
           mv ./DOOM1.WAD ./bin/
           cd bin/doo-cr.app/Contents/Resources
           ../MacOS/doo-cr_bin -timedemo demo1 -headless
-          ./MacOS/doo-cr_bin -timedemo demo2 -headless
-          ./MacOS/doo-cr_bin -timedemo demo3 -headless
+          ../MacOS/doo-cr_bin -timedemo demo2 -headless
+          ../MacOS/doo-cr_bin -timedemo demo3 -headless
