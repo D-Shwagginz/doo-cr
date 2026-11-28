@@ -16,7 +16,7 @@ jobs:
       - name: Run Demos
         run: |
           mv ./DOOM1.WAD ./bin/
-          cd bin
-          ./doo-cr -timedemo demo1 -headless
-          ./doo-cr -timedemo demo2 -headless
-          ./doo-cr -timedemo demo3 -headless
+          cd bin/doo-cr.app/Contents/Resources
+          ../MacOS/doo-cr_bin -timedemo demo1 -headless
+          ./MacOS/doo-cr_bin -timedemo demo2 -headless
+          ./MacOS/doo-cr_bin -timedemo demo3 -headless
