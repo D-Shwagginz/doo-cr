@@ -50,7 +50,7 @@ else ifeq ($(DETECTED_OS),Linux)
 	CHANGE_LIB_NAMES := patchelf --replace-needed libADLMIDI.$(LIB_EXT).1 ./libADLMIDI.$(LIB_EXT) $(OUTDIR)/$(EXEC) && patchelf --replace-needed libraylib.$(LIB_EXT).600 ./libraylib.$(LIB_EXT) $(OUTDIR)/$(EXEC) 
 	CRYSTAL_LIBS :=
 	PREREQS := sudo apt update && \
-	sudo apt install git make curl libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev xorg-dev && \
+	sudo apt install git make curl libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev xserver-xorg-dev && \
 	curl -fsSL https://crystal-lang.org/install.sh | sudo bash
 else ifeq ($(DETECTED_OS),macOS)
 	LIB_EXT := dylib
