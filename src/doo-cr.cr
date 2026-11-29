@@ -53,7 +53,7 @@ module Doocr
   @@sres_x = 320
   @@sres_y = 240
 
-  CrymbleUI.run(Doocr::LaunchApp.new)
+  CrymbleUI.run(Doocr::LaunchApp.new) unless ARGV.includes?("-nolaunch")
 
   # Create seperate thread so audio updates seperately from game code
   unless ARGV.includes?("-headless") || ARGV.includes?("-nosound")
@@ -133,4 +133,6 @@ Fiber::ExecutionContext.default.resize(1)
 MAIN_THREAD = Thread.current
 
 # Make it happen!
+until (ARGV.includes?("-headless") || ARGV.includes?("-nosound")) || RAudio.audio_device_ready?
+end
 Doocr.doom_init

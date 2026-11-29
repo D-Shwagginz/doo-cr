@@ -15,9 +15,25 @@ end
 
 module Doocr
   class LaunchApp < CrymbleUI::App
+    state fastmonsters : Bool = false
+
     def build : CrymbleUI::Widget
-      window("Hello", 400, 200) do
-        text("Hello, CrymbleUI!")
+      window("Doocr Launcher", 400, 200) do
+        menubar do
+          menu("Settings") do
+            scroll_view do
+              vstack do
+                checkbox("Fast Monsters", fastmonsters)
+              end
+            end
+          end
+        end
+
+        button("Start with Parms") do
+          ARGV << "-fast" if fastmonsters
+
+          quit
+        end
       end
     end
   end

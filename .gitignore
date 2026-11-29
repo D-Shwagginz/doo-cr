@@ -6,7 +6,8 @@
 *.DS_Store
 /raylib/
 /libADLMIDI/
-*.dylib
+libADLMIDI.dylib
+libraylib.dylib
 *.dll
 *.so
 *.lock
