@@ -54,25 +54,19 @@ else ifeq ($(DETECTED_OS),Linux)
 	AMMAKE := make
 	RLOUT := libraylib.so.6.0.0
 	AMOUT := libADLMIDI.so.1.6.3
-	CRYMBLE_LIBS := ./rsrc/crymble/sfml3/lib/linux/libsfml-graphics.so \
-	./rsrc/crymble/sfml3/lib/linux/libsfml-window.so \
-	./rsrc/crymble/sfml3/lib/linux/libsfml-system.so \
-	./rsrc/crymble/csfml3/lib/linux/libcsfml-graphics.so \
-	./rsrc/crymble/csfml3/lib/linux/libcsfml-window.so \
-	./rsrc/crymble/csfml3/lib/linux/libcsfml-system.so
+	CRYMBLE_LIBS := ./rsrc/crymble/sfml3/lib/linux/libsfml-graphics.so.3.0 \
+	./rsrc/crymble/sfml3/lib/linux/libsfml-window.so.3.0 \
+	./rsrc/crymble/sfml3/lib/linux/libsfml-system.so.3.0 \
+	./rsrc/crymble/csfml3/lib/linux/libcsfml-graphics.so.3.0 \
+	./rsrc/crymble/csfml3/lib/linux/libcsfml-window.so.3.0 \
+	./rsrc/crymble/csfml3/lib/linux/libcsfml-system.so.3.0
 	CHANGE_LIB_NAMES := patchelf --replace-needed libADLMIDI.$(LIB_EXT).1 ./libADLMIDI.$(LIB_EXT) $(OUTDIR)/$(EXEC) && \
-	patchelf --replace-needed libraylib.$(LIB_EXT).600 ./libraylib.$(LIB_EXT) $(OUTDIR)/$(EXEC) && \
-	patchelf --replace-needed libsfml-graphics.$(LIB_EXT).3.0.0 ./libsfml-graphics.$(LIB_EXT) $(OUTDIR)/$(EXEC) && \
-	patchelf --replace-needed libsfml-window.$(LIB_EXT).3.0.0 ./libsfml-window.$(LIB_EXT) $(OUTDIR)/$(EXEC) && \
-	patchelf --replace-needed libsfml-system.$(LIB_EXT).3.0.0 ./libsfml-system.$(LIB_EXT) $(OUTDIR)/$(EXEC) && \
-	patchelf --replace-needed libcsfml-graphics.$(LIB_EXT).3.0.0 ./libcsfml-graphics.$(LIB_EXT) $(OUTDIR)/$(EXEC) && \
-	patchelf --replace-needed libcsfml-window.$(LIB_EXT).3.0.0 ./libcsfml-window.$(LIB_EXT) $(OUTDIR)/$(EXEC) && \
-	patchelf --replace-needed libcsfml-system.$(LIB_EXT).3.0.0 ./libcsfml-system.$(LIB_EXT) $(OUTDIR)/$(EXEC)
+	patchelf --replace-needed libraylib.$(LIB_EXT).600 ./libraylib.$(LIB_EXT) $(OUTDIR)/$(EXEC)
 	CRYSTAL_LIBS :=
 	PREREQS := sudo apt update && \
 	sudo apt install git make curl libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev xserver-xorg-dev && \
 	curl -fsSL https://crystal-lang.org/install.sh | sudo bash
-	CRYMBLE := -L$(CURRENT_DIR)/rsrc/crymble/sfml3/lib/linux -L$(CURRENT_DIR)/rsrc/crymble/csfml3/lib/linux
+	CRYMBLE := -L$(CURRENT_DIR)/rsrc/crymble/sfml3/lib/linux -L$(CURRENT_DIR)/rsrc/crymble/csfml3/lib/linux -Wl,-rpath,\$$ORIGIN
 else ifeq ($(DETECTED_OS),macOS)
 	LIB_EXT := dylib
 	RLMAKE := make -Bj4 SHAREDLIBS="-lglfw -framework OpenGL -framework OpenAL -framework Cocoa" SHARED_RAYLIB=YES PLATFORM=PLATFORM_DESKTOP
