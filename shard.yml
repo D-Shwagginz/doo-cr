@@ -11,6 +11,8 @@ targets:
 dependencies:
   raylib-cr:
     github: d-shwagginz/raylib-cr
+  crymble-ui:
+    github: wolfgang371/crymbleui
 
 crystal: '>= 1.21.0'
 

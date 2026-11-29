@@ -24,6 +24,7 @@ require "./doo-cr/**"
 require "raylib-cr"
 require "raylib-cr/audio.cr"
 require "./adlmidi.cr"
+require "./crymble.cr"
 
 # The Doocr module housing all code
 #
@@ -34,6 +35,7 @@ require "./adlmidi.cr"
 # TODO: Fix game jitter on lower end hardware (less cpu cores)
 # TODO: Figure out why the game doesn't display on windows on older gpus
 # TODO: Add frontend gui for setting up cli parms
+# TODO: Fix ADL midi running on the game thread and the audio thread
 module Doocr
   VERSION_STR = "1.8" # Used for displaying
   # Demo compatible version (Gameplay version)
@@ -50,6 +52,8 @@ module Doocr
   #        the game will snap from 320 x 240 to whatever res is set here after wiping
   @@sres_x = 320
   @@sres_y = 240
+
+  CrymbleUI.run(Doocr::LaunchApp.new)
 
   # Create seperate thread so audio updates seperately from game code
   unless ARGV.includes?("-headless") || ARGV.includes?("-nosound")

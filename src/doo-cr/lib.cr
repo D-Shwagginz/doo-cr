@@ -3227,7 +3227,6 @@ lib CDoom
   # See above (register), then think backwards
   fun i_unregister_song = I_UnRegisterSong(handle : LibC::Int)
 
-
   # __P_INTER__
 
   fun p_give_power = P_GivePower(player : Player*, power : LibC::Int) : DoomBool

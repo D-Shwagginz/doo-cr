@@ -350,9 +350,9 @@ module Doocr
 
     Doocr.mus_loop = looping != 0 ? 1 : 0
     Doocr.mus_playing = 1
-      if current_music = @@mus_playing_s_sound
-        @@adl_player.try { |ap| ADLMIDI.adl_openData(ap, Doocr.mus_data, w_lump_length(current_music.lumpnum)) }
-      end
+    if current_music = @@mus_playing_s_sound
+      @@adl_player.try { |ap| ADLMIDI.adl_openData(ap, Doocr.mus_data, w_lump_length(current_music.lumpnum)) }
+    end
   end
 
   def self.i_pause_song(handle : Int32)
