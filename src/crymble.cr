@@ -80,7 +80,8 @@ module Doocr
       ARGV.concat(["-dup", dup]) unless dup.empty?
       ARGV.concat(["-extratic", extratic]) unless extratic.empty?
 
-      ARGV.concat(["-warp", warp_mapepi, warp_level]) unless warp_mapepi.empty?
+      ARGV.concat(["-warp", warp_mapepi]) unless warp_mapepi.empty?
+      ARGV << warp_level unless warp_mapepi.empty? || warp_level.empty?
       ARGV.concat(["-skill", skill.to_s]) unless warp_mapepi.empty?
       ARGV << "-nomonsters" if nomonsters
       ARGV << "-respawn" if respawn

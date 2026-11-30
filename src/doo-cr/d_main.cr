@@ -759,34 +759,6 @@ Other Args
       Doocr.sidemove[1] = Doocr.sidemove[1] * scale // 100
     end
 
-    # add any files specified on the command line with -file wadfile
-    # to the wad list
-    #
-    # convenience hack to allow -wart e m to add a wad file
-    # prepend a tilde to the filename so wadfile will be reloadable
-    p = ARGV.index("-wart")
-    if p
-      ARGV[p] = ARGV[p].sub(4, 'p') # big hack, change to -warp
-
-      # Map name handling
-      case Doocr.gamemode
-      when CDoom::GameMode::Shareware, CDoom::GameMode::Retail, CDoom::GameMode::Registered
-        file = "~#{CDoom::DEVMAPS}E" +
-               ARGV[p + 1][0] + "M" + ARGV[p + 2][0] + ".wad"
-        puts "Warping to Episode #{ARGV[p + 1]}" +
-             ", Map #{ARGV[p + 2]}."
-        # when CDoom::GameMode::Commercial
-      else
-        p = ARGV[p + 1].to_i
-        if p < 10
-          file = "~#{CDoom::DEVMAPS}cdata/map0#{p}.wad"
-        else
-          file = "~#{CDoom::DEVMAPS}cdata/map#{p}.wad"
-        end
-      end
-      Doocr.d_add_file(file)
-    end
-
     p = ARGV.index("-file")
     if p
       # the parms after p are wadfile/lump names,
@@ -851,17 +823,6 @@ Other Args
       puts "Austin Virtual Gaming: Levels will end after 20 minutes"
     end
 
-    p = ARGV.index("-warp")
-    if p
-      if p < ARGV.size - 1 && Doocr.gamemode == CDoom::GameMode::Commercial
-        Doocr.startmap = ARGV[p + 1].to_i
-      elsif p < ARGV.size - 2
-        Doocr.startepisode = ARGV[p + 1][0] - '0'
-        Doocr.startmap = ARGV[p + 2][0] - '0'
-      end
-      Doocr.autostart = 1
-    end
-
     # Set mbs of memory to allocate
     ARGV.index("-mem").try do |p|
       if p = ARGV[p + 1]?
@@ -909,6 +870,45 @@ Other Args
     Mod.parse
 
     confirm_version()
+
+    # add any files specified on the command line with -file wadfile
+    # to the wad list
+    #
+    # convenience hack to allow -wart e m to add a wad file
+    # prepend a tilde to the filename so wadfile will be reloadable
+    p = ARGV.index("-wart")
+    if p
+      ARGV[p] = ARGV[p].sub(4, 'p') # big hack, change to -warp
+
+      # Map name handling
+      case Doocr.gamemode
+      when CDoom::GameMode::Shareware, CDoom::GameMode::Retail, CDoom::GameMode::Registered
+        file = "~#{CDoom::DEVMAPS}E" +
+               ARGV[p + 1][0] + "M" + ARGV[p + 2][0] + ".wad"
+        puts "Warping to Episode #{ARGV[p + 1]}" +
+             ", Map #{ARGV[p + 2]}."
+        # when CDoom::GameMode::Commercial
+      else
+        p = ARGV[p + 1].to_i
+        if p < 10
+          file = "~#{CDoom::DEVMAPS}cdata/map0#{p}.wad"
+        else
+          file = "~#{CDoom::DEVMAPS}cdata/map#{p}.wad"
+        end
+      end
+      Doocr.d_add_file(file)
+    end
+
+    p = ARGV.index("-warp")
+    if p
+      if p < ARGV.size - 1 && Doocr.gamemode == CDoom::GameMode::Commercial
+        Doocr.startmap = ARGV[p + 1].to_i
+      elsif p < ARGV.size - 2
+        Doocr.startepisode = ARGV[p + 1][0] - '0'
+        Doocr.startmap = ARGV[p + 2][0] - '0'
+      end
+      Doocr.autostart = 1
+    end
 
     if Mod.name != ""
       @@title = Mod.name

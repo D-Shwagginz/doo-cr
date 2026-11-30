@@ -34,7 +34,6 @@ require "./crymble.cr"
 # TODO: Optimize drawing code
 # TODO: Fix game jitter on lower end hardware (less cpu cores)
 # TODO: Figure out why the game doesn't display on windows on older gpus
-# TODO: Add frontend gui for setting up cli parms
 # TODO: Fix ADL midi running on the game thread and the audio thread
 module Doocr
   VERSION_STR = "2.0" # Used for displaying

@@ -16,6 +16,7 @@ Demo Tests<br>
 
 - Full DOOM, DOOM II, and Final Doom compatibility
 - Working networked multiplayer with a rendezvous server implementation
+- Frontend GUI launcher <sup>Thanks CrymbleUI</sup>
 - Extra in-game settings
 - Bug fixes and little additions <sup>[ask me about them!](mailto:devin@shwaggi.nz)</sup>
 - A handful of limits removed
@@ -101,4 +102,4 @@ AI was not used for any other aspect of this project.
 - [Daivuk](https://github.com/Daivuk) for [PureDoom](https://github.com/Daivuk/PureDOOM)
 - [Wohlstand](https://github.com/Wohlstand) for [libADLMIDI](https://github.com/Wohlstand/libADLMIDI)
 - [raysan5](https://github.com/raysan5) for [raylib](https://github.com/raysan5/raylib)
-- [wolfgang371](https://github.com/wolfgang371) for [crymbleui](https://github.com/wolfgang371/crymbleui)
+- [wolfgang371](https://github.com/wolfgang371) for [CrymbleUI](https://github.com/wolfgang371/crymbleui)
