@@ -94,7 +94,7 @@ endif
 
 .PHONY: all package clean prereq quick
 all: prereq libraylib.$(LIB_EXT) libADLMIDI.$(LIB_EXT) $(addprefix $(OUTDIR)/,$(CRYSTAL_LIBS))
-	test -d $(OUTDIR) || mkdir $(OUTDIR) && \
+	test -d $(OUTDIR) || mkdir -r $(OUTDIR) && \
 	shards install
 	shards update
 	crystal build src/doo-cr.cr $(CRYSTAL_FLAGS) --release -o $(OUTDIR)/$(EXEC) --link-flags="-L$(CURRENT_DIR) -LC:/msys64/clangarm64/lib $(CRYMBLE)"
@@ -134,7 +134,7 @@ prereq:
 	$(PREREQS)
 
 quick: $(addprefix $(OUTDIR)/,$(CRYSTAL_LIBS))
-	test -d $(OUTDIR) || mkdir $(OUTDIR) && \
+	test -d $(OUTDIR) || mkdir -r $(OUTDIR) && \
 	shards install
 	shards update
 	crystal build src/doo-cr.cr $(CRYSTAL_FLAGS) -o $(OUTDIR)/$(EXEC) --link-flags="-L$(CURRENT_DIR) -LC:/msys64/clangarm64/lib $(CRYMBLE)"
@@ -146,7 +146,7 @@ quick: $(addprefix $(OUTDIR)/,$(CRYSTAL_LIBS))
 
 define COPY_LIB
 $(OUTDIR)/$(1): $(CRYSTAL_LIBRARY_PATH)/$(2)
-	test -d $(OUTDIR) || mkdir $(OUTDIR)
+	test -d $(OUTDIR) || mkdir -r $(OUTDIR)
 	-cp -f "$(CRYSTAL_LIBRARY_PATH)/$(1)" "$(OUTDIR)/$(1)"
 endef
 
