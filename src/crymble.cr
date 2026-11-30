@@ -32,6 +32,8 @@ end
 
 module Doocr
   class LaunchApp < CrymbleUI::App
+    LOGO = embed_image("./logo/doo-cr.png")
+
     state warp_mapepi : String = ""
     state warp_level : String = ""
     SKILLS = ["I'm Too Young To Die", "Hey, Not Too Rough", "Hurt Me Plenty", "Ultra-Violence", "Nightmare!"]
@@ -78,7 +80,6 @@ module Doocr
       ARGV.concat(["-dup", dup]) unless dup.empty?
       ARGV.concat(["-extratic", extratic]) unless extratic.empty?
 
-
       ARGV.concat(["-warp", warp_mapepi, warp_level]) unless warp_mapepi.empty?
       ARGV.concat(["-skill", skill.to_s]) unless warp_mapepi.empty?
       ARGV << "-nomonsters" if nomonsters
@@ -120,8 +121,9 @@ module Doocr
     end
 
     def build : CrymbleUI::Widget
-      window("Doocr Launcher", 540, 480) do
+      window("Doocr Launcher", 540, 665) do
         vstack do
+          image(LOGO, width: 540.0, height: 540.0/2.99576271)
           expanded do
             tabs do
               tab("Wad") do
@@ -306,48 +308,48 @@ module Doocr
                     hstack do
                       text("Dup")
                       expanded do
-                      text_input(value: dup, placeholder: "1-9",
-                                on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
-                                  if value.to_i?
-                                    self.dup = value
-                                  else
-                                    self.dup = value.rchop
-                                  end
+                        text_input(value: dup, placeholder: "1-9",
+                          on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
+                            if value.to_i?
+                              self.dup = value
+                            else
+                              self.dup = value.rchop
+                            end
 
-                                  if event.submit?
-                                    unless value.empty?
-                                      self.dup = value.to_i.clamp(1, 9).to_s
-                                    end
-                                  end
-                                })
+                            if event.submit?
+                              unless value.empty?
+                                self.dup = value.to_i.clamp(1, 9).to_s
                               end
+                            end
+                          })
+                      end
                       text("Extra Tic")
                       expanded do
-                      text_input(value: extratic, placeholder: "1-4",
-                                on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
-                                  if value.to_i?
-                                    self.extratic = value
-                                  else
-                                    self.extratic = value.rchop
-                                  end
+                        text_input(value: extratic, placeholder: "1-4",
+                          on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
+                            if value.to_i?
+                              self.extratic = value
+                            else
+                              self.extratic = value.rchop
+                            end
 
-                                  if event.submit?
-                                    unless value.empty?
-                                      self.extratic = value.to_i.clamp(1, 4).to_s
-                                    end
-                                  end
-                                })
+                            if event.submit?
+                              unless value.empty?
+                                self.extratic = value.to_i.clamp(1, 4).to_s
                               end
+                            end
+                          })
+                      end
                     end
                   end
                   expanded do
                     hstack do
                       text("Net Mode")
                       expanded do
-                      combo_box(items: NETMODES, selected: netmode) do |index, value|
-                        self.netmode = index
+                        combo_box(items: NETMODES, selected: netmode) do |index, value|
+                          self.netmode = index
+                        end
                       end
-                    end
                       text("Timer MINS")
                       expanded do
                         text_input(value: timer, placeholder: "") do |value|
