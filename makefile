@@ -97,7 +97,7 @@ all: prereq libraylib.$(LIB_EXT) libADLMIDI.$(LIB_EXT) $(addprefix $(OUTDIR)/,$(
 	test -d $(OUTDIR) || mkdir -p $(OUTDIR) && \
 	shards install
 	shards update
-	crystal build src/doo-cr.cr $(CRYSTAL_FLAGS) --release -o $(OUTDIR)/$(EXEC) --link-flags="-L$(CURRENT_DIR) -LC:/msys64/clangarm64/lib $(CRYMBLE)"
+	crystal build src/doo-cr.cr $(CRYSTAL_FLAGS) -o $(OUTDIR)/$(EXEC) --link-flags="-L$(CURRENT_DIR) -LC:/msys64/clangarm64/lib $(CRYMBLE)"
 	cp -f libraylib.$(LIB_EXT) $(OUTDIR)
 	cp -f libADLMIDI.$(LIB_EXT) $(OUTDIR)
 
@@ -116,7 +116,7 @@ ifeq ($(DETECTED_OS),macOS)
 	chmod +x "./bin/doo-cr.app/Contents/MacOS/doo-cr"
 	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr_bin
 	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr
-	mv $(OUTDIR) $(OUTDIR)/..
+	mv $(OUTDIR)/* $(OUTDIR)/..
 	mv ./bin/doo-cr.app $(OUTDIR)
 else ifeq ($(DETECTED_OS),Linux)
 	cp -Lf $(CRYMBLE_LIBS) ./bin/

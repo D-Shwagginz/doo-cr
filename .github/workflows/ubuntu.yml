@@ -11,8 +11,7 @@ jobs:
         run: make
       - name: Run Demos
         run: |
-          mv ./DOOM1.WAD ./bin/
-          cd bin
+          cd bin/doo-cr
           ./doo-cr -timedemo demo1 -headless -iwad DOOM1.WAD
           ./doo-cr -timedemo demo2 -headless -iwad DOOM1.WAD
           ./doo-cr -timedemo demo3 -headless -iwad DOOM1.WAD
