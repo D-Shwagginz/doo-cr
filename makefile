@@ -2,7 +2,7 @@
 
 CRYSTAL_FLAGS := -DRANGECHECK -DPRECOMPUTED
 EXEC := doo-cr
-OUTDIR := ./bin
+OUTDIR := ./bin/doo-cr
 
 
 
@@ -30,14 +30,14 @@ ifeq ($(DETECTED_OS),Windows)
 	AMMAKE := cmake --build .
 	RLOUT := libraylib.dll
 	AMOUT := libADLMIDI.dll
-	CRYMBLE_LIBS := ./rsrc/crymble/sfml3/lib/win32/sfml-graphics.lib \
-	./rsrc/crymble/sfml3/lib/win32/sfml-system.lib \
-	./rsrc/crymble/sfml3/lib/win32/sfml-window.lib \
-	./rsrc/crymble/csfml3/lib/win32/csfml-graphics.lib \
-	./rsrc/crymble/csfml3/lib/win32/csfml-system.lib \
-	./rsrc/crymble/csfml3/lib/win32/csfml-window.lib \
+	CRYMBLE_LIBS := ./rsrc/crymble/sfml3/lib/win32/sfml-graphics-3.dll \
+	./rsrc/crymble/sfml3/lib/win32/sfml-system-3.dll \
+	./rsrc/crymble/sfml3/lib/win32/sfml-window-3.dll \
+	./rsrc/crymble/csfml3/lib/win32/csfml-graphics-3.dll \
+	./rsrc/crymble/csfml3/lib/win32/csfml-system-3.dll \
+	./rsrc/crymble/csfml3/lib/win32/csfml-window-3.dll
 	CHANGE_LIB_NAMES := 
-	CRYSTAL_LIBS := libiconv-2.dll libgc-1.dll libwinpthread-1.dll libpcre2-8-0.dll libpcre-2-8-0.dll
+	CRYSTAL_LIBS := libiconv-2.dll libgc-1.dll libwinpthread-1.dll libpcre2-8-0.dll libpcre-2-8-0.dll libstdc++-6.dll libgcc_s_seh-1.dll
 	PREREQS := pacman -S --noconfirm mingw-w64-ucrt-x86_64-gcc \
             mingw-w64-ucrt-x86_64-crystal \
             mingw-w64-ucrt-x86_64-pkg-config \
@@ -97,7 +97,7 @@ all: prereq libraylib.$(LIB_EXT) libADLMIDI.$(LIB_EXT) $(addprefix $(OUTDIR)/,$(
 	test -d $(OUTDIR) || mkdir $(OUTDIR) && \
 	shards install
 	shards update
-	crystal build src/doo-cr.cr $(CRYSTAL_FLAGS) -o $(OUTDIR)/$(EXEC) --link-flags="-L$(CURRENT_DIR) -LC:/msys64/clangarm64/lib $(CRYMBLE)"
+	crystal build src/doo-cr.cr $(CRYSTAL_FLAGS) --release -o $(OUTDIR)/$(EXEC) --link-flags="-L$(CURRENT_DIR) -LC:/msys64/clangarm64/lib $(CRYMBLE)"
 	cp -f libraylib.$(LIB_EXT) $(OUTDIR)
 	cp -f libADLMIDI.$(LIB_EXT) $(OUTDIR)
 
@@ -119,7 +119,8 @@ ifeq ($(DETECTED_OS),macOS)
 else ifeq ($(DETECTED_OS),Linux)
 	cp -Lf $(CRYMBLE_LIBS) ./bin/
 else ifeq ($(DETECTED_OS),Windows)
-
+	cp -f ./DOOM1.WAD $(OUTDIR)
+	cp -f $(CRYMBLE_LIBS) $(OUTDIR)
 endif
 
 clean:

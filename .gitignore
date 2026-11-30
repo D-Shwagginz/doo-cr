@@ -8,8 +8,10 @@
 /libADLMIDI/
 libADLMIDI.dylib
 libraylib.dylib
-*.dll
-*.so
+libADLMIDI.dll
+libraylib.dll
+libADLMIDI.so
+libraylib.so
 *.lock
 /.vscode/
 *.editorconfig
