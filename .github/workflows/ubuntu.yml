@@ -11,7 +11,7 @@ jobs:
         run: make
       - name: Run Demos
         run: |
-          cd bin/doo-cr
+          cd bin/pkg
           ./doo-cr -timedemo demo1 -headless -iwad DOOM1.WAD
           ./doo-cr -timedemo demo2 -headless -iwad DOOM1.WAD
           ./doo-cr -timedemo demo3 -headless -iwad DOOM1.WAD

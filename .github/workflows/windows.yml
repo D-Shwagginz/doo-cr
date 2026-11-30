@@ -22,7 +22,7 @@ jobs:
         run: make
       - name: Run Demos
         run: |
-          cd bin/doo-cr
+          cd bin/pkg
           ./doo-cr.exe -timedemo demo1 -headless
           ./doo-cr.exe -timedemo demo2 -headless
           ./doo-cr.exe -timedemo demo3 -headless

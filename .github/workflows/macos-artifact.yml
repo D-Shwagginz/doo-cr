@@ -18,7 +18,7 @@ jobs:
       - name: Package exe
         run: |
           mkdir -p dist
-          cp -R bin/doo-cr/doo-cr.app dist/
+          cp -R bin/pkg/doo-cr.app dist/
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:

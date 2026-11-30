@@ -2,9 +2,7 @@
 
 CRYSTAL_FLAGS := -DRANGECHECK -DPRECOMPUTED
 EXEC := doo-cr
-OUTDIR := ./bin/doo-cr
-
-
+OUTDIR := ./bin/pkg
 
 ifeq ($(OS),Windows_NT)
     # Windows-specific settings
