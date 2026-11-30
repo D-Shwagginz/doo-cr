@@ -2,7 +2,7 @@
 
 CRYSTAL_FLAGS := -DRANGECHECK -DPRECOMPUTED
 EXEC := doo-cr
-OUTDIR := ./bin/doo-cr
+OUTDIR := ./bin/ship
 
 
 
