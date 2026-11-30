@@ -2,7 +2,7 @@
 
 CRYSTAL_FLAGS := -DRANGECHECK -DPRECOMPUTED
 EXEC := doo-cr
-OUTDIR := ./bin/ship
+OUTDIR := ./bin/doo-cr
 
 
 
@@ -110,12 +110,14 @@ ifeq ($(DETECTED_OS),macOS)
 	cp -Rf ./rsrc/doo-cr.app ./bin/
 	cp -f libraylib.dylib ./bin/doo-cr.app/Contents/Frameworks/
 	cp -f libADLMIDI.dylib ./bin/doo-cr.app/Contents/Frameworks/
-	cp -f ./bin/doo-cr ./bin/doo-cr.app/Contents/MacOS/doo-cr_bin
+	cp -f $(OUTDIR)/doo-cr ./bin/doo-cr.app/Contents/MacOS/doo-cr_bin
 	cp -Lf $(CRYMBLE_LIBS) ./bin/doo-cr.app/Contents/Frameworks/
 	chmod +x "./bin/doo-cr.app/Contents/MacOS/doo-cr_bin"
 	chmod +x "./bin/doo-cr.app/Contents/MacOS/doo-cr"
 	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr_bin
 	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr
+	mv $(OUTDIR) $(OUTDIR)/..
+	mv ./bin/doo-cr.app $(OUTDIR)
 else ifeq ($(DETECTED_OS),Linux)
 	cp -Lf $(CRYMBLE_LIBS) ./bin/
 else ifeq ($(DETECTED_OS),Windows)
