@@ -23,6 +23,6 @@ jobs:
       - name: Run Demos
         run: |
           cd bin/pkg
-          ./doo-cr.exe -timedemo demo1 -headless
-          ./doo-cr.exe -timedemo demo2 -headless
-          ./doo-cr.exe -timedemo demo3 -headless
+          ./doo-cr.exe -timedemo demo1 -headless -nolaunch
+          ./doo-cr.exe -timedemo demo2 -headless -nolaunch
+          ./doo-cr.exe -timedemo demo3 -headless -nolaunch
