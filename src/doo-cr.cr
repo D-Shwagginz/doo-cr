@@ -37,7 +37,7 @@ require "./crymble.cr"
 # TODO: Add frontend gui for setting up cli parms
 # TODO: Fix ADL midi running on the game thread and the audio thread
 module Doocr
-  VERSION_STR = "1.8" # Used for displaying
+  VERSION_STR = "2.0" # Used for displaying
   # Demo compatible version (Gameplay version)
   DEMOVERSION = 110
   # Save compatible version (Save data version)
@@ -53,7 +53,13 @@ module Doocr
   @@sres_x = 320
   @@sres_y = 240
 
-  CrymbleUI.run(Doocr::LaunchApp.new) unless ARGV.includes?("-nolaunch")
+  class_property should_boot : Bool = false
+
+  if ARGV.includes?("-nolaunch")
+    @@should_boot = true
+  else
+    CrymbleUI.run(Doocr::LaunchApp.new)
+  end
 
   # Create seperate thread so audio updates seperately from game code
   unless ARGV.includes?("-headless") || ARGV.includes?("-nosound")
@@ -135,4 +141,5 @@ MAIN_THREAD = Thread.current
 # Make it happen!
 until (ARGV.includes?("-headless") || ARGV.includes?("-nosound")) || RAudio.audio_device_ready?
 end
-Doocr.doom_init
+
+Doocr.doom_init if Doocr.should_boot

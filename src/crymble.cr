@@ -1,3 +1,20 @@
+# Copyright (C) 2026 Devin Shwagginz
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <https://www.gnu.org/licenses/>.
+#
+# ==> The frontend GUI boot launcher
+
 require "crymble-ui"
 
 module CrymbleUI
@@ -15,24 +32,437 @@ end
 
 module Doocr
   class LaunchApp < CrymbleUI::App
+    state warp_mapepi : String = ""
+    state warp_level : String = ""
+    SKILLS = ["I'm Too Young To Die", "Hey, Not Too Rough", "Hurt Me Plenty", "Ultra-Violence", "Nightmare!"]
+    state skill : Int32 = 3
+    state nomonsters : Bool = false
+    state respawn : Bool = false
     state fastmonsters : Bool = false
 
+    NETMODES = ["Co-op", "Deathmatch", "AltDeath"]
+    state netmode : Int32 = 0
+    state connectip : String = ""
+    state port : String = ""
+    state timer : String = ""
+    state dup : String = ""
+    state extratic : String = ""
+
+    state iwad : String = ""
+    state fwad : Bool = false
+    state merge : String = ""
+    state merges : Array(String) = [] of String
+    state patch : String = ""
+    state patches : Array(String) = [] of String
+
+    state demo : String = ""
+    state nodraw : Bool = false
+    state noblit : Bool = false
+    state maxdemo : String = ""
+
+    state loadgame : String = ""
+    state config : String = ""
+    state headless : Bool = false
+    state nosound : Bool = false
+    state devparm : Bool = false
+    state turbo : String = ""
+    state mem : String = ""
+    state nospectre : Bool = false
+    state blockmap : Bool = false
+
+    def play
+      ARGV.concat(["-port", port]) unless port.empty?
+      ARGV << "-deathmatch" if netmode == 1
+      ARGV << "-altdeath" if netmode == 2
+      ARGV.concat(["-timer", timer]) unless timer.empty?
+      ARGV.concat(["-dup", dup]) unless dup.empty?
+      ARGV.concat(["-extratic", extratic]) unless extratic.empty?
+
+
+      ARGV.concat(["-warp", warp_mapepi, warp_level]) unless warp_mapepi.empty?
+      ARGV.concat(["-skill", skill.to_s]) unless warp_mapepi.empty?
+      ARGV << "-nomonsters" if nomonsters
+      ARGV << "-respawn" if respawn
+      ARGV << "-fast" if fastmonsters
+
+      if fwad
+        ARGV.concat(["-fwad", iwad]) unless iwad.empty?
+      else
+        ARGV.concat(["-iwad", iwad]) unless iwad.empty?
+      end
+
+      unless merges.empty?
+        ARGV << "-merge"
+        ARGV.concat(merges)
+      end
+
+      unless patches.empty?
+        ARGV << "-file"
+        ARGV.concat(patches)
+      end
+
+      ARGV << "-nodraw" if nodraw
+      ARGV << "-noblit" if noblit
+      ARGV.concat(["-maxdemo", maxdemo]) unless maxdemo.empty?
+
+      ARGV.concat(["-loadgame", "#{loadgame.to_i - 1}"]) unless loadgame.empty?
+      ARGV.concat(["-config", config]) unless config.empty?
+      ARGV << "-headless" if headless
+      ARGV << "-nosound" if nosound
+      ARGV << "-devparm" if devparm
+      ARGV.concat(["-turbo", turbo]) unless turbo.empty?
+      ARGV.concat(["-mem", mem]) unless mem.empty?
+      ARGV << "-nospectre" if nospectre
+      ARGV << "-blockmap" if blockmap
+
+      Doocr.should_boot = true
+      quit
+    end
+
     def build : CrymbleUI::Widget
-      window("Doocr Launcher", 400, 200) do
-        menubar do
-          menu("Settings") do
-            scroll_view do
-              vstack do
-                checkbox("Fast Monsters", fastmonsters)
+      window("Doocr Launcher", 540, 480) do
+        vstack do
+          expanded do
+            tabs do
+              tab("Wad") do
+                expanded do
+                  vstack do
+                    text("IWAD")
+                    text_input(value: iwad, placeholder: "default") do |value|
+                      self.iwad = value
+                    end
+                    checkbox("Force WAD", fwad)
+                    expanded do
+                      hstack do
+                        expanded do
+                          vstack do
+                            text("Patch")
+                            text_input(value: patch, on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
+                              self.patch = value
+                              if event.submit?
+                                self.patches << self.patch
+                                self.patch = ""
+                              end
+                            })
+                            expanded do
+                              scroll_view do
+                                vstack do
+                                  patches.each do |patch|
+                                    button(patch, id: "btn_#{patch}") do
+                                      self.patches = patches.reject { |btn| btn == patch }
+                                    end
+                                  end
+                                end
+                              end
+                            end
+                          end
+                        end
+                        expanded do
+                          vstack do
+                            text("Merge")
+                            text_input(value: merge, on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
+                              self.merge = value
+                              if event.submit?
+                                self.merges << self.merge
+                                self.merge = ""
+                              end
+                            })
+                            expanded do
+                              scroll_view do
+                                vstack do
+                                  merges.each do |merge|
+                                    button(merge, id: "btn_#{merge}") do
+                                      self.merges = merges.reject { |btn| btn == merge }
+                                    end
+                                  end
+                                end
+                              end
+                            end
+                          end
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+
+              tab("Parameters") do
+                expanded do
+                  hstack do
+                    expanded do
+                      vstack do
+                        text("Warp")
+                        expanded do
+                          scroll_view do
+                            vstack do
+                              text("Map / Episode")
+                              text_input(value: warp_mapepi, placeholder: "1-32 / 1-4",
+                                on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
+                                  if value.to_i?
+                                    self.warp_mapepi = value
+                                  else
+                                    self.warp_mapepi = value.rchop
+                                  end
+
+                                  if event.submit?
+                                    unless value.empty?
+                                      self.warp_mapepi = value.to_i.clamp(1, (self.warp_level.empty? ? 32 : 4)).to_s
+                                    end
+                                  end
+                                })
+                              text("Level")
+                              text_input(value: warp_level, placeholder: "1-9",
+                                on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
+                                  if value.to_i?
+                                    self.warp_level = value
+                                  else
+                                    self.warp_level = value.rchop
+                                  end
+
+                                  if event.submit?
+                                    unless value.empty?
+                                      self.warp_level = value.to_i.clamp(1, 9).to_s
+                                      self.warp_mapepi = warp_mapepi.to_i.clamp(1, (self.warp_level.empty? ? 32 : 4)).to_s
+                                    end
+                                  end
+                                })
+                              text("Skill")
+                              combo_box(items: SKILLS, selected: skill) do |index, value|
+                                self.skill = index
+                              end
+                              checkbox("No Monsters", nomonsters)
+                              checkbox("Respawning Monsters", respawn)
+                              checkbox("Fast Monsters", fastmonsters)
+                            end
+                          end
+                        end
+                      end
+                    end
+                    expanded do
+                      vstack do
+                        text("Other")
+                        expanded do
+                          scroll_view do
+                            vstack do
+                              text("Loadgame #")
+                              text_input(value: loadgame, placeholder: "1-6",
+                                on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
+                                  if value.to_i?
+                                    self.loadgame = value
+                                  else
+                                    self.loadgame = value.rchop
+                                  end
+
+                                  if event.submit?
+                                    unless value.empty?
+                                      self.loadgame = value.to_i.clamp(1, 6).to_s
+                                    end
+                                  end
+                                })
+                              text("Config")
+                              text_input(value: loadgame, placeholder: "config.cfg") do |value|
+                                self.config = value
+                              end
+                              # checkbox("Headless", headless)
+                              checkbox("No Sound", nosound)
+                              checkbox("Devparm", devparm)
+                              text("Turbo %")
+                              text_input(value: turbo, placeholder: "10-400",
+                                on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
+                                  if value.to_i?
+                                    self.turbo = value
+                                  else
+                                    self.turbo = value.rchop
+                                  end
+
+                                  if event.submit?
+                                    unless value.empty?
+                                      self.turbo = value.to_i.clamp(10, 400).to_s
+                                    end
+                                  end
+                                })
+                              text("Memory MB")
+                              text_input(value: mem, placeholder: "12") do |value|
+                                if value.to_i?
+                                  self.mem = value
+                                else
+                                  self.mem = value.rchop
+                                end
+                              end
+                              checkbox("No Spectres", nospectre)
+                              checkbox("Generate Blockmaps", blockmap)
+                            end
+                          end
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+
+              tab("Net") do
+                vstack do
+                  expanded do
+                    hstack do
+                      text("Dup")
+                      expanded do
+                      text_input(value: dup, placeholder: "1-9",
+                                on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
+                                  if value.to_i?
+                                    self.dup = value
+                                  else
+                                    self.dup = value.rchop
+                                  end
+
+                                  if event.submit?
+                                    unless value.empty?
+                                      self.dup = value.to_i.clamp(1, 9).to_s
+                                    end
+                                  end
+                                })
+                              end
+                      text("Extra Tic")
+                      expanded do
+                      text_input(value: extratic, placeholder: "1-4",
+                                on_event: ->(value : String, event : CrymbleUI::TextInputEvent) {
+                                  if value.to_i?
+                                    self.extratic = value
+                                  else
+                                    self.extratic = value.rchop
+                                  end
+
+                                  if event.submit?
+                                    unless value.empty?
+                                      self.extratic = value.to_i.clamp(1, 4).to_s
+                                    end
+                                  end
+                                })
+                              end
+                    end
+                  end
+                  expanded do
+                    hstack do
+                      text("Net Mode")
+                      expanded do
+                      combo_box(items: NETMODES, selected: netmode) do |index, value|
+                        self.netmode = index
+                      end
+                    end
+                      text("Timer MINS")
+                      expanded do
+                        text_input(value: timer, placeholder: "") do |value|
+                          if value.to_i?
+                            self.timer = value
+                          else
+                            self.timer = value.rchop
+                          end
+                        end
+                      end
+                    end
+                  end
+                  expanded do
+                    hstack do
+                      button("Host with Parms") do
+                        ARGV << "-net"
+                        play
+                      end
+                      text("Port")
+                      expanded do
+                        text_input(value: port, placeholder: "5029") do |value|
+                          if value.to_i?
+                            self.port = value
+                          else
+                            self.port = value.rchop
+                          end
+                        end
+                      end
+                    end
+                  end
+
+                  expanded do
+                    hstack do
+                      button("Connect with Parms") do
+                        if Socket::IPAddress.valid?(self.connectip)
+                          ARGV.concat(["-net", self.connectip])
+                          play
+                        end
+                      end
+                      expanded do
+                        hstack do
+                          text("Host IP")
+                          expanded do
+                            text_input(value: connectip, placeholder: "") do |value|
+                              self.connectip = value
+                            end
+                          end
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+
+              tab("Demo") do
+                vstack do
+                  text("Demo Name/Path")
+                  text_input(value: demo) do |value|
+                    self.demo = value
+                  end
+                  hstack do
+                    vstack do
+                      button("Play") do
+                        ARGV.concat(["-playdemo", demo])
+                        play
+                      end
+                      button("Record") do
+                        ARGV.concat(["-record", demo])
+                        play
+                      end
+                      button("Time") do
+                        ARGV.concat(["-timedemo", demo])
+                        play
+                      end
+                    end
+                    vstack do
+                      checkbox("No Draw", nodraw)
+                      checkbox("No Blit", noblit)
+                      text("Max Demo Size Kib")
+                      text_input(value: maxdemo, placeholder: "none") do |value|
+                        if value.to_i?
+                          self.maxdemo = value
+                        else
+                          self.maxdemo = value.rchop
+                        end
+                      end
+                    end
+                  end
+                end
+              end
+
+              tab("About") do
+                text("DOO-CR v#{Doocr::VERSION_STR} - DEMO v#{Doocr::DEMOVERSION} | SAVE v#{Doocr::SAVEVERSION} | NET v#{Doocr::NETVERSION}\n" +
+                     "Built #{BUILD_TIME}\n" +
+                     "\n" +
+                     "doo-cr - Copyright (C) 2026 Devin Shwagginz\n" +
+                     "This program comes with ABSOLUTELY NO WARRANTY\n" +
+                     "This is free software, and you are welcome to redistribute it"
+                )
               end
             end
           end
-        end
+          hstack do
+            expanded(flex: 1) { spacer }
+            expanded(flex: 3) do
+              button("Start with Parms") do
+                play
+              end
+            end
 
-        button("Start with Parms") do
-          ARGV << "-fast" if fastmonsters
-
-          quit
+            expanded(flex: 1) do
+              button("Quit") { quit }
+            end
+            expanded(flex: 1) { spacer }
+          end
         end
       end
     end

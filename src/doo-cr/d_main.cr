@@ -389,28 +389,28 @@ module Doocr
   def self.identify_version
     doomwaddir = Pointer(UInt8).null
     ENV["DOOMWADDIR"]?.try { |env| doomwaddir = env.to_unsafe }
-    doomwaddir = ".".to_unsafe if doomwaddir.null?
+    doomwaddir = "./".to_unsafe if doomwaddir.null?
 
     # Commercial.
-    doom2wad = String.new(doomwaddir) + "/doom2.wad"
+    doom2wad = String.new(doomwaddir) + "doom2.wad"
 
     # Retail.
-    doomuwad = String.new(doomwaddir) + "/doomu.wad"
+    doomuwad = String.new(doomwaddir) + "doomu.wad"
 
     # Registered.
-    doomwad = String.new(doomwaddir) + "/doom.wad"
+    doomwad = String.new(doomwaddir) + "doom.wad"
 
     # Shareware.
-    doom1wad = String.new(doomwaddir) + "/doom1.wad"
+    doom1wad = String.new(doomwaddir) + "doom1.wad"
 
     # Bug, dear Shawn.
     # Insufficient malloc, caused spurious realloc errors.
-    plutoniawad = String.new(doomwaddir) + "/plutonia.wad"
+    plutoniawad = String.new(doomwaddir) + "plutonia.wad"
 
-    tntwad = String.new(doomwaddir) + "/tnt.wad"
+    tntwad = String.new(doomwaddir) + "tnt.wad"
 
     # French stuff
-    doom2fwad = String.new(doomwaddir) + "/doom2f.wad"
+    doom2fwad = String.new(doomwaddir) + "doom2f.wad"
 
     Doocr.basedefault = "./config.cfg" # Don't be cute. Just use binary dir
 
@@ -425,10 +425,11 @@ module Doocr
 
     if p && p < ARGV.size - 1
       Doocr.modifiedgame = 1 # I hope so?
-      customwad = String.new(doomwaddir) + "/" + ARGV[p + 1]
+      customwad = ARGV[p + 1]
+      customwad = String.new(doomwaddir) + customwad unless customwad[0] == '/' || customwad[0] == '.'
       unless File.exists?(customwad)
         # Wad not found, give them a chance
-        customwad += ".wad"
+        customwad += ".wad" unless customwad[-4..] == ".wad"
         unless File.exists?(customwad)
           CDoom.i_error("Error: identify_version: '-iwad #{customwad}' could not find file specified")
         end
@@ -651,6 +652,10 @@ module Doocr
     if ARGV.includes?("-v") || ARGV.includes?("-version")
       puts "DOO-CR v#{VERSION_STR} - DEMO v#{DEMOVERSION} | SAVE v#{SAVEVERSION} | NET v#{NETVERSION}"
       puts "Built #{BUILD_TIME}"
+      puts
+      puts "doo-cr - Copyright (C) 2026 Devin Shwagginz"
+      puts "This program comes with ABSOLUTELY NO WARRANTY"
+      puts "This is free software, and you are welcome to redistribute it"
       exit(0)
     elsif ARGV.includes?("-help") || ARGV.includes?("-h")
       puts "Usage: doo-cr -arg <parms>
@@ -947,7 +952,7 @@ Other Args
       ]
 
       if Doocr.gamemode == CDoom::GameMode::Shareware
-        CDoom.i_error("Error: \nYou cannot -file with the shareware version. Register!")
+        # CDoom.i_error("Error: \nYou cannot -file with the shareware version. Register!")
       end
 
       # Check for fake IWAD with right name,
