@@ -15,7 +15,7 @@ jobs:
         run: make
       - name: Run Demos
         run: |
-          cd bin/dpkg/doo-cr.app/Contents/Resources
+          cd bin/pkg/doo-cr.app/Contents/Resources
           ../MacOS/doo-cr_bin -timedemo demo1 -headless
           ../MacOS/doo-cr_bin -timedemo demo2 -headless
           ../MacOS/doo-cr_bin -timedemo demo3 -headless
