@@ -766,7 +766,12 @@ Other Args
       Doocr.modifiedgame = 1 # homebrew levels
       p += 1
       while (p != ARGV.size) && ARGV[p][0] != '-'
-        Doocr.d_add_file(ARGV[p])
+        # Hack to make .deh files load using -file
+        if ARGV[p][-4..].downcase == ".deh"
+          @@dehackeds << ARGV[p]
+        else
+          Doocr.d_add_file(ARGV[p])
+        end
         p += 1
       end
     end
@@ -778,7 +783,12 @@ Other Args
       Doocr.modifiedgame = 1 # homebrew levels
       p += 1
       while (p != ARGV.size) && ARGV[p][0] != '-'
-        d_merge_file(ARGV[p])
+        # Hack to make .deh files load using -merge
+        if ARGV[p][-4..].downcase == ".deh"
+          @@dehackeds << ARGV[p]
+        else
+          d_merge_file(ARGV[p])
+        end
         p += 1
       end
     end
@@ -837,6 +847,7 @@ Other Args
         @@dehackeds << a
       end
     end
+
 
     @@headless = ARGV.includes?("-headless")
 
