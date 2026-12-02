@@ -255,6 +255,8 @@ module Doocr
 
     ADLMIDI.adl_setSoftPanEnabled(@@adl_player.not_nil!, @@midismoothpan)
 
+    ADLMIDI.adl_setLoopEnabled(@@adl_player.not_nil!, 1)
+
     RAudio.set_audio_stream_buffer_size_default(MIDI_BUFFER_SIZE // 2)
     @@music_stream = RAudio.load_audio_stream(MIDI_SAMPLE_RATE, 16, 2)
     RAudio.set_audio_stream_volume(@@music_stream.not_nil!, 1.0)

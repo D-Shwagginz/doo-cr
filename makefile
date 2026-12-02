@@ -114,8 +114,8 @@ ifeq ($(DETECTED_OS),macOS)
 	chmod +x "./bin/doo-cr.app/Contents/MacOS/doo-cr"
 	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr_bin
 	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr
-	mv $(OUTDIR)/* $(OUTDIR)/..
-	mv ./bin/doo-cr.app $(OUTDIR)
+	mv -f $(OUTDIR)/* $(OUTDIR)/..
+	mv -f ./bin/doo-cr.app $(OUTDIR)
 else ifeq ($(DETECTED_OS),Linux)
 	cp -Lf $(CRYMBLE_LIBS) ./bin/
 else ifeq ($(DETECTED_OS),Windows)
