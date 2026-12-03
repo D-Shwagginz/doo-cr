@@ -491,8 +491,8 @@ module Doocr
   Doocr.doomcom.value.numnodes != 2 ? "s" : ""
 } connected")
         doom_draw
-        if Raylib::KeyboardKey::Space.down?# ||
-          #Doocr.doomcom.value.numnodes >= CDoom::MAXPLAYERS
+        if Raylib::KeyboardKey::Space.down? # ||
+          # Doocr.doomcom.value.numnodes >= CDoom::MAXPLAYERS
           puts "distributing client info for #{Doocr.doomcom.value.numnodes - 1} clients"
           # Distribute ips
           Doocr.netbuffer.value.retransmitfrom = 19

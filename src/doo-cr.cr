@@ -35,6 +35,10 @@ require "./crymble.cr"
 # TODO: Fix game jitter on lower end hardware (less cpu cores)
 # TODO: Figure out why the game doesn't display on windows on older gpus
 # TODO: Fix ADL midi running on the game thread and the audio thread
+# TODO: Add "READY" send from client to rendezvous server
+# TODO: Rework net menu and most networking stuff
+# TODO: Rework GUI
+# TODO: GUI Save settings
 module Doocr
   VERSION_STR = "2.0" # Used for displaying
   # Demo compatible version (Gameplay version)

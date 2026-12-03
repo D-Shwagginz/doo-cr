@@ -848,7 +848,6 @@ Other Args
       end
     end
 
-
     @@headless = ARGV.includes?("-headless")
 
     # init subsystems

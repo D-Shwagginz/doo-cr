@@ -16,6 +16,8 @@
 # ==> The frontend GUI boot launcher
 
 require "crymble-ui"
+require "ini"
+require "json"
 
 module CrymbleUI
   def self.run(app : CrymbleUI::App)
@@ -32,6 +34,8 @@ end
 
 module Doocr
   class LaunchApp < CrymbleUI::App
+    CONFIGFILE = "gui.ini"
+    WADSFILE = "wads.json"
     LOGO = embed_image("./logo/doo-cr.png")
 
     state warp_mapepi : String = ""
@@ -73,6 +77,12 @@ module Doocr
     state blockmap : Bool = false
 
     def play
+      save_files
+
+      if Socket::IPAddress.valid?(self.connectip)
+        ARGV.concat(["-net", self.connectip])
+      end
+
       ARGV.concat(["-port", port]) unless port.empty?
       ARGV << "-deathmatch" if netmode == 1
       ARGV << "-altdeath" if netmode == 2
@@ -96,11 +106,13 @@ module Doocr
       unless merges.empty?
         ARGV << "-merge"
         ARGV.concat(merges)
+        ARGV << merge unless merge.empty?
       end
 
       unless patches.empty?
         ARGV << "-file"
         ARGV.concat(patches)
+        ARGV << patch unless patch.empty?
       end
 
       ARGV << "-nodraw" if nodraw
@@ -121,7 +133,102 @@ module Doocr
       quit
     end
 
+    def read_files
+       if File.exists?(WADSFILE)
+        json = Array(Array(String)).from_json(File.read(WADSFILE))
+        self.merges.concat(json[0])
+        self.patches.concat(json[1])
+      end
+
+      if File.exists?(CONFIGFILE)
+        ini = INI.parse(File.read(CONFIGFILE))["gui"]
+        ini["warp_mapepi"].try { |i| self.warp_mapepi = i }
+        ini["warp_level"].try { |i| self.warp_level = i }
+        ini["skill"].try { |i| self.skill = i.to_i32 }
+        ini["nomonsters"].try { |i| self.nomonsters = i == "true" }
+        ini["respawn"].try { |i| self.respawn = i == "true" }
+        ini["fastmonsters"].try { |i| self.fastmonsters = i == "true" }
+
+        ini["netmode"].try { |i| self.netmode = i.to_i32 }
+        ini["connectip"].try { |i| self.connectip = i }
+        ini["port"].try { |i| self.port = i }
+        ini["timer"].try { |i| self.timer = i }
+        ini["dup"].try { |i| self.dup = i }
+        ini["extratic"].try { |i| self.extratic = i }
+
+        ini["iwad"].try { |i| self.iwad = i }
+        ini["fwad"].try { |i| self.fwad = i == "true" }
+        ini["patch"].try { |i| self.patch = i }
+        ini["merge"].try { |i| self.merge = i }
+
+        ini["demo"].try { |i| self.demo = i }
+        ini["nodraw"].try { |i| self.nodraw = i == "true" }
+        ini["noblit"].try { |i| self.noblit = i == "true" }
+        ini["maxdemo"].try { |i| self.maxdemo = i }
+        
+        ini["loadgame"].try { |i| self.loadgame = i }
+        ini["config"].try { |i| self.config = i }
+        ini["headless"].try { |i| self.headless = i == "true" }
+        ini["nosound"].try { |i| self.nosound = i == "true" }
+        ini["devparm"].try { |i| self.devparm = i == "true" }
+        ini["turbo"].try { |i| self.turbo = i }
+        ini["mem"].try { |i| self.mem = i }
+        ini["nospectre"].try { |i| self.nospectre = i == "true" }
+        ini["blockmap"].try { |i| self.blockmap = i == "true" }
+      end
+    end
+
+    def save_files
+      File.write(WADSFILE, [merges, patches].to_json)
+      ini = {
+        "gui" => {
+          "warp_mapepi" => warp_mapepi,
+          "warp_level" => warp_level,
+          "skill" => skill.to_s,
+          "nomonsters" => nomonsters ? "true" : "false",
+          "respawn" => respawn ? "true" : "false",
+          "fastmonsters" => fastmonsters ? "true" : "false",
+
+          "netmode" => netmode.to_s,
+          "connectip" => connectip,
+          "port" => port,
+          "timer" => timer,
+          "dup" => dup,
+          "extratic" => extratic,
+
+          "iwad" => iwad,
+          "fwad" => fwad ? "true" : "false",
+          "patch" => patch,
+          "merge" => merge,
+
+          "demo" => demo,
+          "nodraw" => nodraw ? "true" : "false",
+          "noblit" => noblit ? "true" : "false",
+          "maxdemo" => maxdemo,
+
+          "loadgame" => loadgame,
+          "config" => config,
+          "headless" => headless ? "true" : "false",
+          "nosound" => nosound ? "true" : "false",
+          "devparm" => devparm ? "true" : "false",
+          "turbo" => turbo,
+          "mem" => mem,
+          "nospectre" => nospectre ? "true" : "false",
+          "blockmap" => blockmap ? "true" : "false",
+        }
+      }
+
+      File.write(CONFIGFILE, INI.build(ini))
+    end
+
+    @loaded = false
+
     def build : CrymbleUI::Widget
+      unless @loaded
+        @loaded = true
+        read_files
+      end
+
       window("Doocr Launcher", 540, 665) do
         vstack do
           image(LOGO, width: 540.0, height: 540.0/2.99576271)
@@ -384,12 +491,6 @@ module Doocr
 
                   expanded do
                     hstack do
-                      button("Connect with Parms") do
-                        if Socket::IPAddress.valid?(self.connectip)
-                          ARGV.concat(["-net", self.connectip])
-                          play
-                        end
-                      end
                       expanded do
                         hstack do
                           text("Host IP")
