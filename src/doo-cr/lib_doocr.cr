@@ -890,7 +890,7 @@ module Doocr
   class_property doomcom : Pointer(CDoom::Doomcom) = Pointer(CDoom::Doomcom).null
   class_property netbuffer : Pointer(CDoom::Doomdata) = Pointer(CDoom::Doomdata).null
   class_getter localcmds : Array(CDoom::Ticcmd) = Array.new(CDoom::BACKUPTICS) { CDoom::Ticcmd.new }
-  class_getter netcmds : Array(StaticArray(CDoom::Ticcmd, CDoom::MAXPLAYERS)) = Array.new(CDoom::BACKUPTICS) { StaticArray(CDoom::Ticcmd, CDoom::MAXPLAYERS).new(CDoom::Ticcmd.new) }
+  class_getter netcmds : Array(StaticArray(CDoom::Ticcmd, CDoom::BACKUPTICS)) = Array.new(CDoom::MAXPLAYERS) { StaticArray(CDoom::Ticcmd, CDoom::BACKUPTICS).new(CDoom::Ticcmd.new) }
   class_property demobuffer : Pointer(UInt8) = Pointer(UInt8).null
   class_property demo_p : Pointer(UInt8) = Pointer(UInt8).null
   class_property demoend : Pointer(UInt8) = Pointer(UInt8).null
