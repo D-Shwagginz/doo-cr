@@ -15,6 +15,9 @@
 #
 # ==> The entry point for Doo-cr
 
+Fiber::ExecutionContext.default.resize(1)
+MAIN_THREAD = Thread.current
+
 require "socket"
 
 require "./doo-cr/lib_doocr.cr"
@@ -34,11 +37,8 @@ require "./crymble.cr"
 # TODO: Optimize drawing code
 # TODO: Fix game jitter on lower end hardware (less cpu cores)
 # TODO: Figure out why the game doesn't display on windows on older gpus
-# TODO: Fix ADL midi running on the game thread and the audio thread
 # TODO: Add "READY" send from client to rendezvous server
 # TODO: Rework net menu and most networking stuff
-# TODO: Rework GUI
-# TODO: GUI Save settings
 module Doocr
   VERSION_STR = "2.0" # Used for displaying
   # Demo compatible version (Gameplay version)
@@ -94,6 +94,16 @@ module Doocr
   alias IOJob = {String, String, Bytes?, ::Channel({Bytes, Bool})} # path, mode, write_data (nil=read), response
   @@io_jobs = ::Channel(IOJob).new
 
+  enum MIDIJobs
+    Play
+    Stop
+    ChangeBank
+    SetPanEnabled
+  end
+
+  alias MIDIJob = {MIDIJobs, UInt8*, Int32} # Mode, Song data, misc
+  @@midi_jobs = ::Channel(MIDIJob).new
+
   # Create a thread for File IO
   io_context = Fiber::ExecutionContext::Isolated.new("doom-io") do
     loop do
@@ -138,11 +148,8 @@ lib LibC
   fun sched_yield : Int32
 end
 
-Fiber::ExecutionContext.default.resize(1)
-MAIN_THREAD = Thread.current
-
 # Make it happen!
-until (ARGV.includes?("-headless") || ARGV.includes?("-nosound")) || RAudio.audio_device_ready?
+until (ARGV.includes?("-headless") || ARGV.includes?("-nosound")) || (RAudio.audio_device_ready? && Doocr.adlmidi_initialized)
 end
 
 Doocr.doom_init if Doocr.should_boot

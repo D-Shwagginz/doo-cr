@@ -410,7 +410,10 @@ module Doocr
   def self.m_change_midibank(choice : Int32)
     @@midibank -= 1 if choice == 0 && @@midibank > 0
     @@midibank += 1 if choice == 1 && @@midibank < 78
-    ADLMIDI.adl_setBank(@@adl_player.not_nil!, @@midibank)
+    select
+    when @@midi_jobs.send({MIDIJobs::ChangeBank, Pointer(UInt8).null, @@midibank})
+      when timeout(1.millisecond)
+      end
   end
 
   def self.m_edit_controls(choice : Int32)
@@ -557,7 +560,10 @@ module Doocr
 
   def self.m_toggle_smoothpan(choice : Int32)
     @@midismoothpan = 1 - @@midismoothpan
-    @@adl_player.try { |ap| ADLMIDI.adl_setSoftPanEnabled(ap, @@midismoothpan) }
+    select
+    when @@midi_jobs.send({MIDIJobs::SetPanEnabled, Pointer(UInt8).null, @@midismoothpan})
+      when timeout(1.millisecond)
+      end
   end
 
   def self.m_toggle_pitching(choice : Int32)

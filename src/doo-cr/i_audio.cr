@@ -241,6 +241,8 @@ module Doocr
     return
   end
 
+  class_getter adlmidi_initialized : Bool = false
+
   def self.update_audio
     RAudio.init_audio_device
     RAudio.set_master_volume(10.0)
@@ -257,6 +259,8 @@ module Doocr
 
     ADLMIDI.adl_setLoopEnabled(@@adl_player.not_nil!, 1)
 
+    @@adlmidi_initialized = true
+
     RAudio.set_audio_stream_buffer_size_default(MIDI_BUFFER_SIZE // 2)
     @@music_stream = RAudio.load_audio_stream(MIDI_SAMPLE_RATE, 16, 2)
     RAudio.set_audio_stream_volume(@@music_stream.not_nil!, 1.0)
@@ -271,6 +275,25 @@ module Doocr
         sleep 1.millisecond
         next
       end
+
+      @@adl_player.try do |ap|
+        select
+        when data = @@midi_jobs.receive
+          case data[0]
+          when MIDIJobs::Play
+            ADLMIDI.adl_openData(ap, data[1], data[2])
+          when MIDIJobs::Stop
+            ADLMIDI.adl_panic(ap)
+            ADLMIDI.adl_reset(ap)
+          when MIDIJobs::ChangeBank
+                ADLMIDI.adl_setBank(ap, data[2])
+          when MIDIJobs::SetPanEnabled
+            ADLMIDI.adl_setSoftPanEnabled(ap, data[2])
+          end
+        when timeout(0.seconds)
+        end
+      end
+
       now = Raylib.get_time
       @@midi_tick_accumulator += now - @@last_time
       @@last_time = now
@@ -353,7 +376,10 @@ module Doocr
     Doocr.mus_loop = looping != 0 ? 1 : 0
     Doocr.mus_playing = 1
     if current_music = @@mus_playing_s_sound
-      @@adl_player.try { |ap| ADLMIDI.adl_openData(ap, Doocr.mus_data, w_lump_length(current_music.lumpnum)) }
+      select
+      when @@midi_jobs.send({MIDIJobs::Play, Doocr.mus_data, w_lump_length(current_music.lumpnum)})
+      when timeout(1.millisecond)
+      end
     end
   end
 
@@ -377,8 +403,11 @@ module Doocr
     Doocr.mus_delay = 0
     Doocr.mus_offset = 0
     Doocr.mus_playing = 0
-    @@adl_player.try { |ap| ADLMIDI.adl_panic(ap) }
-    @@adl_player.try { |ap| ADLMIDI.adl_reset(ap) }
+    select
+      when @@midi_jobs.send({MIDIJobs::Stop, Pointer(UInt8).null, -1})
+      when timeout(1.millisecond)
+      end
+
 
     CDoom.reset_all_channels
   end

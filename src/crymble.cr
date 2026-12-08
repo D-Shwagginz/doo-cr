@@ -38,6 +38,11 @@ module Doocr
     WADSFILE = "wads.json"
     LOGO = embed_image("./logo/doo-cr.png")
 
+    STARTTEXT = "Launch"
+    CONNECTTEXT = "Connect to ip"
+
+    state start_text : String = STARTTEXT
+
     state warp_mapepi : String = ""
     state warp_level : String = ""
     SKILLS = ["I'm Too Young To Die", "Hey, Not Too Rough", "Hurt Me Plenty", "Ultra-Violence", "Nightmare!"]
@@ -151,6 +156,7 @@ module Doocr
 
         ini["netmode"].try { |i| self.netmode = i.to_i32 }
         ini["connectip"].try { |i| self.connectip = i }
+        self.start_text = connectip.empty? ? STARTTEXT : CONNECTTEXT
         ini["port"].try { |i| self.port = i }
         ini["timer"].try { |i| self.timer = i }
         ini["dup"].try { |i| self.dup = i }
@@ -496,6 +502,7 @@ module Doocr
                           text("Host IP")
                           expanded do
                             text_input(value: connectip, placeholder: "") do |value|
+                              self.start_text = value.empty? ? STARTTEXT : CONNECTTEXT
                               self.connectip = value
                             end
                           end
@@ -557,7 +564,7 @@ module Doocr
           hstack do
             expanded(flex: 1) { spacer }
             expanded(flex: 3) do
-              button("Start with Parms") do
+              button(start_text) do
                 play
               end
             end
