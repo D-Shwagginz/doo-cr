@@ -378,7 +378,7 @@ module Doocr
     if current_music = @@mus_playing_s_sound
       select
       when @@midi_jobs.send({MIDIJobs::Play, Doocr.mus_data, w_lump_length(current_music.lumpnum)})
-      when timeout(1.millisecond)
+      when timeout(MIDI_TIMOUT)
       end
     end
   end
@@ -405,7 +405,7 @@ module Doocr
     Doocr.mus_playing = 0
     select
       when @@midi_jobs.send({MIDIJobs::Stop, Pointer(UInt8).null, -1})
-      when timeout(1.millisecond)
+      when timeout(MIDI_TIMOUT)
       end
 
 

@@ -412,7 +412,7 @@ module Doocr
     @@midibank += 1 if choice == 1 && @@midibank < 78
     select
     when @@midi_jobs.send({MIDIJobs::ChangeBank, Pointer(UInt8).null, @@midibank})
-      when timeout(1.millisecond)
+      when timeout(MIDI_TIMOUT)
       end
   end
 
@@ -562,7 +562,7 @@ module Doocr
     @@midismoothpan = 1 - @@midismoothpan
     select
     when @@midi_jobs.send({MIDIJobs::SetPanEnabled, Pointer(UInt8).null, @@midismoothpan})
-      when timeout(1.millisecond)
+      when timeout(MIDI_TIMOUT)
       end
   end
 

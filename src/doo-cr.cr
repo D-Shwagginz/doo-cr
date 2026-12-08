@@ -94,6 +94,8 @@ module Doocr
   alias IOJob = {String, String, Bytes?, ::Channel({Bytes, Bool})} # path, mode, write_data (nil=read), response
   @@io_jobs = ::Channel(IOJob).new
 
+  MIDI_TIMOUT = 100.millisecond
+
   enum MIDIJobs
     Play
     Stop
