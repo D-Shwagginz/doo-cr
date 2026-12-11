@@ -35,10 +35,10 @@ end
 module Doocr
   class LaunchApp < CrymbleUI::App
     CONFIGFILE = "gui.ini"
-    WADSFILE = "wads.json"
-    LOGO = embed_image("./logo/doo-cr.png")
+    WADSFILE   = "wads.json"
+    LOGO       = embed_image("./logo/doo-cr.png")
 
-    STARTTEXT = "Launch"
+    STARTTEXT   = "Launch"
     CONNECTTEXT = "Connect to ip"
 
     state start_text : String = STARTTEXT
@@ -139,7 +139,7 @@ module Doocr
     end
 
     def read_files
-       if File.exists?(WADSFILE)
+      if File.exists?(WADSFILE)
         json = Array(Array(String)).from_json(File.read(WADSFILE))
         self.merges.concat(json[0])
         self.patches.concat(json[1])
@@ -171,7 +171,7 @@ module Doocr
         ini["nodraw"].try { |i| self.nodraw = i == "true" }
         ini["noblit"].try { |i| self.noblit = i == "true" }
         ini["maxdemo"].try { |i| self.maxdemo = i }
-        
+
         ini["loadgame"].try { |i| self.loadgame = i }
         ini["config"].try { |i| self.config = i }
         ini["headless"].try { |i| self.headless = i == "true" }
@@ -188,40 +188,40 @@ module Doocr
       File.write(WADSFILE, [merges, patches].to_json)
       ini = {
         "gui" => {
-          "warp_mapepi" => warp_mapepi,
-          "warp_level" => warp_level,
-          "skill" => skill.to_s,
-          "nomonsters" => nomonsters ? "true" : "false",
-          "respawn" => respawn ? "true" : "false",
-          "fastmonsters" => fastmonsters ? "true" : "false",
+          "warp_mapepi"  => self.warp_mapepi,
+          "warp_level"   => self.warp_level,
+          "skill"        => self.skill.to_s,
+          "nomonsters"   => self.nomonsters ? "true" : "false",
+          "respawn"      => self.respawn ? "true" : "false",
+          "fastmonsters" => self.fastmonsters ? "true" : "false",
 
-          "netmode" => netmode.to_s,
-          "connectip" => connectip,
-          "port" => port,
-          "timer" => timer,
-          "dup" => dup,
-          "extratic" => extratic,
+          "netmode"   => self.netmode.to_s,
+          "connectip" => self.connectip,
+          "port"      => self.port,
+          "timer"     => self.timer,
+          "dup"       => self.dup,
+          "extratic"  => self.extratic,
 
-          "iwad" => iwad,
-          "fwad" => fwad ? "true" : "false",
-          "patch" => patch,
-          "merge" => merge,
+          "iwad"  => self.iwad,
+          "fwad"  => self.fwad ? "true" : "false",
+          "patch" => self.patch,
+          "merge" => self.merge,
 
-          "demo" => demo,
-          "nodraw" => nodraw ? "true" : "false",
-          "noblit" => noblit ? "true" : "false",
-          "maxdemo" => maxdemo,
+          "demo"    => self.demo,
+          "nodraw"  => self.nodraw ? "true" : "false",
+          "noblit"  => self.noblit ? "true" : "false",
+          "maxdemo" => self.maxdemo,
 
-          "loadgame" => loadgame,
-          "config" => config,
-          "headless" => headless ? "true" : "false",
-          "nosound" => nosound ? "true" : "false",
-          "devparm" => devparm ? "true" : "false",
-          "turbo" => turbo,
-          "mem" => mem,
-          "nospectre" => nospectre ? "true" : "false",
-          "blockmap" => blockmap ? "true" : "false",
-        }
+          "loadgame"  => self.loadgame,
+          "config"    => self.config,
+          "headless"  => self.headless ? "true" : "false",
+          "nosound"   => self.nosound ? "true" : "false",
+          "devparm"   => self.devparm ? "true" : "false",
+          "turbo"     => self.turbo,
+          "mem"       => self.mem,
+          "nospectre" => self.nospectre ? "true" : "false",
+          "blockmap"  => self.blockmap ? "true" : "false",
+        },
       }
 
       File.write(CONFIGFILE, INI.build(ini))

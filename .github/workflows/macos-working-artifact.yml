@@ -1,0 +1,28 @@
+name: Macos Working Artifact
+on:
+  push:
+    branches: [ "working" ]
+jobs:
+  build:
+    name: Macos Working Artifact
+    runs-on: macos-latest
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+        with:
+          ref: working
+      - name: Install Crystal
+        uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: latest
+      - name: Build project
+        run: make
+      - name: Package exe
+        run: |
+          mkdir -p dist
+          cp -R bin/pkg/doo-cr.app dist/
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: doo-cr-macos
+          path: dist/

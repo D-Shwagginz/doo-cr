@@ -37,8 +37,8 @@ require "./crymble.cr"
 # TODO: Optimize drawing code
 # TODO: Fix game jitter on lower end hardware (less cpu cores)
 # TODO: Figure out why the game doesn't display on windows on older gpus
-# TODO: Add "READY" send from client to rendezvous server
-# TODO: Rework net menu and most networking stuff
+# TODO: Add lobby system
+# TODO: Add net checksum for wads and pwads
 module Doocr
   VERSION_STR = "2.0" # Used for displaying
   # Demo compatible version (Gameplay version)
@@ -46,7 +46,7 @@ module Doocr
   # Save compatible version (Save data version)
   SAVEVERSION = 11
   # Net compatible version (Netcode version)
-  NETVERSION = 15
+  NETVERSION = 16
 
   BUILD_TIME = {{ "#{`date -u +"%m-%d-%Y %H:%M:%S UTC"`.strip}" }}
 

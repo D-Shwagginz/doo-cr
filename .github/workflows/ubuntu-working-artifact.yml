@@ -1,0 +1,25 @@
+name: Ubuntu Working Artifact
+on:
+  push:
+    branches: [ "working" ]
+jobs:
+  build:
+    name: Ubuntu Working Artifact
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source
+        uses: actions/checkout@v4
+        with:
+          ref: working
+      - name: Build project
+        run: make
+      - name: Package exe
+        run: |
+          mkdir -p dist
+          cp DOOM1.WAD bin
+          cp bin/pkg/* dist/
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: doo-cr-ubuntu
+          path: dist/

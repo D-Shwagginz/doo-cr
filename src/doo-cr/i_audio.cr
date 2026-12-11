@@ -286,7 +286,7 @@ module Doocr
             ADLMIDI.adl_panic(ap)
             ADLMIDI.adl_reset(ap)
           when MIDIJobs::ChangeBank
-                ADLMIDI.adl_setBank(ap, data[2])
+            ADLMIDI.adl_setBank(ap, data[2])
           when MIDIJobs::SetPanEnabled
             ADLMIDI.adl_setSoftPanEnabled(ap, data[2])
           end
@@ -404,10 +404,9 @@ module Doocr
     Doocr.mus_offset = 0
     Doocr.mus_playing = 0
     select
-      when @@midi_jobs.send({MIDIJobs::Stop, Pointer(UInt8).null, -1})
-      when timeout(MIDI_TIMOUT)
-      end
-
+    when @@midi_jobs.send({MIDIJobs::Stop, Pointer(UInt8).null, -1})
+    when timeout(MIDI_TIMOUT)
+    end
 
     CDoom.reset_all_channels
   end
