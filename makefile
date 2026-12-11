@@ -3,6 +3,8 @@
 CRYSTAL_FLAGS := -DRANGECHECK -DPRECOMPUTED
 EXEC := doo-cr
 OUTDIR := ./bin/pkg
+# "-" = ad-hoc signing. For Developer ID: make SIGN_ID="Developer ID Application: Name (TEAMID)"
+SIGN_ID ?= -
 
 ifeq ($(OS),Windows_NT)
     # Windows-specific settings
@@ -111,12 +113,17 @@ ifeq ($(DETECTED_OS),macOS)
 	cp -Lf $(CRYMBLE_LIBS) ./bin/doo-cr.app/Contents/Frameworks/
 	chmod +x "./bin/doo-cr.app/Contents/MacOS/doo-cr_bin"
 	chmod +x "./bin/doo-cr.app/Contents/MacOS/doo-cr"
-	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr_bin
-	codesign --force --deep --sign - ./bin/doo-cr.app/Contents/MacOS/doo-cr
+	find ./bin/doo-cr.app -name .gitkeep -delete
+	xattr -rc ./bin/doo-cr.app
+	for f in ./bin/doo-cr.app/Contents/Frameworks/*.dylib; do \
+		codesign --force --sign "$(SIGN_ID)" "$$f"; \
+	done
+	codesign --force --sign "$(SIGN_ID)" ./bin/doo-cr.app/Contents/MacOS/doo-cr_bin
+	codesign --force --sign "$(SIGN_ID)" ./bin/doo-cr.app
+	codesign --verify --deep --strict --verbose=2 ./bin/doo-cr.app
 	rm -rf $(OUTDIR)/doo-cr.app
 	mv -f $(OUTDIR)/* $(OUTDIR)/..
 	mv -f ./bin/doo-cr.app $(OUTDIR)
-	xattr -rc $(OUTDIR)/doo-cr.app
 else ifeq ($(DETECTED_OS),Linux)
 	cp -Lf $(CRYMBLE_LIBS) ./bin/
 else ifeq ($(DETECTED_OS),Windows)
@@ -169,5 +176,3 @@ libADLMIDI.$(LIB_EXT):
 	cmake -DCMAKE_BUILD_TYPE=Release -DlibADLMIDI_SHARED=ON .. && \
 	$(AMMAKE) && \
 	cp ./$(AMOUT) ../../libADLMIDI.$(LIB_EXT)
-
-
