@@ -93,7 +93,6 @@ endif
 .PHONY: all package clean prereq quick
 all: prereq libraylib.$(LIB_EXT) libADLMIDI.$(LIB_EXT) $(addprefix $(OUTDIR)/,$(CRYSTAL_LIBS))
 	test -d $(OUTDIR) || mkdir -p $(OUTDIR) && \
-	shards install
 	shards update
 	crystal build src/doo-cr.cr $(CRYSTAL_FLAGS) -o $(OUTDIR)/$(EXEC) --link-flags="-L$(CURRENT_DIR) -LC:/msys64/clangarm64/lib $(CRYMBLE)"
 	cp -f libraylib.$(LIB_EXT) $(OUTDIR)
@@ -117,6 +116,7 @@ ifeq ($(DETECTED_OS),macOS)
 	rm -rf $(OUTDIR)/doo-cr.app
 	mv -f $(OUTDIR)/* $(OUTDIR)/..
 	mv -f ./bin/doo-cr.app $(OUTDIR)
+	xattr -rc $(OUTDIR)/doo-cr.app
 else ifeq ($(DETECTED_OS),Linux)
 	cp -Lf $(CRYMBLE_LIBS) ./bin/
 else ifeq ($(DETECTED_OS),Windows)

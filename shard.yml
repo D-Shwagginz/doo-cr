@@ -13,6 +13,7 @@ dependencies:
     github: d-shwagginz/raylib-cr
   crymble-ui:
     github: wolfgang371/crymbleui
+    version: 1.11.0
 
 crystal: '>= 1.21.0'
 
