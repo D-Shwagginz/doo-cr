@@ -62,6 +62,7 @@ module Doocr
     @@should_boot = true
   else
     CrymbleUI.run(Doocr::LaunchApp.new)
+    exit unless @@should_boot
   end
 
   # Create seperate thread so audio updates seperately from game code
@@ -154,4 +155,4 @@ end
 until (ARGV.includes?("-headless") || ARGV.includes?("-nosound")) || (RAudio.audio_device_ready? && Doocr.adlmidi_initialized)
 end
 
-Doocr.doom_init if Doocr.should_boot
+Doocr.doom_init

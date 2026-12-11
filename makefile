@@ -3,16 +3,13 @@
 CRYSTAL_FLAGS := -DRANGECHECK -DPRECOMPUTED
 EXEC := doo-cr
 OUTDIR := ./bin/pkg
-# "-" = ad-hoc signing. For Developer ID: make SIGN_ID="Developer ID Application: Name (TEAMID)"
 SIGN_ID ?= -
 
 ifeq ($(OS),Windows_NT)
-    # Windows-specific settings
     DETECTED_OS := Windows
 		CURRENT_DIR := $(shell cygpath -m "$(CURDIR)")
 		CRYSTAL_LIBRARY_PATH := $(shell crystal env CRYSTAL_EXEC_PATH)
 else
-    # Call uname on Unix-like environments
     UNAME_S := $(shell uname -s)
 		CURRENT_DIR := $(CURDIR)
 		CRYSTAL_LIBRARY_PATH := $(shell crystal env CRYSTAL_LIBRARY_PATH)
@@ -104,7 +101,6 @@ all: prereq libraylib.$(LIB_EXT) libADLMIDI.$(LIB_EXT) $(addprefix $(OUTDIR)/,$(
 	$(MAKE) package
 
 package: 
-# Package Doo-cr
 ifeq ($(DETECTED_OS),macOS)
 	cp -Rf ./rsrc/doo-cr.app ./bin/
 	cp -f libraylib.dylib ./bin/doo-cr.app/Contents/Frameworks/
