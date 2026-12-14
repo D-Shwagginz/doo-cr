@@ -444,7 +444,7 @@ module Doocr
 
         unless data_digest_matching
           Doocr.netbuffer.value.numtics = 0
-          
+
           loop do
             h_send_packet(1, NCMD_INVALID_DIGEST)
             net_frame("Press Escape to exit", "ERROR: Incompatible Data Files")
@@ -491,6 +491,8 @@ module Doocr
 
   # The entry point for the server's net connection
   def self.server_net_start
+    data_digest = get_data_digest.final
+
     # key player, send the setup info
     loop do
       Doocr.doomcom.value.numnodes.times do |i|
@@ -518,8 +520,7 @@ module Doocr
         packed += 6 # Rest of ticcmd
 
         # SHA256 hash. Should be 32 bytes/4 tics
-        bytes = get_data_digest.final
-        bytes.each do |byte|
+        data_digest.each do |byte|
           packed.value = byte
           packed += 1
         end
@@ -530,13 +531,12 @@ module Doocr
       packet_received = h_get_packet == 1
 
       # Client connection request
-        if packet_received &&
-           Doocr.netbuffer.value.checksum & NCMD_CONNECT != 0 &&
-           Doocr.doomcom.value.remotenode == Doocr.doomcom.value.numplayers
-          Doocr.doomcom.value.numnodes = Doocr.doomcom.value.numnodes + 1
-          Doocr.doomcom.value.numplayers = Doocr.doomcom.value.numplayers + 1
-        end
-
+      if packet_received &&
+         Doocr.netbuffer.value.checksum & NCMD_CONNECT != 0 &&
+         Doocr.doomcom.value.remotenode == Doocr.doomcom.value.numplayers
+        Doocr.doomcom.value.numnodes = Doocr.doomcom.value.numnodes + 1
+        Doocr.doomcom.value.numplayers = Doocr.doomcom.value.numplayers + 1
+      end
 
       clients_ready = true
 
@@ -554,7 +554,7 @@ module Doocr
           clients_ready = false
 
           # Check if client is ready
-          if packet_received != 0 &&
+          if packet_received &&
              Doocr.netbuffer.value.checksum & NCMD_READY_CLIENT != 0 &&
              Doocr.doomcom.value.remotenode == i &&
              Doocr.netbuffer.value.retransmitfrom == 19 &&
@@ -778,17 +778,23 @@ module Doocr
     end
 
     # A client's data files don't match, disconnect them
-        if doom_htonl(sw.checksum) & NCMD_INVALID_DIGEST != 0
-          # Unless client is already disconnected
-          unless i == Doocr.doomcom.value.numnodes
-            @@sendaddress[i] = nil
-            @@server_ready_clients[i] = ClientReadyStatus::NoClient
-            @@doomcom.value.numnodes = @@doomcom.value.numnodes - 1
-            @@doomcom.value.numplayers = @@doomcom.value.numplayers - 1
-          end
+    if doom_htonl(sw.checksum) & NCMD_INVALID_DIGEST != 0
+      # Unless client is already disconnected
+      if i < @@doomcom.value.numnodes
+        # Drop the node and pad the lists back to full size
+        @@sendaddress.delete_at(i)
+        @@sendaddress << nil
+        @@server_ready_clients.delete_at(i)
+        @@server_ready_clients << ClientReadyStatus::NoClient
 
-          return
-        end
+        @@doomcom.value.numnodes -= 1
+        @@doomcom.value.numplayers -= 1
+      end
+
+      # No usable packet, so h_get_packet doesn't reuse stale data
+      @@doomcom.value.remotenode = -1
+      return
+    end
 
     # Received address is not loaded, or invalid
     if i == Doocr.doomcom.value.numnodes
@@ -896,6 +902,7 @@ module Doocr
     Doocr.netgame = 1
 
     Doocr.doomcom.value.numnodes = 1 # this node for sure
+    @@server_ready_clients[0] = ClientReadyStatus::Ready
 
     # Host ip is given, else is host
     if (i += 1) < ARGV.size && ARGV[i][0] != '-'
