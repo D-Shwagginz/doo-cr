@@ -376,7 +376,7 @@ module Doocr
                                   end
                                 })
                               text("Config")
-                              text_input(value: loadgame, placeholder: "config.cfg") do |value|
+                              text_input(value: config, placeholder: "config.cfg") do |value|
                                 self.config = value
                               end
                               # checkbox("Headless", headless)

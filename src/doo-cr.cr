@@ -19,6 +19,7 @@ Fiber::ExecutionContext.default.resize(1)
 MAIN_THREAD = Thread.current
 
 require "socket"
+require "digest/sha256"
 
 require "./doo-cr/lib_doocr.cr"
 require "./doo-cr/lib.cr"

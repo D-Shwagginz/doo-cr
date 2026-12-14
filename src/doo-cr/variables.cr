@@ -105,14 +105,15 @@ module Doocr
   @@litelevels : StaticArray(Int32, 8) = StaticArray[0, 4, 7, 10, 12, 14, 15, 15]
   @@litelevelscnt = 0
 
-  NCMD_EXIT         = 0x80000000
-  NCMD_RETRANSMIT   = 0x40000000
-  NCMD_SETUP        = 0x20000000
-  NCMD_KILL         = 0x10000000 # kill game
-  NCMD_CONNECT      = 0x08000000
-  NCMD_DISTRIBUTE   = 0x04000000
-  NCMD_READY_CLIENT = 0x02000000
-  NCMD_CHECKSUM     = 0x01ffffff
+  NCMD_EXIT           = 0x80000000
+  NCMD_RETRANSMIT     = 0x40000000
+  NCMD_SETUP          = 0x20000000
+  NCMD_KILL           = 0x10000000 # kill game
+  NCMD_CONNECT        = 0x08000000
+  NCMD_DISTRIBUTE     = 0x04000000
+  NCMD_READY_CLIENT   = 0x02000000
+  NCMD_INVALID_DIGEST = 0x01000000
+  NCMD_CHECKSUM       = 0x00ffffff
 
   RESENDCOUNT =   10
   PL_DRONE    = 0x80        # bit flag in doomdata->player

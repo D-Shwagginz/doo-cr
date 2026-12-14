@@ -392,10 +392,10 @@ module Doocr
 
   def self.net_frame(top_text : String, bounce_text : String)
     Doocr.screens[0].clear(CDoom::SCREENWIDTH * CDoom::SCREENHEIGHT)
-      m_write_text((CDoom::SCREENWIDTH - m_string_width(top_text))//2, 0, top_text)
-      m_bounce_text(1, CDoom::SCREENWIDTH - 1, 8, CDoom::SCREENHEIGHT - 1, bounce_text)
-      doom_draw
-      check_abort
+    m_write_text((CDoom::SCREENWIDTH - m_string_width(top_text))//2, 0, top_text)
+    m_bounce_text(1, CDoom::SCREENWIDTH - 1, 8, CDoom::SCREENHEIGHT - 1, bounce_text)
+    doom_draw
+    check_abort
   end
 
   # The entry point for a client's net connection
@@ -430,6 +430,26 @@ module Doocr
         packed += 1
         Doocr.doomcom.value.extratics = packed.value
         packed += 1
+
+        packed += 6 # Rest of ticcmd
+
+        # SHA256 hash. Should be 32 bytes/4 tics
+        bytes = Bytes.new(32)
+        32.times do |i|
+          bytes[i] = packed.value
+          packed += 1
+        end
+
+        data_digest_matching = bytes == get_data_digest.final
+
+        unless data_digest_matching
+          Doocr.netbuffer.value.numtics = 0
+          
+          loop do
+            h_send_packet(1, NCMD_INVALID_DIGEST)
+            net_frame("Press Escape to exit", "ERROR: Incompatible Data Files")
+          end
+        end
 
         loop do
           # Send ready packet and wait for server IP distribution and netgame start
@@ -469,7 +489,6 @@ module Doocr
     end
   end
 
-
   # The entry point for the server's net connection
   def self.server_net_start
     # key player, send the setup info
@@ -489,24 +508,35 @@ module Doocr
         end
         Doocr.netbuffer.value.starttic = Doocr.startepisode * 64 + Doocr.startmap
         Doocr.netbuffer.value.player = NETVERSION
-        Doocr.netbuffer.value.numtics = 1
+        Doocr.netbuffer.value.numtics = 1 + 4 # Extra setup info + sha256 digest
         packed = Doocr.netbuffer.value.cmds.to_unsafe.as(UInt8*)
         packed.value = Doocr.doomcom.value.ticdup.to_u8!
         packed += 1
         packed.value = Doocr.doomcom.value.extratics.to_u8!
         packed += 1
+
+        packed += 6 # Rest of ticcmd
+
+        # SHA256 hash. Should be 32 bytes/4 tics
+        bytes = get_data_digest.final
+        bytes.each do |byte|
+          packed.value = byte
+          packed += 1
+        end
+
         CDoom.h_send_packet(i, NCMD_SETUP)
       end
 
+      packet_received = h_get_packet == 1
+
       # Client connection request
-      CDoom::MAXPLAYERS.times do |i|
-        if CDoom.h_get_packet != 0 &&
+        if packet_received &&
            Doocr.netbuffer.value.checksum & NCMD_CONNECT != 0 &&
            Doocr.doomcom.value.remotenode == Doocr.doomcom.value.numplayers
           Doocr.doomcom.value.numnodes = Doocr.doomcom.value.numnodes + 1
           Doocr.doomcom.value.numplayers = Doocr.doomcom.value.numplayers + 1
         end
-      end
+
 
       clients_ready = true
 
@@ -524,12 +554,12 @@ module Doocr
           clients_ready = false
 
           # Check if client is ready
-          if h_get_packet != 0 &&
-            Doocr.netbuffer.value.checksum & NCMD_READY_CLIENT != 0 &&
-            Doocr.doomcom.value.remotenode == i &&
-            Doocr.netbuffer.value.retransmitfrom == 19 &&
-            Doocr.netbuffer.value.starttic == 69 &&
-            Doocr.netbuffer.value.numtics == 0
+          if packet_received != 0 &&
+             Doocr.netbuffer.value.checksum & NCMD_READY_CLIENT != 0 &&
+             Doocr.doomcom.value.remotenode == i &&
+             Doocr.netbuffer.value.retransmitfrom == 19 &&
+             Doocr.netbuffer.value.starttic == 69 &&
+             Doocr.netbuffer.value.numtics == 0
             @@server_ready_clients[i] = ClientReadyStatus::Ready
           end
         end
@@ -544,7 +574,7 @@ module Doocr
   Doocr.doomcom.value.numnodes != 2 ? "s" : ""
 } connected")
       if Raylib::KeyboardKey::Space.down? ||
-        Doocr.doomcom.value.numnodes >= CDoom::MAXPLAYERS
+         Doocr.doomcom.value.numnodes >= CDoom::MAXPLAYERS
         # Distribute ips
         Doocr.netbuffer.value.retransmitfrom = 19
         Doocr.netbuffer.value.starttic = 69
@@ -740,9 +770,25 @@ module Doocr
     i = 0
     while i < Doocr.doomcom.value.numnodes
       addr = @@sendaddress[i]
-      break if addr && addr.address == fromaddress.address
+      # Address is valid/loaded
+      if addr && addr.address == fromaddress.address
+        break
+      end
       i += 1
     end
+
+    # A client's data files don't match, disconnect them
+        if doom_htonl(sw.checksum) & NCMD_INVALID_DIGEST != 0
+          # Unless client is already disconnected
+          unless i == Doocr.doomcom.value.numnodes
+            @@sendaddress[i] = nil
+            @@server_ready_clients[i] = ClientReadyStatus::NoClient
+            @@doomcom.value.numnodes = @@doomcom.value.numnodes - 1
+            @@doomcom.value.numplayers = @@doomcom.value.numplayers - 1
+          end
+
+          return
+        end
 
     # Received address is not loaded, or invalid
     if i == Doocr.doomcom.value.numnodes

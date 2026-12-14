@@ -555,6 +555,25 @@ module Doocr
     Doocr.gamemode = CDoom::GameMode::Indetermined
   end
 
+  # Returns a SHA256 hash for all loaded data files
+  def self.get_data_digest : Digest::SHA256
+    digest = Digest::SHA256.new
+
+    @@wadfiles.each do |wad|
+      digest.file(wad) if File.exists?(wad)
+    end
+
+    @@merge_files.each do |merge|
+      digest.file(merge) if File.exists?(merge)
+    end
+
+    @@dehackeds.each do |deh|
+      digest.file(deh) if File.exists?(deh)
+    end
+
+    return digest
+  end
+
   # Find a Response File
   def self.find_response_file
     (ARGV.size - 1).times do |i|
