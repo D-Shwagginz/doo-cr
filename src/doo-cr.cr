@@ -39,7 +39,6 @@ require "./crymble.cr"
 # TODO: Fix game jitter on lower end hardware (less cpu cores)
 # TODO: Figure out why the game doesn't display on windows on older gpus
 # TODO: Add lobby system
-# TODO: Add net checksum for wads and pwads
 module Doocr
   VERSION_STR = "2.0" # Used for displaying
   # Demo compatible version (Gameplay version)

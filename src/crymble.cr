@@ -135,6 +135,7 @@ module Doocr
       ARGV << "-blockmap" if blockmap
 
       Doocr.should_boot = true
+      puts "Quittings!!!!"
       quit
     end
 
