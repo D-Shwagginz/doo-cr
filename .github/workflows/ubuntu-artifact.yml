@@ -10,7 +10,7 @@ jobs:
       - name: Download source
         uses: actions/checkout@v4
       - name: Build project
-        run: make
+        run: make RELEASE=1
       - name: Package exe
         run: |
           mkdir -p dist

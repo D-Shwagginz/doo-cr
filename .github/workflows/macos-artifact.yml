@@ -14,13 +14,15 @@ jobs:
         with:
           crystal: latest
       - name: Build project
-        run: make
+        run: make RELEASE=1
       - name: Package exe
         run: |
           mkdir -p dist
           cp -R bin/pkg/doo-cr.app dist/
+          ln -s /Applications dist/Applications
+          hdiutil create -volname "doo-cr" -srcfolder dist -ov -format UDZO doo-cr-macos-arm64.dmg
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
-          name: doo-cr-macos
-          path: dist/
+          path: doo-cr-macos-arm64.dmg
+          archive: false

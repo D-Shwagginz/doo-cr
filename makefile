@@ -5,6 +5,11 @@ EXEC := doo-cr
 OUTDIR := ./bin/pkg
 SIGN_ID ?= -
 
+RELEASE ?= 0
+ifeq ($(RELEASE), 1)
+    CRYSTAL_FLAGS += --release
+endif
+
 ifeq ($(OS),Windows_NT)
     DETECTED_OS := Windows
 		CURRENT_DIR := $(shell cygpath -m "$(CURDIR)")
