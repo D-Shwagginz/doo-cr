@@ -8,7 +8,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Download source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: working
       - name: Build project
@@ -19,7 +19,7 @@ jobs:
           cp DOOM1.WAD bin
           cp bin/pkg/* dist/
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: doo-cr-ubuntu
           path: dist/

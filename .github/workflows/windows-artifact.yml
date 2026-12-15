@@ -11,7 +11,7 @@ jobs:
         shell: msys2 {0}
     steps:
       - name: Download source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up MSYS2 (UCRT64)
         uses: msys2/setup-msys2@v2
@@ -19,16 +19,16 @@ jobs:
           msystem: UCRT64
           update: true
           install: >-
-            make RELEASE=1
+            make
       - name: Build project
-        run: make
+        run: make RELEASE=1
       - name: Package exe
         run: |
           mkdir -p dist
           cp DOOM1.WAD bin
           cp bin/pkg/* dist/
       - name: Upload artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: doo-cr-windows
           path: dist/
