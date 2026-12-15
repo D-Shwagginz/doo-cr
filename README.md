@@ -3,6 +3,8 @@
 A DOOM source port written in [Crystal Lang](https://crystal-lang.org/) based on [PureDoom](https://github.com/Daivuk/PureDOOM) and [LinuxDoom](https://github.com/id-Software/DOOM)
 
 Download Here!<br>
+<sup>After clicking on your OS's link, click on the top most
+action with the green checkmark, then scroll down and click on the name of the artifact to download!</sup><br>
 [![Windows Artifact](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows-artifact.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows-artifact.yml)<br>
 [![Macos Artifact](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos-artifact.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos-artifact.yml)<br>
 [![Ubuntu Artifact](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu-artifact.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu-artifact.yml)
@@ -32,6 +34,7 @@ Demo Tests<br>
 
 ## Usage
 Running doo-cr will boot up an autodetected .wad file and will place the config file in the current directory.
+On Mac OS, it will use `~/Library/Application Support/doo-cr`.
 
 To specify a wad file use -iwad, or if wanting to load a patch wad file as an iwad, like Chex Quest for example, use -fwad (force wad)
 
@@ -46,11 +49,6 @@ you will need to install Crystal manually using homebrew:
 brew update
 brew install crystal
 ```
-
-Note that some package managers might use an outdated version of Crystal which will cause compilation errors. To fix this just [manually install Crystal](https://crystal-lang.org/install/), making sure to copy `bin` and `share`.
-
-The make file should copy over all necessary lib files for any OS
-into the bin folder.
 
 ## Status as a Source Port
 This source port will not try to reinvent the wheel.<br>It will not try to be super advanced like GZDoom, ZDoom, etc. <br>It will not try to be 100% demo compatible like DSDA Doom. <br>This is just my source port for me to make Doom whatever I'd like in my favorite language.
@@ -70,8 +68,6 @@ This code is extremely [unsafe](https://crystal-lang.org/reference/1.21/syntax_a
 
 ## AI Transparency
 The only thing AI has been used for in this project is mass converting the C variable declarations from C into Crystal. The file that contains this code can be found [here](https://github.com/D-Shwagginz/doo-cr/blob/master/src/doo-cr/lib_doocr.cr).
-
-There is also a copilot-working branch where I let AI have more freedom with the files it edits but this is mostly treated as a sandbox to let me see different ways of accomplishing something. I hand pick code out of this if any.
 
 AI was not used for any other aspect of this project.
 

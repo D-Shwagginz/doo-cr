@@ -361,6 +361,17 @@ module Doocr
       return 1
     end
 
+    # Alt/Command + Enter for fullscreen
+    if (
+      {% if flag?(:darwin) %} Raylib.key_down?(Raylib::KeyboardKey::LeftSuper) || Raylib.key_down?(Raylib::KeyboardKey::RightSuper)
+      {% else %} Raylib.key_down?(Raylib::KeyboardKey::LeftAlt) || Raylib.key_down?(Raylib::KeyboardKey::RightAlt) {% end %}
+      ) &&
+      (ev.value.type == CDoom::Evtype::Keydown && ev.value.data1 == CDoom::KEY_ENTER)
+      m_toggle_fullscreen(0)
+      return 1
+    end
+
+
     # any other key pops up menu if in demos
     if Doocr.gameaction == CDoom::Gameaction::Nothing && Doocr.singledemo == 0 &&
        (Doocr.demoplayback != 0 || Doocr.gamestate == CDoom::Gamestate::Demoscreen)

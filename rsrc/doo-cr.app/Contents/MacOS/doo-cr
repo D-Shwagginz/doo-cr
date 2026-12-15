@@ -1,7 +1,7 @@
 #!/bin/bash
 DIR="$(cd "$(dirname "$0")" && pwd)"
 RES="$DIR/../Resources"
-DATA="$HOME/Library/Application Support/Doo-cr"
+DATA="$HOME/Library/Application Support/doo-cr"
 
 mkdir -p "$DATA" || exit 1
 

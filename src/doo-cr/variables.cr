@@ -5814,7 +5814,7 @@ module Doocr
                 CDoom::Default.new(name: "chatmacro7", defaultvalue: CDoom::STRING_VALUE, default_text_value: @@deh_hustr_chatmacro7),
                 CDoom::Default.new(name: "chatmacro8", defaultvalue: CDoom::STRING_VALUE, default_text_value: @@deh_hustr_chatmacro8),
                 CDoom::Default.new(name: "chatmacro9", defaultvalue: CDoom::STRING_VALUE, default_text_value: @@deh_hustr_chatmacro9),
-                CDoom::Default.new(name: "fullscreen", location: pointerof(@@rlfullscreen), defaultvalue: 0),
+                CDoom::Default.new(name: "fullscreen", location: pointerof(@@rlfullscreen), defaultvalue: 1),
                 CDoom::Default.new(name: "midismoothpan", location: pointerof(@@midismoothpan), defaultvalue: 1),
                 CDoom::Default.new(name: "randompitching", location: pointerof(@@randompitch), defaultvalue: 0),
                 CDoom::Default.new(name: "amactivedraw", location: pointerof(@@amactivedraw), defaultvalue: 1),
