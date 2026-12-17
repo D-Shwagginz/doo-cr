@@ -18,7 +18,7 @@ Demo Tests<br>
 
 - Full DOOM, DOOM II, and Final Doom compatibility
 - Working networked multiplayer with a rendezvous server implementation
-- Frontend GUI launcher <sup>Thanks CrymbleUI</sup>
+- Frontend GUI launcher <sup>Thanks [CrymbleUI](https://github.com/wolfgang371/crymbleui)</sup>
 - Extra in-game settings
 - Bug fixes and little additions <sup>[ask me about them!](mailto:devin@shwaggi.nz)</sup>
 - A handful of limits removed
@@ -27,22 +27,26 @@ Demo Tests<br>
 - A scary look into what very unsafe low level Crystal code looks like!
 - Somewhat compatible demo playback
 - Runtime calculated finesine, finetangent, and tantoangle data tables <br>&ensp;(Remove -DPRECOMPUTED in makefile)
-- Smooth midi panning <sup>Thanks ADLMDI!</sup>
+- Smooth midi panning <sup>Thanks [ADLMIDI](https://github.com/Wohlstand/libADLMIDI)!</sup>
 - DeHackEd and BEX support
 - Multiple sprite and flat section support
 - Custom Mod API for use in Crystal
 
 ## Usage
-Running doo-cr will boot up an autodetected .wad file and will place the config file in the current directory.
-On Mac OS, it will use `~/Library/Application Support/doo-cr`.
+Running doo-cr will boot up a gui to help you configure doo-cr to your liking.
 
-To specify a wad file use -iwad, or if wanting to load a patch wad file as an iwad, like Chex Quest for example, use -fwad (force wad)
+By default it will use an autodetected .wad file and will place the config file in the current directory.
+On MacOS, it will use `~/Library/Application Support/doo-cr`.
 
-Use the -h/-help arg to print all useful command line arguments
+You can also use command line arguments paired with `-nolaunch` to skip the gui launcher
+
+To specify a wad file use `-iwad`, or if wanting to load a patch wad file as an iwad, like Chex Quest for example, use `-fwad` (force wad)
+
+Use the `-h`/`-help` arg to print all useful command line arguments
 
 ## How to build
 Use a unix shell with make installed, on Windows I use msys2 with UCRT64, and run `make`.
-The makefile for Windows and Linux should auto install all prerequisites but for Macos
+The makefile for Windows and Linux should auto install all prerequisites but for MacOS
 you will need to install Crystal manually using homebrew:
 ```bash
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"

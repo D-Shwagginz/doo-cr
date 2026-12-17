@@ -680,7 +680,7 @@ module Doocr
       puts "Usage: doo-cr -arg <parms>
  -v[ersion]                   | Displays the build info
  -dbcfg                       | Generates a Doom Builder Configuration file containing all Mod info
- -nolaunch                    | Starts Doo-cr without its launcher
+ -nolaunch                    | Starts Doo-cr without its gui launcher
 
 Net Args
  -net                         | Hosts a netgame

@@ -15,8 +15,47 @@
 #
 # ==> The entry point for Doo-cr
 
-Fiber::ExecutionContext.default.resize(1)
 MAIN_THREAD = Thread.current
+
+class Fiber::ExecutionContext::Monitor
+  private def transfer_schedulers_blocked_on_syscall : Nil
+    ExecutionContext.each do |execution_context|
+      execution_context.each_scheduler do |scheduler|
+        next if scheduler.thread == MAIN_THREAD # must come before detach_syscall?, which consumes the flag
+        next unless scheduler.detach_syscall?
+
+        @busy = true
+        pool = ExecutionContext.thread_pool
+        pool.detach(scheduler.thread)
+        pool.checkout(scheduler)
+      end
+    end
+  end
+end
+
+Fiber::ExecutionContext.default.resize(1)
+
+# A Fiber SpinLock mainly so that the audio fiber doesn't jump off its thread
+struct SpinLock
+  def initialize
+    @flag = Atomic(Bool).new(false)
+  end
+
+  def synchronize(&)
+    until @flag.compare_and_set(false, true)[1]
+      LibC.sched_yield # let another OS thread run; does NOT touch Crystal's fiber scheduler
+    end
+    begin
+      yield
+    ensure
+      @flag.set(false)
+    end
+  end
+end
+
+lib LibC
+  fun sched_yield : Int32
+end
 
 require "socket"
 require "digest/sha256"
@@ -39,6 +78,8 @@ require "./crymble.cr"
 # TODO: Fix game jitter on lower end hardware (less cpu cores)
 # TODO: Figure out why the game doesn't display on windows on older gpus
 # TODO: Add lobby system
+# TODO: Add custom player names
+# TODO: Add better crash/error handling (possible error gui)
 module Doocr
   VERSION_STR = "2.0" # Used for displaying
   # Demo compatible version (Gameplay version)
@@ -58,6 +99,7 @@ module Doocr
 
   class_property should_boot : Bool = false
 
+  # Launch gui if needed
   if ARGV.includes?("-nolaunch")
     @@should_boot = true
   else
@@ -129,30 +171,9 @@ module Doocr
   end
 end
 
-# A Fiber SpinLock mainly so that the audio fiber doesn't jump off its thread
-struct SpinLock
-  def initialize
-    @flag = Atomic(Bool).new(false)
-  end
-
-  def synchronize(&)
-    until @flag.compare_and_set(false, true)[1]
-      LibC.sched_yield # let another OS thread run; does NOT touch Crystal's fiber scheduler
-    end
-    begin
-      yield
-    ensure
-      @flag.set(false)
-    end
-  end
-end
-
-lib LibC
-  fun sched_yield : Int32
-end
-
-# Make it happen!
+# Wait until audio is ready if needed
 until (ARGV.includes?("-headless") || ARGV.includes?("-nosound")) || (RAudio.audio_device_ready? && Doocr.adlmidi_initialized)
 end
 
+# Make it happen!
 Doocr.doom_init

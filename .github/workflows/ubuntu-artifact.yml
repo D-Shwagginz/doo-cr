@@ -11,13 +11,13 @@ jobs:
         uses: actions/checkout@v6
       - name: Build project
         run: make RELEASE=1
-      - name: Package exe
+      - name: Package
         run: |
-          mkdir -p dist
-          cp DOOM1.WAD bin
-          cp bin/pkg/* dist/
+          mkdir -p dist/doo-cr
+          cp bin/pkg/* dist/doo-cr/
+          tar -C dist -czf doo-cr-linux-x86_64.tar.gz doo-cr
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
-          name: doo-cr-ubuntu
-          path: dist/
+          path: doo-cr-linux-x86_64.tar.gz
+          archive: false

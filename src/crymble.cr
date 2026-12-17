@@ -138,6 +138,7 @@ module Doocr
       quit
     end
 
+    # Read in the launcher's configuration
     def read_files
       if File.exists?(WADSFILE)
         json = Array(Array(String)).from_json(File.read(WADSFILE))
@@ -184,6 +185,7 @@ module Doocr
       end
     end
 
+    # Saves the launcher's configuration
     def save_files
       File.write(WADSFILE, [merges, patches].to_json)
       ini = {

@@ -126,7 +126,8 @@ ifeq ($(DETECTED_OS),macOS)
 	mv -f $(OUTDIR)/* $(OUTDIR)/..
 	mv -f ./bin/doo-cr.app $(OUTDIR)
 else ifeq ($(DETECTED_OS),Linux)
-	cp -Lf $(CRYMBLE_LIBS) ./bin/
+	cp -f ./DOOM1.WAD $(OUTDIR)
+	cp -Lf $(CRYMBLE_LIBS) $(OUTDIR)
 else ifeq ($(DETECTED_OS),Windows)
 	cp -f ./DOOM1.WAD $(OUTDIR)
 	cp -f $(CRYMBLE_LIBS) $(OUTDIR)
