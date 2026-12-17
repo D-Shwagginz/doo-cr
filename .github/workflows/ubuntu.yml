@@ -2,7 +2,7 @@ name: Ubuntu
 on: [push, pull_request]
 jobs:
   artifact:
-    name: Artifact
+    name: Main Artifact
     runs-on: ubuntu-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:

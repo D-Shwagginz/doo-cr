@@ -2,17 +2,12 @@
 
 A DOOM source port written in [Crystal Lang](https://crystal-lang.org/) based on [PureDoom](https://github.com/Daivuk/PureDOOM) and [LinuxDoom](https://github.com/id-Software/DOOM)
 
-Download Here!<br>
+Demo Tests & Artifacts<br>
 <sup>After clicking on your OS's link, click on the top most
 action with the green checkmark, then scroll down and click on the name of the artifact to download!</sup><br>
-[![Windows Artifact](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows-artifact.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows-artifact.yml)<br>
-[![Macos Artifact](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos-artifact.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos-artifact.yml)<br>
-[![Ubuntu Artifact](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu-artifact.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu-artifact.yml)
-
-Demo Tests<br>
-[![Windows Demos](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows.yml)<br>
-[![Ubuntu Demos](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu.yml)<br>
-[![Macos Demos](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos.yml)
+[![Windows](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows.yml)<br>
+[![Ubuntu](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu.yml)<br>
+[![MacOS](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos.yml)
 
 ## Features
 

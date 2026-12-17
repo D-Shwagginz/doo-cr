@@ -1,8 +1,8 @@
-name: Macos
+name: MacOS
 on: [push, pull_request]
 jobs:
   artifact:
-    name: Artifact
+    name: Main Artifact
     runs-on: macos-latest
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
