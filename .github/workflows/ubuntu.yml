@@ -1,0 +1,59 @@
+name: Ubuntu
+on: [push, pull_request]
+jobs:
+  artifact:
+    name: Artifact
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Download source
+        uses: actions/checkout@v6
+      - name: Build project
+        run: make RELEASE=1
+      - name: Package
+        run: |
+          mkdir -p dist/doo-cr
+          cp bin/pkg/* dist/doo-cr/
+          tar -C dist -czf doo-cr-linux-x86_64.tar.gz doo-cr
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: doo-cr-linux-x86_64.tar.gz
+          archive: false
+
+  working-artifact:
+    name: Working Artifact
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/working'
+    steps:
+      - name: Download source
+        uses: actions/checkout@v6
+        with:
+          ref: working
+      - name: Build project
+        run: make
+      - name: Package
+        run: |
+          mkdir -p dist/doo-cr
+          cp bin/pkg/* dist/doo-cr/
+          tar -C dist -czf doo-cr-linux-x86_64.tar.gz doo-cr
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: doo-cr-linux-x86_64.tar.gz
+          archive: false
+
+  demos:
+    name: Demos
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download source
+        uses: actions/checkout@v6
+      - name: Build project
+        run: make
+      - name: Run Demos
+        run: |
+          cd bin/pkg
+          ./doo-cr -timedemo demo1 -headless -iwad DOOM1.WAD -nolaunch
+          ./doo-cr -timedemo demo2 -headless -iwad DOOM1.WAD -nolaunch
+          ./doo-cr -timedemo demo3 -headless -iwad DOOM1.WAD -nolaunch

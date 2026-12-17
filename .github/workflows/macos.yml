@@ -1,0 +1,73 @@
+name: Macos
+on: [push, pull_request]
+jobs:
+  artifact:
+    name: Artifact
+    runs-on: macos-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Download source
+        uses: actions/checkout@v6
+      - name: Install Crystal
+        uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: latest
+      - name: Build project
+        run: make RELEASE=1
+      - name: Package exe
+        run: |
+          mkdir -p dist
+          cp -R bin/pkg/doo-cr.app dist/
+          ln -s /Applications dist/Applications
+          hdiutil create -volname "doo-cr" -srcfolder dist -ov -format UDZO doo-cr-macos-arm64.dmg
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: doo-cr-macos-arm64.dmg
+          archive: false
+
+  working-artifact:
+    name: Working Artifact
+    runs-on: macos-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/working'
+    steps:
+      - name: Download source
+        uses: actions/checkout@v6
+        with:
+          ref: working
+      - name: Install Crystal
+        uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: latest
+      - name: Build project
+        run: make
+      - name: Package exe
+        run: |
+          mkdir -p dist
+          cp -R bin/pkg/doo-cr.app dist/
+          ln -s /Applications dist/Applications
+          hdiutil create -volname "doo-cr" -srcfolder dist -ov -format UDZO doo-cr-macos-arm64.dmg
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: doo-cr-macos-arm64.dmg
+          archive: false
+
+  demos:
+    name: Demos
+    runs-on: macos-latest
+    steps:
+      - name: Download source
+        uses: actions/checkout@v6
+      - name: Install Crystal
+        uses: crystal-lang/install-crystal@v1
+        with:
+          crystal: latest
+      - name: Build project
+        run: make
+      - name: Run Demos
+        run: |
+          cd bin/pkg/doo-cr.app/Contents/Resources
+          ../MacOS/doo-cr_bin -timedemo demo1 -headless -nolaunch
+          ../MacOS/doo-cr_bin -timedemo demo2 -headless -nolaunch
+          ../MacOS/doo-cr_bin -timedemo demo3 -headless -nolaunch
