@@ -2,7 +2,7 @@ name: Macos
 on: [push, pull_request]
 jobs:
   demos:
-    name: Macos Demos
+    name: Demos
     runs-on: macos-latest
     steps:
       - name: Download source

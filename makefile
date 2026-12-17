@@ -128,6 +128,9 @@ ifeq ($(DETECTED_OS),macOS)
 else ifeq ($(DETECTED_OS),Linux)
 	cp -f ./DOOM1.WAD $(OUTDIR)
 	cp -Lf $(CRYMBLE_LIBS) $(OUTDIR)
+	for f in $(OUTDIR)/$(EXEC) $(OUTDIR)/libsfml-*.so.3.0 $(OUTDIR)/libcsfml-*.so.3.0; do \
+		patchelf --set-rpath '$$ORIGIN' "$$f"; \
+	done
 else ifeq ($(DETECTED_OS),Windows)
 	cp -f ./DOOM1.WAD $(OUTDIR)
 	cp -f $(CRYMBLE_LIBS) $(OUTDIR)

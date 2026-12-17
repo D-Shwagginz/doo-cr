@@ -1,10 +1,10 @@
-name: Ubuntu Artifact
+name: Ubuntu
 on:
   push:
     branches: [ "master" ]
 jobs:
   build:
-    name: Ubuntu Artifact
+    name: Artifact
     runs-on: ubuntu-latest
     steps:
       - name: Download source

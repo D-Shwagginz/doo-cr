@@ -2,7 +2,7 @@ name: Windows
 on: [push, pull_request]
 jobs:
   demos:
-    name: Windows Demos
+    name: Demos
     runs-on: windows-latest
     defaults:
       run:

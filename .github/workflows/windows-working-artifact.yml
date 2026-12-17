@@ -1,10 +1,10 @@
-name: Windows Working Artifact
+name: Windows
 on:
   push:
     branches: [ "working" ]
 jobs:
   build:
-    name: Windows Working Artifact
+    name: Working Artifact
     runs-on: windows-latest
     defaults:
       run:

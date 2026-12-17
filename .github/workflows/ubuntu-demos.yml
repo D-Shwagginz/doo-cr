@@ -2,13 +2,18 @@ name: Ubuntu
 on: [push, pull_request]
 jobs:
   demos:
-    name: Ubuntu Demos
+    name: Demos
     runs-on: ubuntu-latest
     steps:
       - name: Download source
         uses: actions/checkout@v6
       - name: Build project
         run: make
+      - name: Inspect binary
+        run: |
+          readelf -d bin/pkg/doo-cr | grep -E 'NEEDED|RPATH|RUNPATH'
+          ls -l bin/pkg
+          ldd bin/pkg/doo-cr | grep -E 'not found|csfml|sfml'
       - name: Run Demos
         run: |
           cd bin/pkg

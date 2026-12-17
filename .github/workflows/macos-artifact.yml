@@ -1,10 +1,10 @@
-name: Macos Artifact
+name: Macos
 on:
   push:
     branches: [ "master" ]
 jobs:
   build:
-    name: Macos Artifact
+    name: Artifact
     runs-on: macos-latest
     steps:
       - name: Download source
