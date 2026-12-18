@@ -13,11 +13,11 @@ endif
 ifeq ($(OS),Windows_NT)
     DETECTED_OS := Windows
 		CURRENT_DIR := $(shell cygpath -m "$(CURDIR)")
-		CRYSTAL_LIBRARY_PATH := $(shell crystal env CRYSTAL_EXEC_PATH)
+		CRYSTAL_LIBRARY_PATH := shell crystal env CRYSTAL_EXEC_PATH
 else
     UNAME_S := $(shell uname -s)
 		CURRENT_DIR := $(CURDIR)
-		CRYSTAL_LIBRARY_PATH := $(shell crystal env CRYSTAL_LIBRARY_PATH)
+		CRYSTAL_LIBRARY_PATH := shell crystal env CRYSTAL_LIBRARY_PATH
     ifeq ($(UNAME_S),Linux)
         DETECTED_OS := Linux
     endif
