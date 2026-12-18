@@ -62,11 +62,11 @@ else ifeq ($(DETECTED_OS),Linux)
 	./rsrc/crymble/csfml3/lib/linux/libcsfml-graphics.so.3.0 \
 	./rsrc/crymble/csfml3/lib/linux/libcsfml-window.so.3.0 \
 	./rsrc/crymble/csfml3/lib/linux/libcsfml-system.so.3.0
-	CHANGE_LIB_NAMES := patchelf --replace-needed libADLMIDI.$(LIB_EXT).1 ./libADLMIDI.$(LIB_EXT) $(OUTDIR)/$(EXEC) && \
-	patchelf --replace-needed libraylib.$(LIB_EXT).600 ./libraylib.$(LIB_EXT) $(OUTDIR)/$(EXEC)
+	CHANGE_LIB_NAMES := patchelf --replace-needed libADLMIDI.$(LIB_EXT).1 libADLMIDI.$(LIB_EXT) $(OUTDIR)/$(EXEC) && \
+	patchelf --replace-needed libraylib.$(LIB_EXT).600 libraylib.$(LIB_EXT) $(OUTDIR)/$(EXEC)
 	CRYSTAL_LIBS :=
 	PREREQS := sudo apt update && \
-	sudo apt install git make curl libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev xserver-xorg-dev && \
+	sudo apt install -y git libfuse2 wget make curl libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev xserver-xorg-dev && \
 	curl -fsSL https://crystal-lang.org/install.sh | sudo bash
 	CRYMBLE := -L$(CURRENT_DIR)/rsrc/crymble/sfml3/lib/linux -L$(CURRENT_DIR)/rsrc/crymble/csfml3/lib/linux -Wl,-rpath,\$$ORIGIN
 else ifeq ($(DETECTED_OS),macOS)
@@ -126,11 +126,26 @@ ifeq ($(DETECTED_OS),macOS)
 	mv -f $(OUTDIR)/* $(OUTDIR)/..
 	mv -f ./bin/doo-cr.app $(OUTDIR)
 else ifeq ($(DETECTED_OS),Linux)
-	cp -f ./DOOM1.WAD $(OUTDIR)
 	cp -Lf $(CRYMBLE_LIBS) $(OUTDIR)
 	for f in $(OUTDIR)/$(EXEC) $(OUTDIR)/libsfml-*.so.3.0 $(OUTDIR)/libcsfml-*.so.3.0; do \
 		patchelf --set-rpath '$$ORIGIN' "$$f"; \
 	done
+	wget -c "https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage" -O ./linuxdeploy.AppImage
+	chmod +x ./linuxdeploy.AppImage
+	./linuxdeploy.AppImage --appimage-extract-and-run \
+		--appdir ./bin/doo-cr.AppDir \
+		--output appimage \
+		--executable $(OUTDIR)/$(EXEC) \
+		--icon-file ./logo/doo-cr-512x512.png \
+		--desktop-file ./rsrc/doo-cr.desktop \
+		--library $(OUTDIR)/libADLMIDI.$(LIB_EXT) \
+		--library $(OUTDIR)/libraylib.$(LIB_EXT)
+	rm ./linuxdeploy.AppImage
+	rm -rf ./bin/doo-cr.AppDir
+	mv -f $(OUTDIR)/* $(OUTDIR)/..
+	mv -f ./doo-cr-*.AppImage $(OUTDIR)/doo-cr.AppImage
+	cp -f ./DOOM1.WAD $(OUTDIR)
+	
 else ifeq ($(DETECTED_OS),Windows)
 	cp -f ./DOOM1.WAD $(OUTDIR)
 	cp -f $(CRYMBLE_LIBS) $(OUTDIR)

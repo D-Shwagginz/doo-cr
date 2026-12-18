@@ -80,6 +80,7 @@ require "./crymble.cr"
 # TODO: Add lobby system
 # TODO: Add custom player names
 # TODO: Add better crash/error handling (possible error gui)
+# TODO: Gui exit for timedemos or demos in general (stats page)
 module Doocr
   VERSION_STR = "2.0" # Used for displaying
   # Demo compatible version (Gameplay version)
