@@ -98,7 +98,7 @@ endif
 all: prereq libraylib.$(LIB_EXT) libADLMIDI.$(LIB_EXT) $(addprefix $(OUTDIR)/,$(CRYSTAL_LIBS))
 	test -d $(OUTDIR) || mkdir -p $(OUTDIR) && \
 	shards update
-	cd $(CRYSTAL_LIBRARY_PATH) && ls
+	echo crystal env
 	crystal build src/doo-cr.cr $(CRYSTAL_FLAGS) -o $(OUTDIR)/$(EXEC) --link-flags="-L$(CURRENT_DIR) -LC:/msys64/clangarm64/lib $(CRYMBLE)"
 	cp -f libraylib.$(LIB_EXT) $(OUTDIR)
 	cp -f libADLMIDI.$(LIB_EXT) $(OUTDIR)
