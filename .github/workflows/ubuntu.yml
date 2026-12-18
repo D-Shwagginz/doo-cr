@@ -54,6 +54,6 @@ jobs:
       - name: Run Demos
         run: |
           cd bin/pkg
-          ./doo-cr -timedemo demo1 -headless -iwad DOOM1.WAD -nolaunch
-          ./doo-cr -timedemo demo2 -headless -iwad DOOM1.WAD -nolaunch
-          ./doo-cr -timedemo demo3 -headless -iwad DOOM1.WAD -nolaunch
+          ./doo-cr.AppImage -timedemo demo1 -headless -iwad DOOM1.WAD -nolaunch
+          ./doo-cr.AppImage -timedemo demo2 -headless -iwad DOOM1.WAD -nolaunch
+          ./doo-cr.AppImage -timedemo demo3 -headless -iwad DOOM1.WAD -nolaunch
