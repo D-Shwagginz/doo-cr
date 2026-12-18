@@ -159,7 +159,6 @@ clean:
 	rm libADLMIDI.$(LIB_EXT)
 
 prereq:
-	echo $(shell crystal env)
 	$(PREREQS)
 
 quick: $(addprefix $(OUTDIR)/,$(CRYSTAL_LIBS))
@@ -180,6 +179,7 @@ endef
 $(foreach lib,$(CRYSTAL_LIBS),$(eval $(call COPY_LIB,$(lib)))) 
 
 libraylib.$(LIB_EXT):
+	echo $(shell crystal env)
 	test -d raylib || git clone --depth 1 --branch 6.0 --recursive https://github.com/raysan5/raylib 
 	sed -i.bak 's/^    #define SUPPORT_SCREEN_CAPTURE          1/\/\/    #define SUPPORT_SCREEN_CAPTURE          1/' raylib/src/config.h
 	cd raylib && \
