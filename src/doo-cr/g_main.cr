@@ -286,6 +286,9 @@ module Doocr
       Doocr.sendsave = 0
       cmd.value.buttons = CDoom::Buttoncode::BT_SPECIAL.value | CDoom::Buttoncode::BTS_SAVEGAME.value | (Doocr.savegameslot << CDoom::Buttoncode::BTS_SAVESHIFT.value)
     end
+
+    # Quantize so demo recording and peers simulate identical angleturn
+    cmd.value.angleturn = ((cmd.value.angleturn.to_i32 + 128) & 0xff00).to_i16!
   end
 
   #

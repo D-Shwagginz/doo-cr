@@ -41,7 +41,11 @@ module Doocr
     STARTTEXT   = "Launch"
     CONNECTTEXT = "Connect to ip"
 
+    HOSTTEXT = "Host with parms"
+    HOSTDEMOTEXT = "Host and record with parms"
+
     state start_text : String = STARTTEXT
+    state host_text : String = HOSTTEXT
 
     state warp_mapepi : String = ""
     state warp_level : String = ""
@@ -157,7 +161,7 @@ module Doocr
 
         ini["netmode"].try { |i| self.netmode = i.to_i32 }
         ini["connectip"].try { |i| self.connectip = i }
-        self.start_text = connectip.empty? ? STARTTEXT : CONNECTTEXT
+        self.start_text = self.connectip.empty? ? STARTTEXT : CONNECTTEXT
         ini["port"].try { |i| self.port = i }
         ini["timer"].try { |i| self.timer = i }
         ini["dup"].try { |i| self.dup = i }
@@ -169,6 +173,7 @@ module Doocr
         ini["merge"].try { |i| self.merge = i }
 
         ini["demo"].try { |i| self.demo = i }
+        self.host_text = self.demo.empty? ? HOSTTEXT : HOSTDEMOTEXT
         ini["nodraw"].try { |i| self.nodraw = i == "true" }
         ini["noblit"].try { |i| self.noblit = i == "true" }
         ini["maxdemo"].try { |i| self.maxdemo = i }
@@ -480,8 +485,9 @@ module Doocr
                   end
                   expanded do
                     hstack do
-                      button("Host with Parms") do
+                      button(host_text) do
                         ARGV << "-net"
+                        ARGV.concat(["-record", self.demo]) unless self.demo.empty? # Allow demo recording for net game
                         play
                       end
                       text("Port")
@@ -519,20 +525,21 @@ module Doocr
                 vstack do
                   text("Demo Name/Path")
                   text_input(value: demo) do |value|
+                    self.host_text = value.empty? ? HOSTTEXT : HOSTDEMOTEXT
                     self.demo = value
                   end
                   hstack do
                     vstack do
                       button("Play") do
-                        ARGV.concat(["-playdemo", demo])
+                        ARGV.concat(["-playdemo", self.demo])
                         play
                       end
                       button("Record") do
-                        ARGV.concat(["-record", demo])
+                        ARGV.concat(["-record", self.demo])
                         play
                       end
                       button("Time") do
-                        ARGV.concat(["-timedemo", demo])
+                        ARGV.concat(["-timedemo", self.demo])
                         play
                       end
                     end
