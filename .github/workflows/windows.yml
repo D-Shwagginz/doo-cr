@@ -20,6 +20,9 @@ jobs:
           install: >-
             make
       - name: Build project
+        env:
+          PFX_BASE64: ${{ secrets.PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.PFX_PASSWORD }}
         run: make RELEASE=1
       - name: Package exe
         run: |
@@ -52,6 +55,9 @@ jobs:
           install: >-
             make
       - name: Build project
+        env:
+          PFX_BASE64: ${{ secrets.PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.PFX_PASSWORD }}
         run: make
       - name: Package exe
         run: |

@@ -151,7 +151,14 @@ else ifeq ($(DETECTED_OS),Windows)
 	cp -f ./DOOM1.WAD $(OUTDIR)
 	cp -f $(CRYMBLE_LIBS) $(OUTDIR)
 	rcedit $(OUTDIR)/$(EXEC).exe --set-icon ./logo/doo-cr.ico
+
+ifneq ($(and $(PFX_BASE64),$(PFX_PASSWORD)),)
+	echo "$$PFX_BASE64" | base64 -d > cert.pfx
+	./rsrc/signtool sign //f cert.pfx //p "$$PFX_PASSWORD" //fd SHA256 //tr http://timestamp.digicert.com //td SHA256 $(OUTDIR)/$(EXEC).exe
+	rm -f cert.pfx
+else
 	./rsrc/signtool sign //a //fd SHA256 //tr http://timestamp.digicert.com //td SHA256 $(OUTDIR)/$(EXEC).exe
+endif
 endif
 
 clean:
