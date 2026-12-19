@@ -41,7 +41,7 @@ module Doocr
     STARTTEXT   = "Launch"
     CONNECTTEXT = "Connect to ip"
 
-    HOSTTEXT = "Host with parms"
+    HOSTTEXT     = "Host with parms"
     HOSTDEMOTEXT = "Host and record with parms"
 
     state start_text : String = STARTTEXT
@@ -88,7 +88,7 @@ module Doocr
     def play
       save_files
 
-      if Socket::IPAddress.valid?(self.connectip)
+      if Socket::IPAddress.valid?(self.connectip) && !ARGV.includes?("-playdemo") && !ARGV.includes?("-timedemo")
         ARGV.concat(["-net", self.connectip])
       end
 
