@@ -144,7 +144,7 @@ module Doocr
   end
 
   def self.doom_init
-    Doocr.last_update_time = CDoom.i_get_time
+    Doocr.last_update_time = i_get_time
 
     d_doom_main
   end
@@ -155,19 +155,19 @@ module Doocr
 
   def self.fixed_div(a : CDoom::Fixed, b : CDoom::Fixed) : CDoom::Fixed
     return (a ^ b) < 0 ? Int32::MIN : Int32::MAX if (doom_abs(a) >> 14) >= doom_abs(b)
-    return CDoom.fixed_div2(a, b)
+    return fixed_div2(a, b)
   end
 
   def self.fixed_div2(a : CDoom::Fixed, b : CDoom::Fixed) : CDoom::Fixed
     c = (a.to_f64 / b.to_f64) * FRACUNIT
 
-    CDoom.i_error("Error: fixed_div: divide by zero") if c >= 2147483648.0 || c < -2147483648.0
+    i_error("Error: fixed_div: divide by zero") if c >= 2147483648.0 || c < -2147483648.0
     return c.to_i32!
   end
 
   def self.doom_strupr(s : LibC::Char*)
     while s.value != 0
-      s.value = CDoom.doom_toupper(s.value).to_u8!
+      s.value = doom_toupper(s.value).to_u8!
       s += 1
     end
   end
@@ -189,10 +189,10 @@ module Doocr
     while src.value != 0 && src.value != '.'.ord
       length += 1
       if length == 9
-        CDoom.i_error("Error: Filename base of #{path} >8 chars")
+        i_error("Error: Filename base of #{path} >8 chars")
       end
 
-      dest.value = CDoom.doom_toupper(src.value).to_u8!
+      dest.value = doom_toupper(src.value).to_u8!
       dest += 1
       src += 1
     end

@@ -1,18 +1,74 @@
 name: Ubuntu
 on: [push, pull_request]
 jobs:
-  demos:
-    name: Ubuntu Demos
+  artifact:
+    name: Main Artifact
     runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - name: Download source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+      - name: Build project
+        run: make RELEASE=1
+      - name: Package
+        run: |
+          mkdir -p dist/doo-cr
+          cp bin/pkg/* dist/doo-cr/
+          tar -C dist -czf doo-cr-linux-x86_64.tar.gz doo-cr
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: doo-cr-linux-x86_64.tar.gz
+          archive: false
+
+  working-artifact:
+    name: Working Artifact
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/working'
+    steps:
+      - name: Download source
+        uses: actions/checkout@v6
+        with:
+          ref: working
       - name: Build project
         run: make
+      - name: Package
+        run: |
+          mkdir -p dist/doo-cr
+          cp bin/pkg/* dist/doo-cr/
+          tar -C dist -czf doo-cr-linux-x86_64.tar.gz doo-cr
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          path: doo-cr-linux-x86_64.tar.gz
+          archive: false
+
+  demos:
+    name: Demos
+    runs-on: ubuntu-latest
+    env:
+      DISPLAY: ":99"
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      APPIMAGE_EXTRACT_AND_RUN: "1"
+    steps:
+      - name: Download source
+        uses: actions/checkout@v6
+      - name: Build project
+        run: make
+      - name: Install Xvfb and software GL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y xvfb x11-utils libgl1-mesa-dri libglx-mesa0
+      - name: Start Xvfb
+        run: |
+          Xvfb :99 -screen 0 1280x720x24 +extension GLX +render -noreset &
+          for i in $(seq 1 20); do
+            xdpyinfo -display :99 >/dev/null 2>&1 && break
+            sleep 0.5
+          done
       - name: Run Demos
         run: |
-          mv ./DOOM1.WAD ./bin/
-          cd bin
-          ./doo-cr -timedemo demo1 -headless -iwad DOOM1.WAD
-          ./doo-cr -timedemo demo2 -headless -iwad DOOM1.WAD
-          ./doo-cr -timedemo demo3 -headless -iwad DOOM1.WAD
+          cd bin/pkg
+          ./doo-cr.AppImage -timedemo demo1 -headless -iwad DOOM1.WAD -nogui
+          ./doo-cr.AppImage -timedemo demo2 -headless -iwad DOOM1.WAD -nogui
+          ./doo-cr.AppImage -timedemo demo3 -headless -iwad DOOM1.WAD -nogui

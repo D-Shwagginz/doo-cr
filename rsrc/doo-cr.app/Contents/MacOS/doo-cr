@@ -1,0 +1,22 @@
+#!/bin/bash
+DIR="$(cd "$(dirname "$0")" && pwd)"
+RES="$DIR/../Resources"
+DATA="$HOME/Library/Application Support/doo-cr"
+
+mkdir -p "$DATA" || exit 1
+
+# Link bundled read-only assets (e.g. DOOM1.WAD) into the data dir.
+# Redone every launch because a translocated bundle's path changes each time.
+for f in "$RES"/*; do
+  [ -e "$f" ] || continue
+  name="$(basename "$f")"
+  case "$name" in *.icns) continue ;; esac
+  dest="$DATA/$name"
+  # replace our own (possibly stale) symlinks, but never a real file the user put there
+  if [ -L "$dest" ] || [ ! -e "$dest" ]; then
+    ln -sfn "$f" "$dest"
+  fi
+done
+
+cd "$DATA" || exit 1
+exec "$DIR/doo-cr_bin" "$@"

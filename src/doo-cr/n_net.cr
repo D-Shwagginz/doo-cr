@@ -40,12 +40,12 @@ module Doocr
       return (Doocr.maketic & ~0xff) + 256 + low
     end
 
-    CDoom.i_error("Error: expand_tics: strange value #{low} at maketic #{Doocr.maketic}")
+    i_error("Error: expand_tics: strange value #{low} at maketic #{Doocr.maketic}")
     return 0
   end
 
   def self.h_send_packet(node : Int32, flags : Int32)
-    Doocr.netbuffer.value.checksum = CDoom.net_buffer_checksum | flags.to_u32!
+    Doocr.netbuffer.value.checksum = net_buffer_checksum | flags.to_u32!
 
     if node == 0
       Doocr.netbuffer.copy_to(Doocr.reboundstore.to_unsafe, 1)
@@ -55,20 +55,20 @@ module Doocr
 
     return if Doocr.demoplayback != 0
 
-    CDoom.i_error("Error: Tried to transmit to another node") if Doocr.netgame == 0
+    i_error("Error: Tried to transmit to another node") if Doocr.netgame == 0
 
     Doocr.doomcom.value.command = CDoom::Command::SEND
     Doocr.doomcom.value.remotenode = node
-    Doocr.doomcom.value.datalength = CDoom.net_buffer_size
+    Doocr.doomcom.value.datalength = net_buffer_size
 
     if Doocr.debugfile
       realretrans = -1
       if Doocr.netbuffer.value.checksum & NCMD_RETRANSMIT != 0
-        realretrans = CDoom.expand_tics(Doocr.netbuffer.value.retransmitfrom)
+        realretrans = expand_tics(Doocr.netbuffer.value.retransmitfrom)
       end
 
       Doocr.debug_fprint("send (")
-      Doocr.debug_fprint(CDoom.doom_itoa(CDoom.expand_tics(Doocr.netbuffer.value.starttic), 10))
+      Doocr.debug_fprint(CDoom.doom_itoa(expand_tics(Doocr.netbuffer.value.starttic), 10))
       Doocr.debug_fprint(" + ")
       Doocr.debug_fprint(CDoom.doom_itoa(Doocr.netbuffer.value.numtics, 10))
       Doocr.debug_fprint(", R ")
@@ -85,7 +85,7 @@ module Doocr
       Doocr.debug_fprint("\n")
     end
 
-    CDoom.i_net_cmd
+    i_net_cmd
   end
 
   #
@@ -105,10 +105,10 @@ module Doocr
     return 0 if Doocr.demoplayback != 0
 
     Doocr.doomcom.value.command = CDoom::Command::GET
-    CDoom.i_net_cmd
+    i_net_cmd
 
     return 0 if Doocr.doomcom.value.remotenode == -1
-    if Doocr.doomcom.value.datalength != CDoom.net_buffer_size
+    if Doocr.doomcom.value.datalength != net_buffer_size
       if Doocr.debugfile
         Doocr.debug_fprint("bad packet length ")
         Doocr.debug_fprint(CDoom.doom_itoa(Doocr.doomcom.value.datalength, 10))
@@ -117,7 +117,7 @@ module Doocr
       return 0
     end
 
-    if CDoom.net_buffer_checksum != Doocr.netbuffer.value.checksum & NCMD_CHECKSUM
+    if net_buffer_checksum != Doocr.netbuffer.value.checksum & NCMD_CHECKSUM
       if Doocr.debugfile
         Doocr.debug_fprint("bad packet checksum\n")
       end
@@ -130,13 +130,13 @@ module Doocr
       else
         realretrans = -1
         if Doocr.netbuffer.value.checksum & NCMD_RETRANSMIT != 0
-          realretrans = CDoom.expand_tics(Doocr.netbuffer.value.retransmitfrom)
+          realretrans = expand_tics(Doocr.netbuffer.value.retransmitfrom)
         end
 
         Doocr.debug_fprint("get ")
         Doocr.debug_fprint(CDoom.doom_itoa(Doocr.doomcom.value.remotenode, 10))
         Doocr.debug_fprint(" = (")
-        Doocr.debug_fprint(CDoom.doom_itoa(CDoom.expand_tics(Doocr.netbuffer.value.starttic), 10))
+        Doocr.debug_fprint(CDoom.doom_itoa(expand_tics(Doocr.netbuffer.value.starttic), 10))
         Doocr.debug_fprint(" + ")
         Doocr.debug_fprint(CDoom.doom_itoa(Doocr.netbuffer.value.numtics, 10))
         Doocr.debug_fprint(", R ")
@@ -159,16 +159,19 @@ module Doocr
   # get_packets
   #
   def self.get_packets
-    while CDoom.h_get_packet != 0
-      next if Doocr.netbuffer.value.checksum & NCMD_SETUP != 0 # extra setup packet
+    while h_get_packet != 0
+      next if Doocr.netbuffer.value.checksum & HANDSHAKE_FLAGS != 0
       # puts "get_packets: Got packet with checksum #{Doocr.netbuffer.value.checksum}"
 
-      netconsole = Doocr.netbuffer.value.player & ~PL_DRONE
+      netconsole = (Doocr.netbuffer.value.player & ~PL_DRONE).to_i32
       netnode = Doocr.doomcom.value.remotenode
+
+      next if netconsole >= CDoom::MAXPLAYERS
+      next if netnode < 0 || netnode >= CDoom::MAXNETNODES
 
       # to save bytes, only the low byte of tic numbers are sent
       # Figure out what the rest of the bytes are
-      realstart = CDoom.expand_tics(Doocr.netbuffer.value.starttic)
+      realstart = expand_tics(Doocr.netbuffer.value.starttic)
       realend = realstart + Doocr.netbuffer.value.numtics
 
       # check for exiting the game
@@ -182,19 +185,19 @@ module Doocr
           # Despawn the player
           g_despawn_player(netconsole)
         end
-        CDoom.g_check_demo_status if Doocr.demorecording != 0
+        g_check_demo_status if Doocr.demorecording != 0
         next
       end
 
       # check for a remote game kill
-      CDoom.i_error("Error: Killed by network driver") if Doocr.netbuffer.value.checksum & NCMD_KILL != 0
+      i_error("Error: Killed by network driver") if Doocr.netbuffer.value.checksum & NCMD_KILL != 0
 
       Doocr.nodeforplayer[netconsole] = netnode
 
       # check for retransmit request
       if Doocr.resendcount[netnode] <= 0 &&
          (Doocr.netbuffer.value.checksum & NCMD_RETRANSMIT) != 0
-        Doocr.resendto[netnode] = CDoom.expand_tics(Doocr.netbuffer.value.retransmitfrom)
+        Doocr.resendto[netnode] = expand_tics(Doocr.netbuffer.value.retransmitfrom)
         if Doocr.debugfile
           Doocr.debug_fprint("retransmit from ")
           Doocr.debug_fprint(CDoom.doom_itoa(Doocr.resendto[netnode], 10))
@@ -264,7 +267,7 @@ module Doocr
     end
 
     # check time
-    nowtime = CDoom.i_get_time // Doocr.ticdup
+    nowtime = i_get_time // Doocr.ticdup
     newtics = nowtime - Doocr.gametime
     Doocr.gametime = nowtime
 
@@ -293,9 +296,9 @@ module Doocr
           y: @@mouse_queued.y - mouse_step.y)
 
         i_start_tic(mouse_step)
-        CDoom.d_process_events
+        d_process_events
 
-        CDoom.g_build_ticcmd(Doocr.localcmds.to_unsafe + Doocr.maketic % CDoom::BACKUPTICS)
+        g_build_ticcmd(Doocr.localcmds.to_unsafe + Doocr.maketic % CDoom::BACKUPTICS)
         Doocr.maketic += 1
       end
 
@@ -309,7 +312,7 @@ module Doocr
           realstart = Doocr.resendto[i]
           Doocr.netbuffer.value.numtics = Doocr.maketic - realstart
           if Doocr.netbuffer.value.numtics > CDoom::BACKUPTICS
-            CDoom.i_error("Error: net_update: netbuffer.value.numtics > BACKUPTICS")
+            i_error("Error: net_update: netbuffer.value.numtics > BACKUPTICS")
           end
 
           Doocr.resendto[i] = Doocr.maketic - Doocr.doomcom.value.extratics
@@ -330,15 +333,15 @@ module Doocr
       end
     end
     # listen for other packets
-    CDoom.get_packets
+    get_packets
   end
 
   #
   # check_abort
   #
   def self.check_abort
-    stoptic = CDoom.i_get_time + 2
-    while CDoom.i_get_time < stoptic
+    stoptic = i_get_time + 2
+    while i_get_time < stoptic
       i_start_tic
     end
 
@@ -346,7 +349,7 @@ module Doocr
     while Doocr.eventtail != Doocr.eventhead
       ev = Doocr.events.to_unsafe + Doocr.eventtail
       if ev.value.type == CDoom::Evtype::Keydown && ev.value.data1 == CDoom::KEY_ESCAPE
-        CDoom.i_error("Error: Network game synchronization aborted.")
+        i_error("Error: Network game synchronization aborted.")
       end
       Doocr.eventtail += 1
       Doocr.eventtail = (Doocr.eventtail) & (CDoom::MAXEVENTS - 1)
@@ -358,7 +361,6 @@ module Doocr
   def self.punch_peers
     @@sendaddress.each_with_index do |addr, i|
       next unless addr
-      next if i == Doocr.consoleplayer
       begin
         @@insocket.try &.send(Bytes.new(1) { 0_u8 }, to: addr)
       rescue
@@ -366,62 +368,107 @@ module Doocr
     end
   end
 
-  #
-  # d_arbitrate_net_start
-  #
-  def self.d_arbitrate_net_start
-    Doocr.autostart = 1
+  @@text_bounce_x : Int32 = rand(0...CDoom::SCREENHEIGHT)
+  @@text_bounce_y : Int32 = rand(0...CDoom::SCREENWIDTH)
+  @@text_bounce_x_direction : Int32 = 2 * [-1, 1].sample
+  @@text_bounce_y_direction : Int32 = 2 * [-1, 1].sample
 
-    if Doocr.doomcom.value.consoleplayer != 0
-      i_error("Error: d_arbitrate_net_start: Host IP is not valid!") unless @@sendaddress[1]
-      puts "sending connection info..."
-      loop do
-        Doocr.screens[0].clear(CDoom::SCREENWIDTH * 17)
-        m_write_text(0, 0, "Escape to exit")
-        m_write_text(0, 9, "Sending connection data on port #{@@doomport}")
-        doom_draw
-        check_abort
-        Doocr.netbuffer.value.retransmitfrom = 69
-        Doocr.netbuffer.value.starttic = 19
-        Doocr.netbuffer.value.numtics = 0
-        h_send_packet(1, NCMD_CONNECT) # Assume second node is host
+  def self.m_bounce_text(bounds_x_left : Int32, bounds_x_right : Int32, bounds_y_top : Int32, bounds_y_bottom : Int32, text : String)
+    bounds_x_right -= m_string_width(text)
+    bounds_y_bottom -= 8
 
-        next if CDoom.h_get_packet == 0
-        if Doocr.netbuffer.value.checksum & NCMD_SETUP != 0
-          if Doocr.netbuffer.value.player != NETVERSION
-            CDoom.i_error("Error: Different DOOM versions cannot play a net game!")
-          end
-          Doocr.startskill = CDoom::Skill.new(Doocr.netbuffer.value.retransmitfrom & 15)
-          Doocr.deathmatch = (Doocr.netbuffer.value.retransmitfrom & 0xc0) >> 6
-          Doocr.nomonsters = ((Doocr.netbuffer.value.retransmitfrom & 0x20) > 0).to_unsafe
-          Doocr.respawnparm = ((Doocr.netbuffer.value.retransmitfrom & 0x10) > 0).to_unsafe
-          Doocr.startmap = Doocr.netbuffer.value.starttic & 0x3f
-          Doocr.startepisode = Doocr.netbuffer.value.starttic >> 6
+    @@text_bounce_x = @@text_bounce_x.clamp(bounds_x_left, bounds_x_right)
+    @@text_bounce_y = @@text_bounce_y.clamp(bounds_y_top, bounds_y_bottom)
 
-          packed = Doocr.netbuffer.value.cmds.to_unsafe.as(UInt8*)
-          Doocr.doomcom.value.ticdup = packed.value
+    @@text_bounce_x_direction *= (
+      @@text_bounce_x <= bounds_x_left || @@text_bounce_x >= bounds_x_right ? -1 : 1
+    )
+
+    @@text_bounce_y_direction *= (
+      @@text_bounce_y <= bounds_y_top || @@text_bounce_y >= bounds_y_bottom ? -1 : 1
+    )
+
+    @@text_bounce_x += @@text_bounce_x_direction
+    @@text_bounce_y += @@text_bounce_y_direction
+    m_write_text(@@text_bounce_x, @@text_bounce_y, text)
+  end
+
+  def self.net_frame(top_text : String, bounce_text : String)
+    Doocr.screens[0].clear(CDoom::SCREENWIDTH * CDoom::SCREENHEIGHT)
+    m_write_text((CDoom::SCREENWIDTH - m_string_width(top_text))//2, 0, top_text)
+    m_bounce_text(1, CDoom::SCREENWIDTH - 1, 8, CDoom::SCREENHEIGHT - 1, bounce_text)
+    doom_draw
+    check_abort
+  end
+
+  # The entry point for a client's net connection
+  def self.client_net_start
+    i_error("Error: client_net_start: Host IP is not valid!") unless @@sendaddress[1]
+    loop do
+      net_frame("Press Escape to exit", "Searching for server")
+
+      # Send out connection request to server and wait for server response
+      Doocr.netbuffer.value.retransmitfrom = 69
+      Doocr.netbuffer.value.starttic = 19
+      Doocr.netbuffer.value.numtics = 0
+      h_send_packet(1, NCMD_CONNECT) # Assume second node is host
+      next if h_get_packet == 0
+
+      # Setup packet from server
+      if Doocr.netbuffer.value.checksum & NCMD_SETUP != 0
+        if Doocr.netbuffer.value.player != NETVERSION
+          i_error("Error: Different DOOM versions cannot play a net game!")
+        end
+
+        # Collect game info from server
+        Doocr.startskill = CDoom::Skill.new(Doocr.netbuffer.value.retransmitfrom & 15)
+        Doocr.deathmatch = (Doocr.netbuffer.value.retransmitfrom & 0xc0) >> 6
+        Doocr.nomonsters = ((Doocr.netbuffer.value.retransmitfrom & 0x20) > 0).to_unsafe
+        Doocr.respawnparm = ((Doocr.netbuffer.value.retransmitfrom & 0x10) > 0).to_unsafe
+        Doocr.startmap = Doocr.netbuffer.value.starttic & 0x3f
+        Doocr.startepisode = Doocr.netbuffer.value.starttic >> 6
+
+        packed = Doocr.netbuffer.value.cmds.to_unsafe.as(UInt8*)
+        Doocr.doomcom.value.ticdup = packed.value
+        packed += 1
+        Doocr.doomcom.value.extratics = packed.value
+        packed += 1
+
+        packed += 6 # Rest of ticcmd
+
+        # SHA256 hash. Should be 32 bytes/4 tics
+        bytes = Bytes.new(32)
+        32.times do |i|
+          bytes[i] = packed.value
           packed += 1
-          Doocr.doomcom.value.extratics = packed.value
-          packed += 1
+        end
 
-          puts "connected! waiting for host to start"
+        data_digest_matching = bytes == get_data_digest.final
+
+        unless data_digest_matching
+          Doocr.netbuffer.value.numtics = 0
+
           loop do
-            Doocr.screens[0].clear(CDoom::SCREENWIDTH * 17)
-            m_write_text(0, 0, "Escape to exit")
-            m_write_text(0, 9, "Connected to host!")
-            doom_draw
-            check_abort
-            next if CDoom.h_get_packet == 0
+            h_send_packet(1, NCMD_INVALID_DIGEST)
+            net_frame("Press Escape to exit", "ERROR: Incompatible Data Files")
+          end
+        end
 
+        loop do
+          # Send ready packet and wait for server IP distribution and netgame start
+          net_frame("Press Escape to exit", "Connected!")
+          Doocr.netbuffer.value.retransmitfrom = 19
+          Doocr.netbuffer.value.starttic = 69
+          Doocr.netbuffer.value.numtics = 0
+          h_send_packet(1, NCMD_READY_CLIENT)
+
+          while h_get_packet != 0
             # Host is sending ips
             if Doocr.netbuffer.value.checksum & NCMD_DISTRIBUTE != 0
-              puts "retrieving all clients info"
-              Doocr.screens[0].clear(CDoom::SCREENWIDTH * 17)
-              m_write_text(0, 0, "Gathering IPs")
-              doom_draw
+              net_frame("Press Escape to exit", "Gathering IPs")
               if Doocr.netbuffer.value.retransmitfrom != 19 ||
                  Doocr.netbuffer.value.starttic != 69
-                i_error("Error: d_arbitrate_net_start: Host sent bad IP distribution!")
+                i_error("Error: client_net_start: Host sent bad IP distribution!")
               end
 
               numips = Doocr.netbuffer.value.numtics
@@ -443,90 +490,131 @@ module Doocr
           end
         end
       end
-    else
-      # key player, send the setup info
-      puts "waiting for client info..."
-      loop do
-        CDoom.check_abort
+    end
+  end
 
-        Doocr.doomcom.value.numnodes.times do |i|
-          # Send out setup until everyones loaded
-          Doocr.netbuffer.value.retransmitfrom = Doocr.startskill
-          if Doocr.deathmatch != 0
-            Doocr.netbuffer.value.retransmitfrom = Doocr.netbuffer.value.retransmitfrom | (Doocr.deathmatch << 6)
-          end
-          if Doocr.nomonsters != 0
-            Doocr.netbuffer.value.retransmitfrom = Doocr.netbuffer.value.retransmitfrom | 0x20
-          end
-          if Doocr.respawnparm != 0
-            Doocr.netbuffer.value.retransmitfrom = Doocr.netbuffer.value.retransmitfrom | 0x10
-          end
-          Doocr.netbuffer.value.starttic = Doocr.startepisode * 64 + Doocr.startmap
-          Doocr.netbuffer.value.player = NETVERSION
-          Doocr.netbuffer.value.numtics = 1
-          packed = Doocr.netbuffer.value.cmds.to_unsafe.as(UInt8*)
-          packed.value = Doocr.doomcom.value.ticdup.to_u8!
+  # The entry point for the server's net connection
+  def self.server_net_start
+    data_digest = get_data_digest.final
+
+    # key player, send the setup info
+    loop do
+      Doocr.doomcom.value.numnodes.times do |i|
+        next if @@server_ready_clients[i] == ClientReadyStatus::Ready # Client already ready
+        # Send setup packets
+        Doocr.netbuffer.value.retransmitfrom = Doocr.startskill
+        if Doocr.deathmatch != 0
+          Doocr.netbuffer.value.retransmitfrom = Doocr.netbuffer.value.retransmitfrom | (Doocr.deathmatch << 6)
+        end
+        if Doocr.nomonsters != 0
+          Doocr.netbuffer.value.retransmitfrom = Doocr.netbuffer.value.retransmitfrom | 0x20
+        end
+        if Doocr.respawnparm != 0
+          Doocr.netbuffer.value.retransmitfrom = Doocr.netbuffer.value.retransmitfrom | 0x10
+        end
+        Doocr.netbuffer.value.starttic = Doocr.startepisode * 64 + Doocr.startmap
+        Doocr.netbuffer.value.player = NETVERSION
+        Doocr.netbuffer.value.numtics = 1 + 4 # Extra setup info + sha256 digest
+        packed = Doocr.netbuffer.value.cmds.to_unsafe.as(UInt8*)
+        packed.value = Doocr.doomcom.value.ticdup.to_u8!
+        packed += 1
+        packed.value = Doocr.doomcom.value.extratics.to_u8!
+        packed += 1
+
+        packed += 6 # Rest of ticcmd
+
+        # SHA256 hash. Should be 32 bytes/4 tics
+        data_digest.each do |byte|
+          packed.value = byte
           packed += 1
-          packed.value = Doocr.doomcom.value.extratics.to_u8!
-          packed += 1
-          CDoom.h_send_packet(i, NCMD_SETUP)
         end
 
-        CDoom::MAXPLAYERS.times do |i|
-          if CDoom.h_get_packet != 0 &&
-             Doocr.netbuffer.value.checksum & NCMD_CONNECT != 0 &&
-             Doocr.doomcom.value.remotenode == Doocr.doomcom.value.numplayers
-            Doocr.doomcom.value.numnodes = Doocr.doomcom.value.numnodes + 1
-            Doocr.doomcom.value.numplayers = Doocr.doomcom.value.numplayers + 1
-            puts "connected client!"
-          end
+        CDoom.h_send_packet(i, NCMD_SETUP)
+      end
+
+      # Handle every packet queued since the last frame, not just one
+      while h_get_packet == 1
+        # Client connection request
+        if Doocr.netbuffer.value.checksum & NCMD_CONNECT != 0 &&
+           Doocr.doomcom.value.remotenode == Doocr.doomcom.value.numplayers
+          Doocr.doomcom.value.numnodes = Doocr.doomcom.value.numnodes + 1
+          Doocr.doomcom.value.numplayers = Doocr.doomcom.value.numplayers + 1
         end
 
-        # NEED BREAK
-
-        # Space to start game and end waiting for connections
-        Doocr.screens[0].clear(CDoom::SCREENWIDTH * (18 + 8))
-        m_write_text(0, 0, "Press space to start. Escape to exit")
-        m_write_text(0, 9, "Listening for clients on port #{@@doomport}")
-        m_write_text(0, 18, "#{Doocr.doomcom.value.numnodes - 1} player#{
-  Doocr.doomcom.value.numnodes != 2 ? "s" : ""
-} connected")
-        doom_draw
-        if Doocr.doomcom.value.numnodes >= CDoom::MAXPLAYERS ||
-           Raylib::KeyboardKey::Space.down?
-          puts "distributing client info for #{Doocr.doomcom.value.numnodes - 1} clients"
-          # Distribute ips
-          Doocr.netbuffer.value.retransmitfrom = 19
-          Doocr.netbuffer.value.starttic = 69
-
-          # Build ips into ticcmds
-
-          # Send out
-          Doocr.doomcom.value.numnodes.times do |i|
-            Doocr.netbuffer.value.player = i
-            Doocr.netbuffer.value.numtics = 0
-            ipnums = Doocr.netbuffer.value.cmds.to_unsafe.as(UInt8*)
-
-            @@sendaddress.each do |add|
-              next if !add || add == @@sendaddress[i]
-              add.address.split('.').map(&.to_i.to_u8!).each do |ipnum|
-                ipnums.value = ipnum
-                ipnums += 1
-              end
-              ipnums.value = (add.port & 0xff).to_u8
-              ipnums += 1
-              ipnums.value = (add.port >> 8).to_u8
-              ipnums += 1
-              Doocr.netbuffer.value.numtics = Doocr.netbuffer.value.numtics + 1 # A bit lazy, no?
-            end
-
-            50.times do
-              h_send_packet(i, NCMD_DISTRIBUTE)
-            end
-          end
-          return
+        # Client ready
+        node = Doocr.doomcom.value.remotenode
+        if Doocr.netbuffer.value.checksum & NCMD_READY_CLIENT != 0 &&
+           node > 0 && node < CDoom::MAXNETNODES &&
+           @@server_ready_clients[node] == ClientReadyStatus::NotReady &&
+           Doocr.netbuffer.value.retransmitfrom == 19 &&
+           Doocr.netbuffer.value.starttic == 69 &&
+           Doocr.netbuffer.value.numtics == 0
+          @@server_ready_clients[node] = ClientReadyStatus::Ready
         end
       end
+
+      clients_ready = true
+      Doocr.doomcom.value.numnodes.times do |i|
+        clients_ready = false if @@server_ready_clients[i] == ClientReadyStatus::NotReady
+      end
+
+      # Runs every iteration. check_abort inside net_frame is the pacing (~29 ms)
+      if clients_ready
+        net_frame("Press space to start or Escape to exit", "#{Doocr.doomcom.value.numnodes - 1} player#{
+  Doocr.doomcom.value.numnodes != 2 ? "s" : ""
+} connected")
+      else
+        net_frame("Press Escape to exit", "Waiting for clients")
+      end
+
+      next unless clients_ready
+      if Raylib::KeyboardKey::Space.down? ||
+         Doocr.doomcom.value.numnodes >= CDoom::MAXPLAYERS
+        # Distribute ips
+        Doocr.netbuffer.value.retransmitfrom = 19
+        Doocr.netbuffer.value.starttic = 69
+
+        # Build ips into ticcmds
+
+        # Send out
+        Doocr.doomcom.value.numnodes.times do |i|
+          Doocr.netbuffer.value.player = i
+          Doocr.netbuffer.value.numtics = 0
+          ipnums = Doocr.netbuffer.value.cmds.to_unsafe.as(UInt8*)
+
+          @@sendaddress.each do |add|
+            next if !add || add == @@sendaddress[i]
+            add.address.split('.').map(&.to_i.to_u8!).each do |ipnum|
+              ipnums.value = ipnum
+              ipnums += 1
+            end
+            ipnums.value = (add.port & 0xff).to_u8
+            ipnums += 1
+            ipnums.value = (add.port >> 8).to_u8
+            ipnums += 1
+            Doocr.netbuffer.value.numtics = Doocr.netbuffer.value.numtics + 1 # A bit lazy, no?
+          end
+
+          # Blast ips
+          50.times do
+            h_send_packet(i, NCMD_DISTRIBUTE)
+          end
+        end
+        return
+      end
+    end
+  end
+
+  #
+  # d_arbitrate_net_start
+  #
+  def self.d_arbitrate_net_start
+    Doocr.autostart = 1
+
+    if Doocr.doomcom.value.consoleplayer != 0
+      client_net_start
+    else
+      server_net_start
     end
   end
 
@@ -543,13 +631,13 @@ module Doocr
     end
 
     # i_init_network sets doomcom and netgame
-    CDoom.i_init_network
-    CDoom.i_error("Error: Doomcom buffer invalid!") if Doocr.doomcom.value.id != CDoom::DOOMCOM_ID
+    i_init_network
+    i_error("Error: Doomcom buffer invalid!") if Doocr.doomcom.value.id != CDoom::DOOMCOM_ID
 
     Doocr.netbuffer = pointerof(Doocr.doomcom.value.@data)
     Doocr.consoleplayer = Doocr.doomcom.value.consoleplayer
     Doocr.displayplayer = Doocr.consoleplayer
-    CDoom.d_arbitrate_net_start if Doocr.netgame != 0
+    d_arbitrate_net_start if Doocr.netgame != 0
     puts "startskill: #{Doocr.startskill} | deathmatch: #{Doocr.deathmatch}" +
          " | startmap: #{Doocr.startmap} | startepisode: #{Doocr.startepisode}"
     print "ticdup: #{Doocr.doomcom.value.ticdup} | extratic: #{Doocr.doomcom.value.extratics} | "
@@ -584,7 +672,7 @@ module Doocr
       (Doocr.doomcom.value.numnodes - 1).times do |j|
         j += 1
         CDoom.h_send_packet(j, NCMD_EXIT) if Doocr.nodeingame[j] != 0
-        CDoom.i_wait_vbl(1)
+        i_wait_vbl(1)
       end
     end
   end
@@ -602,7 +690,6 @@ module Doocr
       UDPSocket.new(Socket::Family::INET)
     rescue ex
       i_error("Error: can't create socket: #{ex.message}")
-      raise ex
     end
   end
 
@@ -648,7 +735,8 @@ module Doocr
     begin
       c = sock.send(bytes, to: dest)
     rescue ex
-      i_error("Error: packet_send: Failed to send packet to #{dest.address}:#{dest.port}")
+      # i_error("Error: packet_send: Failed to send packet to #{dest.address}:#{dest.port}")
+      STDERR.puts "packet_send: #{dest.address}:#{dest.port}: #{ex.message}"
     end
   end
 
@@ -677,8 +765,30 @@ module Doocr
     i = 0
     while i < Doocr.doomcom.value.numnodes
       addr = @@sendaddress[i]
-      break if addr && addr.address == fromaddress.address
+      # Address is valid/loaded
+      if addr && addr.address == fromaddress.address
+        break
+      end
       i += 1
+    end
+
+    # A client's data files don't match, disconnect them
+    if doom_htonl(sw.checksum) & NCMD_INVALID_DIGEST != 0
+      # Unless client is already disconnected
+      if i < @@doomcom.value.numnodes
+        # Drop the node and pad the lists back to full size
+        @@sendaddress.delete_at(i)
+        @@sendaddress << nil
+        @@server_ready_clients.delete_at(i)
+        @@server_ready_clients << ClientReadyStatus::NoClient
+
+        @@doomcom.value.numnodes -= 1
+        @@doomcom.value.numplayers -= 1
+      end
+
+      # No usable packet, so h_get_packet doesn't reuse stale data
+      @@doomcom.value.remotenode = -1
+      return
     end
 
     # Received address is not loaded, or invalid
@@ -697,6 +807,7 @@ module Doocr
           # Add it in
 
           @@sendaddress[i] = fromaddress
+          @@server_ready_clients[i] = ClientReadyStatus::NotReady
         else
           Doocr.doomcom.value.remotenode = -1
           return # Invalid
@@ -786,6 +897,7 @@ module Doocr
     Doocr.netgame = 1
 
     Doocr.doomcom.value.numnodes = 1 # this node for sure
+    @@server_ready_clients[0] = ClientReadyStatus::Ready
 
     # Host ip is given, else is host
     if (i += 1) < ARGV.size && ARGV[i][0] != '-'
@@ -798,7 +910,7 @@ module Doocr
           hostentry = Socket::Addrinfo.resolve(arg, nil,
             family: Socket::Family::INET, type: Socket::Type::DGRAM).first?
 
-          CDoom.i_error("Error: i_init_network: couldn't find #{arg}") unless hostentry
+          i_error("Error: i_init_network: couldn't find #{arg}") unless hostentry
 
           Socket::IPAddress.new(hostentry.not_nil!.ip_address.address, @@doomport)
         end

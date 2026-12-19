@@ -47,9 +47,9 @@ module Doocr
       sfxlump = CDoom.w_get_num_for_name(name)
     end
 
-    size = CDoom.w_lump_length(sfxlump)
+    size = w_lump_length(sfxlump)
 
-    sfx = CDoom.w_cache_lump_num(sfxlump, CDoom::PU_STATIC).as(UInt8*)
+    sfx = w_cache_lump_num(sfxlump, CDoom::PU_STATIC).as(UInt8*)
 
     samplerate = (sfx + 0x02).as(UInt16*).value
     # Do we need to resample?
@@ -195,8 +195,8 @@ module Doocr
       rightvol = volume - ((volume * seperation * seperation) >> 16)
 
       # Sanity check, clamp volume.
-      CDoom.i_error("Error: rightvol out of bounds") if rightvol < 0 || rightvol > 127
-      CDoom.i_error("Error: leftvol out of bounds") if leftvol < 0 || leftvol > 127
+      i_error("Error: rightvol out of bounds") if rightvol < 0 || rightvol > 127
+      i_error("Error: leftvol out of bounds") if leftvol < 0 || leftvol > 127
 
       # Get the proper lookup table piece
       #  for this volume level???
@@ -219,11 +219,11 @@ module Doocr
   #
   def self.s_init(sfx_volume : LibC::Int, music_volume : LibC::Int)
     # Whatever these did with DMX, these are rather dummies now. [ds] or are they...
-    CDoom.i_set_channels
+    i_set_channels
 
     @@snd_sfx_volume = sfx_volume
     # No music with Linux - another dummy. [ds] this didn't age well.
-    CDoom.s_set_music_volume(music_volume)
+    s_set_music_volume(music_volume)
 
     # Allocating the internal channels for mixing
     # (the maximum numer of sounds rendered
@@ -271,7 +271,7 @@ module Doocr
     # kill all playing sounds at start of level
     #  (trust me - a good idea)
     Doocr.num_channels.times do |cnum|
-      CDoom.s_stop_channel(cnum) unless Doocr.channels_s_sound[cnum].sfxinfo.null?
+      s_stop_channel(cnum) unless Doocr.channels_s_sound[cnum].sfxinfo.null?
     end
 
     # start new music for the level
@@ -297,7 +297,7 @@ module Doocr
 
     # check for bogus sound #
     if sfx_id < 1 || sfx_id > @@s_sfx.size
-      CDoom.i_error("Error: Bad sfx #: #{sfx_id}")
+      i_error("Error: Bad sfx #: #{sfx_id}")
     end
 
     sfx = @@s_sfx.to_unsafe + sfx_id
@@ -337,7 +337,7 @@ module Doocr
     # hacks to vary the sfx pitches
     if sfx_id >= CDoom::Sfxenum::SFX_sawup.value &&
        sfx_id <= CDoom::Sfxenum::SFX_sawhit.value
-      pitch += 8 - (CDoom.m_random & 15)
+      pitch += 8 - (m_random & 15)
 
       if pitch < 0
         pitch = 0
@@ -346,7 +346,7 @@ module Doocr
       end
     elsif sfx_id != CDoom::Sfxenum::SFX_itemup.value &&
           sfx_id != CDoom::Sfxenum::SFX_tink.value
-      pitch += 16 - (CDoom.m_random & 31)
+      pitch += 16 - (m_random & 31)
 
       if pitch < 0
         pitch = 0
@@ -381,7 +381,7 @@ module Doocr
 
     # Assigns the handle to one of the channels in the
     #  mix/output buffer.
-    (Doocr.channels_s_sound.to_unsafe + cnum).value.handle = CDoom.i_start_sound(sfx_id,
+    (Doocr.channels_s_sound.to_unsafe + cnum).value.handle = i_start_sound(sfx_id,
       volume,
       sep,
       pitch,
@@ -395,7 +395,7 @@ module Doocr
   def self.s_stop_sound(origin : Void*)
     Doocr.num_channels.times do |cnum|
       if !Doocr.channels_s_sound[cnum].sfxinfo.null? && Doocr.channels_s_sound[cnum].origin == origin
-        CDoom.s_stop_channel(cnum)
+        s_stop_channel(cnum)
         break
       end
     end
@@ -407,7 +407,7 @@ module Doocr
   def self.s_pause_sound
     if current_music = @@mus_playing_s_sound
       if Doocr.mus_paused == 0
-        CDoom.i_pause_song(current_music.handle)
+        i_pause_song(current_music.handle)
       end
       Doocr.mus_paused = 1
     end
@@ -416,7 +416,7 @@ module Doocr
   def self.s_resume_sound
     if current_music = @@mus_playing_s_sound
       if Doocr.mus_paused != 0
-        CDoom.i_resume_song(current_music.handle)
+        i_resume_song(current_music.handle)
       end
       Doocr.mus_paused = 0
     end
@@ -433,7 +433,7 @@ module Doocr
       sfx = c.value.sfxinfo
 
       unless c.value.sfxinfo.null?
-        if CDoom.i_sound_is_playing(c.value.handle) != 0
+        if i_sound_is_playing(c.value.handle) != 0
           # initialize parameters
           volume = 15
           pitch = CDoom::NORM_PITCH
@@ -443,7 +443,7 @@ module Doocr
             pitch = sfx.value.pitch
             volume += sfx.value.volume
             if volume < 1
-              CDoom.s_stop_channel(cnum)
+              s_stop_channel(cnum)
               next
             elsif volume > 15
               volume = 15
@@ -460,15 +460,15 @@ module Doocr
               pointerof(pitch))
 
             if audible == 0
-              CDoom.s_stop_channel(cnum)
+              s_stop_channel(cnum)
             else
-              CDoom.i_update_sound_params(c.value.handle, volume, sep, pitch)
+              i_update_sound_params(c.value.handle, volume, sep, pitch)
             end
           end
         else
           # if channel is allocated but sound has stopped,
           #  free it
-          CDoom.s_stop_channel(cnum)
+          s_stop_channel(cnum)
         end
       end
     end
@@ -476,11 +476,11 @@ module Doocr
 
   def self.s_set_music_volume(volume : LibC::Int)
     if volume < 0 || volume > 127
-      CDoom.i_error("Error: Attempt to set music volume at #{volume}")
+      i_error("Error: Attempt to set music volume at #{volume}")
     end
 
     Doocr.snd_music_volume = volume
-    CDoom.i_set_music_volume(volume)
+    i_set_music_volume(volume)
   end
 
   #
@@ -493,36 +493,36 @@ module Doocr
   def self.s_change_music(musicnum : LibC::Int, looping : LibC::Int)
     if musicnum <= CDoom::Musicenum::MUS_None.value ||
        musicnum >= CDoom::Musicenum::NUMMUSIC.value
-      CDoom.i_error("Error: Bad music number #{musicnum}")
+      i_error("Error: Bad music number #{musicnum}")
     end
 
     music = @@s_music[musicnum]
     return if @@mus_playing_s_sound == music
 
     # shutdown old music
-    CDoom.s_stop_music
+    s_stop_music
 
     # get lumpnum if neccessary
     if music.lumpnum == 0
       music.lumpnum = CDoom.w_get_num_for_name("d_#{music.name}".to_unsafe)
     end
     # load & register it
-    music.data = CDoom.w_cache_lump_num(music.lumpnum, CDoom::PU_MUSIC)
+    music.data = w_cache_lump_num(music.lumpnum, CDoom::PU_MUSIC)
     music.handle = CDoom.i_register_song(music.data)
     # play it
     @@mus_playing_s_sound = music
 
-    CDoom.i_play_song(music.handle, looping)
+    i_play_song(music.handle, looping)
   end
 
   def self.s_stop_music
     if current_music = @@mus_playing_s_sound
       if Doocr.mus_paused != 0
-        CDoom.i_resume_song(current_music.handle)
+        i_resume_song(current_music.handle)
       end
 
-      CDoom.i_stop_song(current_music.handle)
-      CDoom.i_unregister_song(current_music.handle)
+      i_stop_song(current_music.handle)
+      i_unregister_song(current_music.handle)
       z_change_tag(current_music.data, CDoom::PU_CACHE)
 
       current_music.data = Pointer(Void).null
@@ -535,7 +535,7 @@ module Doocr
 
     unless c.value.sfxinfo.null?
       # stop the sound playing
-      CDoom.i_stop_sound(c.value.handle) if CDoom.i_sound_is_playing(c.value.handle) != 0
+      i_stop_sound(c.value.handle) if i_sound_is_playing(c.value.handle) != 0
 
       # check to see
       #  if other channels are playing the sound
@@ -575,7 +575,7 @@ module Doocr
                 approx_dist > CDoom::S_CLIPPING_DIST
 
     # angle of source to listener
-    angle = CDoom.r_point_to_angle2(listener.value.x,
+    angle = r_point_to_angle2(listener.value.x,
       listener.value.y,
       source.value.x,
       source.value.y)
@@ -589,7 +589,7 @@ module Doocr
     angle >>= CDoom::ANGLETOFINESHIFT
 
     # stereo separation
-    sep.value = 128 - (CDoom.fixed_mul(CDoom::S_STEREO_SWING, @@finesine[angle]) >> FRACBITS)
+    sep.value = 128 - (fixed_mul(CDoom::S_STEREO_SWING, @@finesine[angle]) >> FRACBITS)
 
     # volume calculation
     if approx_dist < CDoom::S_CLOSE_DIST
@@ -617,7 +617,7 @@ module Doocr
       if Doocr.channels_s_sound[cnum].sfxinfo.null?
         break
       elsif !origin.null? && Doocr.channels_s_sound[cnum].origin == origin
-        CDoom.s_stop_channel(cnum)
+        s_stop_channel(cnum)
         break
       end
 
@@ -641,7 +641,7 @@ module Doocr
         return -1
       else
         # Otherwise, kick out lower priority
-        CDoom.s_stop_channel(cnum)
+        s_stop_channel(cnum)
       end
     end
 

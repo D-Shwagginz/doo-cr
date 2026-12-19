@@ -168,7 +168,7 @@ module Doocr
   #
   def self.m_quicksave_response(ch : Int32)
     if ch == 'y'.ord
-      CDoom.m_do_save(Doocr.quick_save_slot)
+      m_do_save(Doocr.quick_save_slot)
       CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_swtchx)
     end
   end
@@ -182,14 +182,14 @@ module Doocr
     return if Doocr.gamestate != CDoom::Gamestate::Level
 
     if Doocr.quick_save_slot < 0
-      CDoom.m_start_control_panel
+      m_start_control_panel
       m_read_save_strings
       m_setup_next_menu(@@savedef)
       Doocr.quick_save_slot = -2 # means to pick a slot now
       return
     end
     m_start_message(@@deh_qsprompt_1 + @@savegamestrings[Doocr.quick_save_slot] + @@deh_qsprompt_2,
-      ->CDoom.m_quicksave_response(Int32), 1)
+      ->m_quicksave_response(Int32), 1)
   end
 
   #
@@ -213,7 +213,7 @@ module Doocr
       return
     end
     m_start_message(@@deh_qlprompt_1 + @@savegamestrings[Doocr.quick_save_slot] + @@deh_qlprompt_2,
-      ->CDoom.m_quickload_response(Int32), 1)
+      ->m_quickload_response(Int32), 1)
   end
 
   #
@@ -272,7 +272,7 @@ module Doocr
       Doocr.snd_music_volume += 1 if Doocr.snd_music_volume < 15
     end
 
-    CDoom.s_set_music_volume(Doocr.snd_music_volume)
+    s_set_music_volume(Doocr.snd_music_volume)
   end
 
   #
@@ -319,7 +319,7 @@ module Doocr
 
   def self.m_choose_skill(choice : Int32)
     if choice == CDoom::Skill::Nightmare.value
-      m_start_message(@@deh_nightmare, ->CDoom.m_verify_nightmare(Int32), 1)
+      m_start_message(@@deh_nightmare, ->m_verify_nightmare(Int32), 1)
       return
     end
 
@@ -410,7 +410,10 @@ module Doocr
   def self.m_change_midibank(choice : Int32)
     @@midibank -= 1 if choice == 0 && @@midibank > 0
     @@midibank += 1 if choice == 1 && @@midibank < 78
-    ADLMIDI.adl_setBank(@@adl_player.not_nil!, @@midibank)
+    select
+    when @@midi_jobs.send({MIDIJobs::ChangeBank, Pointer(UInt8).null, @@midibank})
+    when timeout(MIDI_TIMOUT)
+    end
   end
 
   def self.m_edit_controls(choice : Int32)
@@ -557,7 +560,10 @@ module Doocr
 
   def self.m_toggle_smoothpan(choice : Int32)
     @@midismoothpan = 1 - @@midismoothpan
-    @@adl_player.try { |ap| ADLMIDI.adl_setSoftPanEnabled(ap, @@midismoothpan) }
+    select
+    when @@midi_jobs.send({MIDIJobs::SetPanEnabled, Pointer(UInt8).null, @@midismoothpan})
+    when timeout(MIDI_TIMOUT)
+    end
   end
 
   def self.m_toggle_pitching(choice : Int32)
@@ -580,7 +586,7 @@ module Doocr
 
     @@current_menu.last_on = Doocr.item_on
     m_clear_menus
-    CDoom.d_start_title
+    d_start_title
   end
 
   def self.m_endgame(choice : Int32)
@@ -595,7 +601,7 @@ module Doocr
       return
     end
 
-    m_start_message(@@deh_endgame, ->CDoom.m_endgame_response(Int32), 1)
+    m_start_message(@@deh_endgame, ->m_endgame_response(Int32), 1)
   end
 
   #
@@ -627,9 +633,9 @@ module Doocr
       else
         CDoom.s_start_sound(Pointer(Void).null, Doocr.quitsounds[(Doocr.gametic >> 2) & 7])
       end
-      CDoom.i_wait_vbl(105)
+      i_wait_vbl(105)
     end
-    CDoom.i_quit
+    i_quit
   end
 
   def self.m_quitdoom(choice : Int32)
@@ -647,7 +653,7 @@ module Doocr
     end
     string += "\n\n(press y to quit)"
 
-    m_start_message(string, ->CDoom.m_quit_response(Int32), 1)
+    m_start_message(string, ->m_quit_response(Int32), 1)
   end
 
   def self.m_change_sensitivity(choice : Int32)
@@ -678,7 +684,7 @@ module Doocr
       end
     end
 
-    CDoom.r_set_view_size(Doocr.screenblocks, Doocr.detail_level)
+    r_set_view_size(Doocr.screenblocks, Doocr.detail_level)
   end
 
   #
@@ -796,43 +802,43 @@ module Doocr
   def self.m_responder(ev : CDoom::Event*) : CDoom::DoomBool
     ch = -1
 
-    if ev.value.type == CDoom::Evtype::Joystick && @@joywait < CDoom.i_get_time
+    if ev.value.type == CDoom::Evtype::Joystick && @@joywait < i_get_time
       if ev.value.data3 == -1
         ch = CDoom::KEY_UPARROW
-        @@joywait = CDoom.i_get_time + 5
+        @@joywait = i_get_time + 5
       elsif ev.value.data3 == 1
         ch = CDoom::KEY_DOWNARROW
-        @@joywait = CDoom.i_get_time + 5
+        @@joywait = i_get_time + 5
       end
 
       if ev.value.data2 == -1
         ch = CDoom::KEY_LEFTARROW
-        @@joywait = CDoom.i_get_time + 2
+        @@joywait = i_get_time + 2
       elsif ev.value.data2 == 1
         ch = CDoom::KEY_RIGHTARROW
-        @@joywait = CDoom.i_get_time + 2
+        @@joywait = i_get_time + 2
       end
 
       if ev.value.data1 & 1 != 0
         ch = CDoom::KEY_ENTER
-        @@joywait = CDoom.i_get_time + 5
+        @@joywait = i_get_time + 5
       end
       if ev.value.data1 & 2 != 0
         ch = CDoom::KEY_BACKSPACE
-        @@joywait = CDoom.i_get_time + 5
+        @@joywait = i_get_time + 5
       end
     else
-      if ev.value.type == CDoom::Evtype::Mouse && @@mousewait < CDoom.i_get_time
+      if ev.value.type == CDoom::Evtype::Mouse && @@mousewait < i_get_time
         @@menumousey += ev.value.data3
 
         if @@menumousey < @@lasty - MENU_SCROLL_DEADZONE
           ch = CDoom::KEY_DOWNARROW
-          @@mousewait = CDoom.i_get_time + 5
+          @@mousewait = i_get_time + 5
           @@lasty -= MENU_SCROLL_DEADZONE
           @@menumousey = @@lasty
         elsif @@menumousey > @@lasty + MENU_SCROLL_DEADZONE
           ch = CDoom::KEY_UPARROW
-          @@mousewait = CDoom.i_get_time + 5
+          @@mousewait = i_get_time + 5
           @@lasty += MENU_SCROLL_DEADZONE
           @@menumousey = @@lasty
         end
@@ -840,22 +846,22 @@ module Doocr
         @@menumousex += ev.value.data2
         if @@menumousex < @@lastx - MENU_SCROLL_DEADZONE
           ch = CDoom::KEY_LEFTARROW
-          @@mousewait = CDoom.i_get_time + 5
+          @@mousewait = i_get_time + 5
           @@lastx -= MENU_SCROLL_DEADZONE
           @@menumousex = @@lastx
         elsif @@menumousex > @@lastx + MENU_SCROLL_DEADZONE
           ch = CDoom::KEY_RIGHTARROW
-          @@mousewait = CDoom.i_get_time + 5
+          @@mousewait = i_get_time + 5
           @@lastx += MENU_SCROLL_DEADZONE
           @@menumousex = @@lastx
         end
 
         if ev.value.data1 & 2 != 0
           ch = CDoom::KEY_BACKSPACE
-          @@mousewait = CDoom.i_get_time + 15
+          @@mousewait = i_get_time + 15
         elsif ev.value.data1 & 1 != 0
           ch = CDoom::KEY_ENTER
-          @@mousewait = CDoom.i_get_time + 15
+          @@mousewait = i_get_time + 15
         end
       else
         ch = ev.value.data1 if ev.value.type == CDoom::Evtype::Keydown
@@ -885,9 +891,9 @@ module Doocr
         @@savegamestrings[Doocr.save_slot] = @@save_old_string
       when CDoom::KEY_ENTER
         Doocr.save_string_enter = 0
-        CDoom.m_do_save(Doocr.save_slot) # if CDoom.savegamestrings[Doocr.save_slot][0] != 0 allows empty saves
+        m_do_save(Doocr.save_slot) # if CDoom.savegamestrings[Doocr.save_slot][0] != 0 allows empty saves
       else
-        ch = CDoom.doom_toupper(ch)
+        ch = doom_toupper(ch)
         unless ch != 32 && (ch - CDoom::HU_FONTSTART < 0 || ch - CDoom::HU_FONTSTART >= CDoom::HU_FONTSIZE)
           if ch >= 32 && ch <= 127 &&
              @@savegamestrings[Doocr.save_slot].size < CDoom::SAVESTRINGSIZE - 1 &&
@@ -916,7 +922,7 @@ module Doocr
     end
 
     if Doocr.devparm != 0 && ch == CDoom::KEY_F1
-      CDoom.g_screenshot
+      g_screenshot
       return 1
     end
 
@@ -934,7 +940,7 @@ module Doocr
         CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_stnmov)
         return 1
       when CDoom::KEY_F1 # Help key
-        CDoom.m_start_control_panel
+        m_start_control_panel
 
         @@current_menu = @@readdef1
 
@@ -942,23 +948,23 @@ module Doocr
         CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_swtchn)
         return 1
       when CDoom::KEY_F2 # Save
-        CDoom.m_start_control_panel
+        m_start_control_panel
         CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_swtchn)
         m_save_game(0)
         return 1
       when CDoom::KEY_F3 # Load
-        CDoom.m_start_control_panel
+        m_start_control_panel
         CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_swtchn)
         m_load_game(0)
         return 1
       when CDoom::KEY_F4 # Sound Volume
-        CDoom.m_start_control_panel
+        m_start_control_panel
         @@current_menu = @@sounddef
         Doocr.item_on = CDoom::Soundenum::Sfxvol.value
         CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_swtchn)
         return 1
       when CDoom::KEY_F5
-        CDoom.m_start_control_panel
+        m_start_control_panel
         CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_swtchn)
         m_moreoptions(0)
         return 1
@@ -994,7 +1000,7 @@ module Doocr
     # Pop-up menu?
     if Doocr.menuactive == 0
       if ch == CDoom::KEY_ESCAPE
-        CDoom.m_start_control_panel
+        m_start_control_panel
         CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_swtchn)
         return 1
       end
@@ -1208,7 +1214,7 @@ module Doocr
 
   def self.m_draw_text(x : Int32, y : Int32, direct : CDoom::DoomBool, string : LibC::Char*) : LibC::Int
     while string.value != 0
-      c = CDoom.doom_toupper(string.value) - CDoom::HU_FONTSTART
+      c = doom_toupper(string.value) - CDoom::HU_FONTSTART
       string += 1
       if c < 0 || c > CDoom::HU_FONTSIZE
         x += 4
@@ -1243,7 +1249,7 @@ module Doocr
     begin
       data = File.read(String.new(name)).to_slice
     rescue
-      CDoom.i_error("Error: Couldn't read file #{name}")
+      i_error("Error: Couldn't read file #{name}")
     end
     buf = CDoom.z_malloc(data.size, CDoom::PU_STATIC, Pointer(Void).null).as(UInt8*)
     buf.copy_from(data.to_unsafe, data.size)
@@ -1392,7 +1398,7 @@ module Doocr
       end
       i += 1
     end
-    CDoom.i_error("Error: m_screenshot: Couldn't create a PCX") if i == 100
+    i_error("Error: m_screenshot: Couldn't create a PCX") if i == 100
 
     # save the pcs file
     Doocr.write_pcx_file(lbmname.to_unsafe, linear,

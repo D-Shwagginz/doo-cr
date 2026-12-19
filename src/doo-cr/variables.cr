@@ -105,13 +105,18 @@ module Doocr
   @@litelevels : StaticArray(Int32, 8) = StaticArray[0, 4, 7, 10, 12, 14, 15, 15]
   @@litelevelscnt = 0
 
-  NCMD_EXIT       = 0x80000000
-  NCMD_RETRANSMIT = 0x40000000
-  NCMD_SETUP      = 0x20000000
-  NCMD_KILL       = 0x10000000 # kill game
-  NCMD_CONNECT    = 0x08000000
-  NCMD_DISTRIBUTE = 0x04000000
-  NCMD_CHECKSUM   = 0x03ffffff
+  NCMD_EXIT           = 0x80000000
+  NCMD_RETRANSMIT     = 0x40000000
+  NCMD_SETUP          = 0x20000000
+  NCMD_KILL           = 0x10000000 # kill game
+  NCMD_CONNECT        = 0x08000000
+  NCMD_DISTRIBUTE     = 0x04000000
+  NCMD_READY_CLIENT   = 0x02000000
+  NCMD_INVALID_DIGEST = 0x01000000
+  NCMD_CHECKSUM       = 0x00ffffff
+
+  HANDSHAKE_FLAGS = NCMD_SETUP | NCMD_CONNECT | NCMD_DISTRIBUTE |
+                    NCMD_READY_CLIENT | NCMD_INVALID_DIGEST
 
   RESENDCOUNT =   10
   PL_DRONE    = 0x80        # bit flag in doomdata->player
@@ -120,6 +125,14 @@ module Doocr
   @@insocket : UDPSocket? = nil
   @@sendsocket : UDPSocket? = nil
   @@sendaddress = Array(Socket::IPAddress?).new(CDoom::MAXNETNODES, nil)
+
+  enum ClientReadyStatus
+    NoClient
+    NotReady
+    Ready
+  end
+
+  @@server_ready_clients = Array(ClientReadyStatus).new(CDoom::MAXNETNODES, ClientReadyStatus::NoClient)
   @@recv_channel = Channel(Tuple(CDoom::Doomdata, Int32, Socket::IPAddress)).new(CDoom::MAXEVENTS)
 
   @@netget : Proc(Nil) = -> { nil }
@@ -151,7 +164,7 @@ module Doocr
   @@audio_stream : RAudio::AudioStream?
   @@adl_player : ADLMIDI::Player*?
   @@music_stream : RAudio::AudioStream?
-  @@last_time = 0
+  @@last_time = 0.0
   @@music_buffer = Pointer(Int16).null
   @@midi_tick_accumulator = 0.0
 
@@ -5757,8 +5770,8 @@ module Doocr
   @@save_old_string = ""
 
   @@defaults = [CDoom::Default.new(name: "mouse_sensitivity", location: pointerof(@@mouse_sensitivity), defaultvalue: 5),
-                CDoom::Default.new(name: "sfx_volume", location: pointerof(@@snd_sfx_volume), defaultvalue: 8),
-                CDoom::Default.new(name: "music_volume", location: Doocr.snd_music_volume_ptr, defaultvalue: 8),
+                CDoom::Default.new(name: "sfx_volume", location: pointerof(@@snd_sfx_volume), defaultvalue: 5),
+                CDoom::Default.new(name: "music_volume", location: Doocr.snd_music_volume_ptr, defaultvalue: 5),
                 CDoom::Default.new(name: "show_messages", location: Doocr.show_messages_ptr, defaultvalue: 1),
 
                 CDoom::Default.new(name: "key_right", location: pointerof(@@key_right), defaultvalue: CDoom::KEY_RIGHTARROW),
@@ -5785,7 +5798,7 @@ module Doocr
                 CDoom::Default.new(name: "joyb_use", location: pointerof(@@joybuse), defaultvalue: 3),
                 CDoom::Default.new(name: "joyb_speed", location: pointerof(@@joybspeed), defaultvalue: 2),
 
-                CDoom::Default.new(name: "screenblocks", location: pointerof(@@screenblocks), defaultvalue: 9),
+                CDoom::Default.new(name: "screenblocks", location: pointerof(@@screenblocks), defaultvalue: 10),
                 CDoom::Default.new(name: "detaillevel", location: pointerof(@@detail_level), defaultvalue: 0),
                 CDoom::Default.new(name: "crosshair", location: pointerof(@@crosshair), defaultvalue: 0),
                 CDoom::Default.new(name: "always_run", location: pointerof(@@always_run), defaultvalue: 0),
@@ -5804,7 +5817,7 @@ module Doocr
                 CDoom::Default.new(name: "chatmacro7", defaultvalue: CDoom::STRING_VALUE, default_text_value: @@deh_hustr_chatmacro7),
                 CDoom::Default.new(name: "chatmacro8", defaultvalue: CDoom::STRING_VALUE, default_text_value: @@deh_hustr_chatmacro8),
                 CDoom::Default.new(name: "chatmacro9", defaultvalue: CDoom::STRING_VALUE, default_text_value: @@deh_hustr_chatmacro9),
-                CDoom::Default.new(name: "fullscreen", location: pointerof(@@rlfullscreen), defaultvalue: 0),
+                CDoom::Default.new(name: "fullscreen", location: pointerof(@@rlfullscreen), defaultvalue: 1),
                 CDoom::Default.new(name: "midismoothpan", location: pointerof(@@midismoothpan), defaultvalue: 1),
                 CDoom::Default.new(name: "randompitching", location: pointerof(@@randompitch), defaultvalue: 0),
                 CDoom::Default.new(name: "amactivedraw", location: pointerof(@@amactivedraw), defaultvalue: 1),

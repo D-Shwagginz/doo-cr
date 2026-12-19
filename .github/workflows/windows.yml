@@ -1,15 +1,16 @@
 name: Windows
 on: [push, pull_request]
 jobs:
-  demos:
-    name: Windows Demos
+  artifact:
+    name: Main Artifact
     runs-on: windows-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     defaults:
       run:
         shell: msys2 {0}
     steps:
       - name: Download source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Set up MSYS2 (UCRT64)
         uses: msys2/setup-msys2@v2
@@ -19,11 +20,81 @@ jobs:
           install: >-
             make
       - name: Build project
+        env:
+          PFX_BASE64: ${{ secrets.PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.PFX_PASSWORD }}
+        run: make RELEASE=1
+      - name: Package exe
+        run: |
+          mkdir -p dist
+          cp DOOM1.WAD bin
+          cp bin/pkg/* dist/
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: doo-cr-windows
+          path: dist/
+
+  working-artifact:
+    name: Working Artifact
+    runs-on: windows-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/working'
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Download source
+        uses: actions/checkout@v6
+        with:
+          ref: working
+      - name: Set up MSYS2 (UCRT64)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            make
+      - name: Build project
+        env:
+          PFX_BASE64: ${{ secrets.PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.PFX_PASSWORD }}
+        run: make
+      - name: Package exe
+        run: |
+          mkdir -p dist
+          cp DOOM1.WAD bin
+          cp bin/pkg/* dist/
+      - name: Upload artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: doo-cr-windows
+          path: dist/
+
+  demos:
+    name: Demos
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - name: Download source
+        uses: actions/checkout@v6
+
+      - name: Set up MSYS2 (UCRT64)
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            make
+      - name: Build project
+        env:
+          PFX_BASE64: ${{ secrets.PFX_BASE64 }}
+          PFX_PASSWORD: ${{ secrets.PFX_PASSWORD }}
         run: make
       - name: Run Demos
         run: |
-          mv ./DOOM1.WAD ./bin/
-          cd bin
-          ./doo-cr.exe -timedemo demo1 -headless
-          ./doo-cr.exe -timedemo demo2 -headless
-          ./doo-cr.exe -timedemo demo3 -headless
+          cd bin/pkg
+          ./doo-cr.exe -timedemo demo1 -headless -nogui
+          ./doo-cr.exe -timedemo demo2 -headless -nogui
+          ./doo-cr.exe -timedemo demo3 -headless -nogui

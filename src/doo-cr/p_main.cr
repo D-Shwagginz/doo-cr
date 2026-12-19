@@ -597,7 +597,7 @@ module Doocr
     return 0 if actor.value.target.null?
 
     pl = actor.value.target
-    dist = CDoom.p_aprox_distance(pl.value.x - actor.value.x, pl.value.y - actor.value.y)
+    dist = p_aprox_distance(pl.value.x - actor.value.x, pl.value.y - actor.value.y)
 
     return 0 if dist >= CDoom::MELEERANGE - 20 * FRACUNIT + pl.value.info.value.radius
 
@@ -619,7 +619,7 @@ module Doocr
     return 0 if actor.value.reactiontime != 0 # do not attack yet
 
     # OPTIMIZE: get this from a global checksight
-    dist = CDoom.p_aprox_distance(actor.value.x - actor.value.target.value.x,
+    dist = p_aprox_distance(actor.value.x - actor.value.target.value.x,
       actor.value.y - actor.value.target.value.y) - 64 * FRACUNIT
 
     dist -= 128 * FRACUNIT if actor.value.info.value.meleestate == 0 # no melee attack, so fire more
@@ -644,7 +644,7 @@ module Doocr
     dist = 200 if dist > 200
     dist = 160 if actor.value.type == CDoom::Mobjtype::MT_CYBORG && dist > 160
 
-    return 0 if CDoom.p_random < dist
+    return 0 if p_random < dist
 
     return 1
   end
@@ -652,7 +652,7 @@ module Doocr
   def self.p_move(actor : CDoom::Mobj*) : CDoom::DoomBool
     return 0 if actor.value.movedir == CDoom::Dirtype::NoDir.value
 
-    CDoom.i_error("Error: Weird actor.value.movedir!") if actor.value.movedir.to_u32! >= 8
+    i_error("Error: Weird actor.value.movedir!") if actor.value.movedir.to_u32! >= 8
 
     tryx = actor.value.x + actor.value.info.value.speed * Doocr.xspeed[actor.value.movedir]
     tryy = actor.value.y + actor.value.info.value.speed * Doocr.yspeed[actor.value.movedir]
@@ -707,14 +707,14 @@ module Doocr
   def self.p_try_walk(actor : CDoom::Mobj*) : CDoom::DoomBool
     return 0 if CDoom.p_move(actor) == 0
 
-    actor.value.movecount = CDoom.p_random & 15
+    actor.value.movecount = p_random & 15
     return 1
   end
 
   def self.p_new_chase_dir(actor : CDoom::Mobj*)
     d = uninitialized StaticArray(CDoom::Dirtype, 3)
 
-    CDoom.i_error("Error: p_new_chase_dir: called with no target") if actor.value.target.null?
+    i_error("Error: p_new_chase_dir: called with no target") if actor.value.target.null?
 
     olddir = actor.value.movedir
     turnaround = Doocr.opposite[olddir]
@@ -746,7 +746,7 @@ module Doocr
     end
 
     # try other directions
-    if CDoom.p_random > 200 ||
+    if p_random > 200 ||
        doom_abs(deltay) > doom_abs(deltax)
       tdir = d[1]
       d[1] = d[2]
@@ -774,7 +774,7 @@ module Doocr
     end
 
     # randomly determine direction of search
-    if CDoom.p_random & 1 != 0
+    if p_random & 1 != 0
       tdir = CDoom::Dirtype::East.value
       while tdir <= CDoom::Dirtype::SouthEast.value
         if tdir != turnaround.value
@@ -835,13 +835,13 @@ module Doocr
       end
 
       if allaround == 0
-        an : CDoom::Angle = CDoom.r_point_to_angle2(actor.value.x,
+        an : CDoom::Angle = r_point_to_angle2(actor.value.x,
           actor.value.y,
           player.value.mo.value.x,
           player.value.mo.value.y) &- actor.value.angle
 
         if an > ANG90 && an < ANG270
-          dist = CDoom.p_aprox_distance(player.value.mo.value.x - actor.value.x,
+          dist = p_aprox_distance(player.value.mo.value.x - actor.value.x,
             player.value.mo.value.y - actor.value.y)
           # if real close, react anyway
           if dist > CDoom::MELEERANGE
@@ -916,9 +916,9 @@ module Doocr
 
       case actor.value.info.value.seesound
       when CDoom::Sfxenum::SFX_posit1.value, CDoom::Sfxenum::SFX_posit2.value, CDoom::Sfxenum::SFX_posit3.value
-        sound = CDoom::Sfxenum::SFX_posit1.value + CDoom.p_random % 3
+        sound = CDoom::Sfxenum::SFX_posit1.value + p_random % 3
       when CDoom::Sfxenum::SFX_bgsit1.value, CDoom::Sfxenum::SFX_bgsit2.value
-        sound = CDoom::Sfxenum::SFX_bgsit1.value + CDoom.p_random % 2
+        sound = CDoom::Sfxenum::SFX_bgsit1.value + p_random % 2
       else
         sound = actor.value.info.value.seesound
       end
@@ -1024,7 +1024,7 @@ module Doocr
 
     # make active sound
     if actor.value.info.value.activesound != 0 &&
-       CDoom.p_random < 3
+       p_random < 3
       CDoom.s_start_sound(actor, actor.value.info.value.activesound)
     end
   end
@@ -1034,13 +1034,13 @@ module Doocr
 
     actor.value.flags = actor.value.flags & ~CDoom::Mobjflag::MF_AMBUSH.value
 
-    actor.value.angle = CDoom.r_point_to_angle2(actor.value.x,
+    actor.value.angle = r_point_to_angle2(actor.value.x,
       actor.value.y,
       actor.value.target.value.x,
       actor.value.target.value.y)
 
     if actor.value.target.value.flags & CDoom::Mobjflag::MF_SHADOW.value != 0
-      actor.value.angle = actor.value.angle &+ ((CDoom.p_random - CDoom.p_random) << 21)
+      actor.value.angle = actor.value.angle &+ ((p_random - p_random) << 21)
     end
   end
 
@@ -1052,8 +1052,8 @@ module Doocr
     slope = CDoom.p_aim_line_attack(actor, angle, CDoom::MISSILERANGE)
 
     CDoom.s_start_sound(actor, CDoom::Sfxenum::SFX_pistol.value)
-    angle &+= (CDoom.p_random - CDoom.p_random) << 20
-    damage = ((CDoom.p_random % 5) + 1) * 3
+    angle &+= (p_random - p_random) << 20
+    damage = ((p_random % 5) + 1) * 3
     CDoom.p_line_attack(actor, angle, CDoom::MISSILERANGE, slope, damage)
   end
 
@@ -1066,8 +1066,8 @@ module Doocr
     slope = CDoom.p_aim_line_attack(actor, bangle, CDoom::MISSILERANGE)
 
     3.times do |i|
-      angle = bangle &+ ((CDoom.p_random - CDoom.p_random) << 20)
-      damage = ((CDoom.p_random % 5) + 1) * 3
+      angle = bangle &+ ((p_random - p_random) << 20)
+      damage = ((p_random % 5) + 1) * 3
       CDoom.p_line_attack(actor, angle, CDoom::MISSILERANGE, slope, damage)
     end
   end
@@ -1080,8 +1080,8 @@ module Doocr
     bangle = actor.value.angle
     slope = CDoom.p_aim_line_attack(actor, bangle, CDoom::MISSILERANGE)
 
-    angle = bangle &+ ((CDoom.p_random - CDoom.p_random) << 20)
-    damage = ((CDoom.p_random % 5) + 1) * 3
+    angle = bangle &+ ((p_random - p_random) << 20)
+    damage = ((p_random % 5) + 1) * 3
     CDoom.p_line_attack(actor, angle, CDoom::MISSILERANGE, slope, damage)
   end
 
@@ -1089,7 +1089,7 @@ module Doocr
     # keep firing unless target got out of sight
     CDoom.a_face_target(actor)
 
-    return if CDoom.p_random < 40
+    return if p_random < 40
 
     if actor.value.target.null? ||
        actor.value.target.value.health <= 0 ||
@@ -1102,7 +1102,7 @@ module Doocr
     # keep firing unless target got out of sight
     CDoom.a_face_target(actor)
 
-    return if CDoom.p_random < 10
+    return if p_random < 10
 
     if actor.value.target.null? ||
        actor.value.target.value.health <= 0 ||
@@ -1126,7 +1126,7 @@ module Doocr
     CDoom.a_face_target(actor)
     if CDoom.p_check_melee_range(actor) != 0
       CDoom.s_start_sound(actor, CDoom::Sfxenum::SFX_claw.value)
-      damage = (CDoom.p_random % 8 + 1) * 3
+      damage = (p_random % 8 + 1) * 3
       CDoom.p_damage_mobj(actor.value.target, actor, actor, damage)
       return
     end
@@ -1140,7 +1140,7 @@ module Doocr
 
     CDoom.a_face_target(actor)
     if CDoom.p_check_melee_range(actor) != 0
-      damage = ((CDoom.p_random % 10) + 1) * 4
+      damage = ((p_random % 10) + 1) * 4
       CDoom.p_damage_mobj(actor.value.target, actor, actor, damage)
     end
   end
@@ -1150,7 +1150,7 @@ module Doocr
 
     CDoom.a_face_target(actor)
     if CDoom.p_check_melee_range(actor) != 0
-      damage = (CDoom.p_random % 6 + 1) * 10
+      damage = (p_random % 6 + 1) * 10
       CDoom.p_damage_mobj(actor.value.target, actor, actor, damage)
       return
     end
@@ -1173,7 +1173,7 @@ module Doocr
 
     if CDoom.p_check_melee_range(actor) != 0
       CDoom.s_start_sound(actor, CDoom::Sfxenum::SFX_claw.value)
-      damage = (CDoom.p_random % 8 + 1) * 10
+      damage = (p_random % 8 + 1) * 10
       CDoom.p_damage_mobj(actor.value.target, actor, actor, damage)
       return
     end
@@ -1199,14 +1199,14 @@ module Doocr
     return if Doocr.gametic & 3 != 0
 
     # spawn a puff of smoke behind the rocket
-    CDoom.p_spawn_puff(actor.value.x, actor.value.y, actor.value.z)
+    p_spawn_puff(actor.value.x, actor.value.y, actor.value.z)
 
-    th = CDoom.p_spawn_mobj(actor.value.x - actor.value.momx,
+    th = p_spawn_mobj(actor.value.x - actor.value.momx,
       actor.value.y - actor.value.momy,
       actor.value.z, CDoom::Mobjtype::MT_SMOKE)
 
     th.value.momz = FRACUNIT
-    th.value.tics = th.value.tics - (CDoom.p_random & 3)
+    th.value.tics = th.value.tics - (p_random & 3)
     th.value.tics = 1 if th.value.tics < 1
 
     # adjust direction
@@ -1215,7 +1215,7 @@ module Doocr
     return if dest.null? || dest.value.health <= 0
 
     # change angle
-    exact = CDoom.r_point_to_angle2(actor.value.x,
+    exact = r_point_to_angle2(actor.value.x,
       actor.value.y,
       dest.value.x,
       dest.value.y)
@@ -1231,11 +1231,11 @@ module Doocr
     end
 
     exact = actor.value.angle >> CDoom::ANGLETOFINESHIFT
-    actor.value.momx = CDoom.fixed_mul(actor.value.info.value.speed, @@finecosine[exact])
-    actor.value.momy = CDoom.fixed_mul(actor.value.info.value.speed, @@finesine[exact])
+    actor.value.momx = fixed_mul(actor.value.info.value.speed, @@finecosine[exact])
+    actor.value.momy = fixed_mul(actor.value.info.value.speed, @@finesine[exact])
 
     # change slope
-    dist = CDoom.p_aprox_distance(dest.value.x - actor.value.x,
+    dist = p_aprox_distance(dest.value.x - actor.value.x,
       dest.value.y - actor.value.y)
 
     dist = dist.tdiv(actor.value.info.value.speed)
@@ -1263,7 +1263,7 @@ module Doocr
     CDoom.a_face_target(actor)
 
     if CDoom.p_check_melee_range(actor) != 0
-      damage = ((CDoom.p_random % 10) + 1) * 6
+      damage = ((p_random % 10) + 1) * 6
       CDoom.s_start_sound(actor, CDoom::Sfxenum::SFX_skepch.value)
       CDoom.p_damage_mobj(actor.value.target, actor, actor, damage)
     end
@@ -1378,8 +1378,8 @@ module Doocr
     an = dest.value.angle >> CDoom::ANGLETOFINESHIFT
 
     CDoom.p_unset_thing_position(actor)
-    actor.value.x = dest.value.x + CDoom.fixed_mul(24 * FRACUNIT, @@finecosine[an])
-    actor.value.y = dest.value.y + CDoom.fixed_mul(24 * FRACUNIT, @@finesine[an])
+    actor.value.x = dest.value.x + fixed_mul(24 * FRACUNIT, @@finecosine[an])
+    actor.value.y = dest.value.y + fixed_mul(24 * FRACUNIT, @@finesine[an])
     actor.value.z = dest.value.z
     CDoom.p_set_thing_position(actor)
   end
@@ -1392,7 +1392,7 @@ module Doocr
 
     CDoom.a_face_target(actor)
 
-    fog = CDoom.p_spawn_mobj(actor.value.target.value.x,
+    fog = p_spawn_mobj(actor.value.target.value.x,
       actor.value.target.value.y,
       actor.value.target.value.z, CDoom::Mobjtype::MT_FIRE)
 
@@ -1420,8 +1420,8 @@ module Doocr
     return if fire.null?
 
     # move the fire between the vile and the player
-    fire.value.x = actor.value.target.value.x - CDoom.fixed_mul(24 * FRACUNIT, @@finecosine[an])
-    fire.value.y = actor.value.target.value.y - CDoom.fixed_mul(24 * FRACUNIT, @@finesine[an])
+    fire.value.x = actor.value.target.value.x - fixed_mul(24 * FRACUNIT, @@finecosine[an])
+    fire.value.y = actor.value.target.value.y - fixed_mul(24 * FRACUNIT, @@finesine[an])
     CDoom.p_radius_attack(fire, actor, 70)
   end
 
@@ -1445,8 +1445,8 @@ module Doocr
     mo = CDoom.p_spawn_missile(actor, actor.value.target, CDoom::Mobjtype::MT_FATSHOT)
     mo.value.angle = mo.value.angle &+ CDoom::FATSPREAD
     an = mo.value.angle >> CDoom::ANGLETOFINESHIFT
-    mo.value.momx = CDoom.fixed_mul(mo.value.info.value.speed, @@finecosine[an])
-    mo.value.momy = CDoom.fixed_mul(mo.value.info.value.speed, @@finesine[an])
+    mo.value.momx = fixed_mul(mo.value.info.value.speed, @@finecosine[an])
+    mo.value.momy = fixed_mul(mo.value.info.value.speed, @@finesine[an])
   end
 
   def self.a_fat_attack2(actor : CDoom::Mobj*)
@@ -1459,8 +1459,8 @@ module Doocr
     mo = CDoom.p_spawn_missile(actor, actor.value.target, CDoom::Mobjtype::MT_FATSHOT)
     mo.value.angle = mo.value.angle &- CDoom::FATSPREAD * 2
     an = mo.value.angle >> CDoom::ANGLETOFINESHIFT
-    mo.value.momx = CDoom.fixed_mul(mo.value.info.value.speed, @@finecosine[an])
-    mo.value.momy = CDoom.fixed_mul(mo.value.info.value.speed, @@finesine[an])
+    mo.value.momx = fixed_mul(mo.value.info.value.speed, @@finecosine[an])
+    mo.value.momy = fixed_mul(mo.value.info.value.speed, @@finesine[an])
   end
 
   def self.a_fat_attack3(actor : CDoom::Mobj*)
@@ -1470,14 +1470,14 @@ module Doocr
     mo = CDoom.p_spawn_missile(actor, actor.value.target, CDoom::Mobjtype::MT_FATSHOT)
     mo.value.angle = mo.value.angle &- CDoom::FATSPREAD.tdiv(2)
     an = mo.value.angle >> CDoom::ANGLETOFINESHIFT
-    mo.value.momx = CDoom.fixed_mul(mo.value.info.value.speed, @@finecosine[an])
-    mo.value.momy = CDoom.fixed_mul(mo.value.info.value.speed, @@finesine[an])
+    mo.value.momx = fixed_mul(mo.value.info.value.speed, @@finecosine[an])
+    mo.value.momy = fixed_mul(mo.value.info.value.speed, @@finesine[an])
 
     mo = CDoom.p_spawn_missile(actor, actor.value.target, CDoom::Mobjtype::MT_FATSHOT)
     mo.value.angle = mo.value.angle &+ CDoom::FATSPREAD.tdiv(2)
     an = mo.value.angle >> CDoom::ANGLETOFINESHIFT
-    mo.value.momx = CDoom.fixed_mul(mo.value.info.value.speed, @@finecosine[an])
-    mo.value.momy = CDoom.fixed_mul(mo.value.info.value.speed, @@finesine[an])
+    mo.value.momx = fixed_mul(mo.value.info.value.speed, @@finecosine[an])
+    mo.value.momy = fixed_mul(mo.value.info.value.speed, @@finesine[an])
   end
 
   #
@@ -1492,9 +1492,9 @@ module Doocr
     CDoom.s_start_sound(actor, actor.value.info.value.attacksound)
     CDoom.a_face_target(actor)
     an = actor.value.angle >> CDoom::ANGLETOFINESHIFT
-    actor.value.momx = CDoom.fixed_mul(CDoom::SKULLSPEED, @@finecosine[an])
-    actor.value.momy = CDoom.fixed_mul(CDoom::SKULLSPEED, @@finesine[an])
-    dist = CDoom.p_aprox_distance(dest.value.x - actor.value.x, dest.value.y - actor.value.y)
+    actor.value.momx = fixed_mul(CDoom::SKULLSPEED, @@finecosine[an])
+    actor.value.momy = fixed_mul(CDoom::SKULLSPEED, @@finesine[an])
+    dist = p_aprox_distance(dest.value.x - actor.value.x, dest.value.y - actor.value.y)
     dist = dist.tdiv(CDoom::SKULLSPEED)
 
     dist = 1 if dist < 1
@@ -1524,11 +1524,11 @@ module Doocr
     prestep = 4 * FRACUNIT +
               3 * (actor.value.info.value.radius + Doocr.mobjinfo[CDoom::Mobjtype::MT_SKULL.value].radius) // 2
 
-    x = actor.value.x + CDoom.fixed_mul(prestep, @@finecosine[an])
-    y = actor.value.y + CDoom.fixed_mul(prestep, @@finesine[an])
+    x = actor.value.x + fixed_mul(prestep, @@finecosine[an])
+    y = actor.value.y + fixed_mul(prestep, @@finesine[an])
     z = actor.value.z + 8 * FRACUNIT
 
-    newmobj = CDoom.p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_SKULL)
+    newmobj = p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_SKULL)
 
     # Check for movements.
     if CDoom.p_try_move(newmobj, newmobj.value.x, newmobj.value.y) == 0
@@ -1562,9 +1562,9 @@ module Doocr
     when 0
       return
     when CDoom::Sfxenum::SFX_podth1.value, CDoom::Sfxenum::SFX_podth2.value, CDoom::Sfxenum::SFX_podth3.value
-      sound = CDoom::Sfxenum::SFX_podth1.value + CDoom.p_random % 3
+      sound = CDoom::Sfxenum::SFX_podth1.value + p_random % 3
     when CDoom::Sfxenum::SFX_bgdth1.value, CDoom::Sfxenum::SFX_bgdth2.value
-      sound = CDoom::Sfxenum::SFX_bgdth1.value + CDoom.p_random % 2
+      sound = CDoom::Sfxenum::SFX_bgdth1.value + p_random % 2
     else
       sound = actor.value.info.value.deathsound
     end
@@ -1702,7 +1702,7 @@ module Doocr
       end
     end
 
-    CDoom.g_exit_level
+    g_exit_level
   end
 
   def self.a_hoof(mo : CDoom::Mobj*)
@@ -1765,13 +1765,13 @@ module Doocr
     x = mo.value.x - 196 * FRACUNIT
     while x < mo.value.x + 320 * FRACUNIT
       y = mo.value.y - 320 * FRACUNIT
-      z = 128 + CDoom.p_random * 2 * FRACUNIT
-      th = CDoom.p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_ROCKET)
-      th.value.momz = CDoom.p_random * 512
+      z = 128 + p_random * 2 * FRACUNIT
+      th = p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_ROCKET)
+      th.value.momz = p_random * 512
 
       CDoom.p_set_mobj_state(th, CDoom::Statenum::S_BRAINEXPLODE1)
 
-      th.value.tics = th.value.tics - (CDoom.p_random & 7)
+      th.value.tics = th.value.tics - (p_random & 7)
       th.value.tics = 1 if th.value.tics < 1
 
       x += FRACUNIT * 8
@@ -1781,20 +1781,20 @@ module Doocr
   end
 
   def self.a_brain_explode(mo : CDoom::Mobj*)
-    x = mo.value.x + (CDoom.p_random - CDoom.p_random) * 2048
+    x = mo.value.x + (p_random - p_random) * 2048
     y = mo.value.y
-    z = 128 + CDoom.p_random * 2 * FRACUNIT
-    th = CDoom.p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_ROCKET)
-    th.value.momz = CDoom.p_random * 512
+    z = 128 + p_random * 2 * FRACUNIT
+    th = p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_ROCKET)
+    th.value.momz = p_random * 512
 
     CDoom.p_set_mobj_state(th, CDoom::Statenum::S_BRAINEXPLODE1)
 
-    th.value.tics = th.value.tics - (CDoom.p_random & 7)
+    th.value.tics = th.value.tics - (p_random & 7)
     th.value.tics = 1 if th.value.tics < 1
   end
 
   def self.a_brain_die(mo : CDoom::Mobj*)
-    CDoom.g_exit_level
+    g_exit_level
   end
 
   @@easy = 0
@@ -1829,11 +1829,11 @@ module Doocr
     targ = mo.value.target
 
     # First spawn teleport fog
-    fog = CDoom.p_spawn_mobj(targ.value.x, targ.value.y, targ.value.z, CDoom::Mobjtype::MT_SPAWNFIRE)
+    fog = p_spawn_mobj(targ.value.x, targ.value.y, targ.value.z, CDoom::Mobjtype::MT_SPAWNFIRE)
     CDoom.s_start_sound(fog, CDoom::Sfxenum::SFX_telept.value)
 
     # Randomly select monster to spawn.
-    r = CDoom.p_random
+    r = p_random
 
     type = CDoom::Mobjtype::MT_BRUISER
     # Probability distribution (kind of :),
@@ -1860,7 +1860,7 @@ module Doocr
       type = CDoom::Mobjtype::MT_KNIGHT
     end
 
-    newmobj = CDoom.p_spawn_mobj(targ.value.x, targ.value.y, targ.value.z, type)
+    newmobj = p_spawn_mobj(targ.value.x, targ.value.y, targ.value.z, type)
     CDoom.p_set_mobj_state(newmobj, CDoom::Statenum.new(newmobj.value.info.value.seestate)) if CDoom.p_look_for_players(newmobj, 1) != 0
 
     # telefrag anything in this spot
@@ -2119,14 +2119,14 @@ module Doocr
         floor.value.sector = sec
         floor.value.speed = CDoom::FLOORSPEED
         sec.value.linecount.times do |i|
-          if CDoom.two_sided(secnum, i) != 0
-            side = CDoom.get_side(secnum, i, 0)
+          if two_sided(secnum, i) != 0
+            side = get_side(secnum, i, 0)
             if side.value.bottomtexture >= 0
               if Doocr.textureheight[side.value.bottomtexture] < minsize
                 minsize = Doocr.textureheight[side.value.bottomtexture]
               end
             end
-            side = CDoom.get_side(secnum, i, 1)
+            side = get_side(secnum, i, 1)
             if side.value.bottomtexture >= 0
               if Doocr.textureheight[side.value.bottomtexture] < minsize
                 minsize = Doocr.textureheight[side.value.bottomtexture]
@@ -2145,9 +2145,9 @@ module Doocr
         floor.value.texture = sec.value.floorpic
 
         sec.value.linecount.times do |i|
-          if CDoom.two_sided(secnum, i) != 0
-            if CDoom.get_side(secnum, i, 0).value.sector - Doocr.sectors == secnum
-              sec = CDoom.get_sector(secnum, i, 1)
+          if two_sided(secnum, i) != 0
+            if get_side(secnum, i, 0).value.sector - Doocr.sectors == secnum
+              sec = get_sector(secnum, i, 1)
 
               if sec.value.floorheight == floor.value.floordestheight
                 floor.value.texture = sec.value.floorpic
@@ -2155,7 +2155,7 @@ module Doocr
                 break
               end
             else
-              sec = CDoom.get_sector(secnum, i, 0)
+              sec = get_sector(secnum, i, 0)
 
               if sec.value.floorheight == floor.value.floordestheight
                 floor.value.texture = sec.value.floorpic
@@ -2262,7 +2262,7 @@ module Doocr
     return 0 if ammo == CDoom::Ammotype::Noammo
 
     if ammo.value < 0 || ammo.value > CDoom::Ammotype::NUMAMMO.value
-      CDoom.i_error("Error: p_give_ammo: bad type #{ammo}")
+      i_error("Error: p_give_ammo: bad type #{ammo}")
     end
 
     return 0 if player.value.ammo[ammo.value] == player.value.maxammo[ammo.value]
@@ -2654,7 +2654,7 @@ module Doocr
       player.value.message = @@deh_gotshotgun2
       sound = CDoom::Sfxenum::SFX_wpnup
     else
-      CDoom.i_error("Error: p_special_thing: Unknown gettable thing")
+      i_error("Error: p_special_thing: Unknown gettable thing")
     end
 
     player.value.itemcount = player.value.itemcount + 1 if special.value.flags & CDoom::Mobjflag::MF_COUNTITEM.value != 0
@@ -2696,7 +2696,7 @@ module Doocr
           end
 
           (@@players.to_unsafe + Doocr.consoleplayer).value.message =
-            strings.sample(Random.new(CDoom.m_random)).gsub(
+            strings.sample(Random.new(m_random)).gsub(
               '1', Doocr.player_names[srcplr][...-2]).gsub(
               '2', Doocr.player_names[trgtplr][...-2])
         end
@@ -2711,7 +2711,7 @@ module Doocr
       if (source.null? || source.value.player.null?) &&                   # Player was not killed by player
          target.value.player - @@players.to_unsafe != Doocr.consoleplayer # Isn't self. They know they died
         (@@players.to_unsafe + Doocr.consoleplayer).value.message =
-          @@died_strings.sample(Random.new(CDoom.m_random)).gsub(
+          @@died_strings.sample(Random.new(m_random)).gsub(
             '1', Doocr.player_names[target.value.player - @@players.to_unsafe][...-2])
       end
 
@@ -2738,7 +2738,7 @@ module Doocr
       CDoom.p_set_mobj_state(target, CDoom::Statenum.new(target.value.info.value.deathstate))
     end
 
-    target.value.tics = target.value.tics - (CDoom.p_random & 3)
+    target.value.tics = target.value.tics - (p_random & 3)
 
     target.value.tics = 1 if target.value.tics < 1
 
@@ -2757,7 +2757,7 @@ module Doocr
       return
     end
 
-    mo = CDoom.p_spawn_mobj(target.value.x, target.value.y, CDoom::ONFLOORZ, item)
+    mo = p_spawn_mobj(target.value.x, target.value.y, CDoom::ONFLOORZ, item)
 
     mo.value.flags = mo.value.flags | CDoom::Mobjflag::MF_DROPPED.value # special versions of items
   end
@@ -2798,7 +2798,7 @@ module Doocr
        (source.null? ||
        source.value.player.null? ||
        source.value.player.value.readyweapon != CDoom::Weapontype::Chainsaw)
-      ang = CDoom.r_point_to_angle2(inflictor.value.x,
+      ang = r_point_to_angle2(inflictor.value.x,
         inflictor.value.y,
         target.value.x,
         target.value.y)
@@ -2809,14 +2809,14 @@ module Doocr
       if damage < 40 &&
          damage > target.value.health &&
          target.value.z - inflictor.value.z > 64*FRACUNIT &&
-         (CDoom.p_random & 1) != 0
+         (p_random & 1) != 0
         ang &+= ANG180
         thrust *= 4
       end
 
       ang >>= CDoom::ANGLETOFINESHIFT
-      target.value.momx = target.value.momx + CDoom.fixed_mul(thrust, @@finecosine[ang])
-      target.value.momy = target.value.momy + CDoom.fixed_mul(thrust, @@finesine[ang])
+      target.value.momx = target.value.momx + fixed_mul(thrust, @@finecosine[ang])
+      target.value.momy = target.value.momy + fixed_mul(thrust, @@finesine[ang])
     end
 
     # player specific
@@ -2859,7 +2859,7 @@ module Doocr
       temp = damage < 100 ? damage : 100
 
       if player == @@players.to_unsafe + Doocr.consoleplayer
-        CDoom.i_tactile(40, 10, 40 + temp*2)
+        i_tactile(40, 10, 40 + temp*2)
       end
     end
 
@@ -2870,7 +2870,7 @@ module Doocr
       return
     end
 
-    if CDoom.p_random < target.value.info.value.painchance &&
+    if p_random < target.value.info.value.painchance &&
        target.value.flags & CDoom::Mobjflag::MF_SKULLFLY.value == 0
       target.value.flags = target.value.flags | CDoom::Mobjflag::MF_JUSTHIT.value # fight back!
 
@@ -2896,7 +2896,7 @@ module Doocr
     flick.value.count = flick.value.count - 1
     return if flick.value.count != 0
 
-    amount = (CDoom.p_random & 3) * 16
+    amount = (p_random & 3) * 16
 
     if flick.value.sector.value.lightlevel - amount < flick.value.minlight
       flick.value.sector.value.lightlevel = flick.value.minlight
@@ -2936,10 +2936,10 @@ module Doocr
 
     if flash.value.sector.value.lightlevel == flash.value.maxlight
       flash.value.sector.value.lightlevel = flash.value.minlight
-      flash.value.count = (CDoom.p_random & flash.value.mintime) + 1
+      flash.value.count = (p_random & flash.value.mintime) + 1
     else
       flash.value.sector.value.lightlevel = flash.value.maxlight
-      flash.value.count = (CDoom.p_random & flash.value.maxtime) + 1
+      flash.value.count = (p_random & flash.value.maxtime) + 1
     end
   end
 
@@ -2962,7 +2962,7 @@ module Doocr
     flash.value.minlight = CDoom.p_find_min_surrounding_light(sector, sector.value.lightlevel)
     flash.value.maxtime = 64
     flash.value.mintime = 7
-    flash.value.count = (CDoom.p_random & flash.value.maxtime) + 1
+    flash.value.count = (p_random & flash.value.maxtime) + 1
   end
 
   #
@@ -3004,7 +3004,7 @@ module Doocr
     sector.value.special = 0
 
     if in_sync == 0
-      flash.value.count = (CDoom.p_random & 7) + 1
+      flash.value.count = (p_random & 7) + 1
     else
       flash.value.count = 1
     end
@@ -3138,7 +3138,7 @@ module Doocr
     Doocr.tmbbox[CDoom::BOXRIGHT] = x + Doocr.tmthing.value.radius
     Doocr.tmbbox[CDoom::BOXLEFT] = x - Doocr.tmthing.value.radius
 
-    newsubsec = CDoom.r_point_in_subsector(x, y)
+    newsubsec = r_point_in_subsector(x, y)
     Doocr.ceilingline = Pointer(CDoom::Line).null
 
     # The base floor/ceiling is from the subsector
@@ -3256,7 +3256,7 @@ module Doocr
 
     # check for skulls slamming into things
     if Doocr.tmthing.value.flags & CDoom::Mobjflag::MF_SKULLFLY.value != 0
-      damage = ((CDoom.p_random % 8) + 1) * Doocr.tmthing.value.info.value.damage
+      damage = ((p_random % 8) + 1) * Doocr.tmthing.value.info.value.damage
 
       CDoom.p_damage_mobj(thing, Doocr.tmthing, Doocr.tmthing, damage)
 
@@ -3297,7 +3297,7 @@ module Doocr
       end
 
       # damage / explode
-      damage = ((CDoom.p_random % 8) + 1) * Doocr.tmthing.value.info.value.damage
+      damage = ((p_random % 8) + 1) * Doocr.tmthing.value.info.value.damage
       CDoom.p_damage_mobj(thing, Doocr.tmthing, Doocr.tmthing.value.target, damage)
 
       # don't traverse any more
@@ -3356,7 +3356,7 @@ module Doocr
     Doocr.tmbbox[CDoom::BOXRIGHT] = x &+ Doocr.tmthing.value.radius
     Doocr.tmbbox[CDoom::BOXLEFT] = x &- Doocr.tmthing.value.radius
 
-    newsubsec = CDoom.r_point_in_subsector(x, y)
+    newsubsec = r_point_in_subsector(x, y)
     Doocr.ceilingline = Pointer(CDoom::Line).null
 
     # The base floor/ceiling is from the subsector
@@ -3516,11 +3516,11 @@ module Doocr
 
     side = CDoom.p_point_on_line_side(Doocr.slidemo.value.x, Doocr.slidemo.value.y, ld)
 
-    lineangle = CDoom.r_point_to_angle2(0, 0, ld.value.dx, ld.value.dy)
+    lineangle = r_point_to_angle2(0, 0, ld.value.dx, ld.value.dy)
 
     lineangle &+= ANG180 if side == 1
 
-    moveangle = CDoom.r_point_to_angle2(0, 0, Doocr.tmxmove, Doocr.tmymove)
+    moveangle = r_point_to_angle2(0, 0, Doocr.tmxmove, Doocr.tmymove)
     deltaangle = moveangle &- lineangle
 
     deltaangle &+= ANG180 if deltaangle > ANG180
@@ -3528,16 +3528,16 @@ module Doocr
     lineangle >>= CDoom::ANGLETOFINESHIFT
     deltaangle >>= CDoom::ANGLETOFINESHIFT
 
-    movelen = CDoom.p_aprox_distance(Doocr.tmxmove, Doocr.tmymove)
-    newlen = CDoom.fixed_mul(movelen, @@finecosine[deltaangle])
+    movelen = p_aprox_distance(Doocr.tmxmove, Doocr.tmymove)
+    newlen = fixed_mul(movelen, @@finecosine[deltaangle])
 
-    Doocr.tmxmove = CDoom.fixed_mul(newlen, @@finecosine[lineangle])
-    Doocr.tmymove = CDoom.fixed_mul(newlen, @@finesine[lineangle])
+    Doocr.tmxmove = fixed_mul(newlen, @@finecosine[lineangle])
+    Doocr.tmymove = fixed_mul(newlen, @@finesine[lineangle])
   end
 
   def self.ptr_slide_traverse(int : CDoom::Intercept*) : CDoom::DoomBool
     if int.value.isaline == 0
-      CDoom.i_error("Error: ptr_slide-traverse: not a line?")
+      i_error("Error: ptr_slide-traverse: not a line?")
     end
 
     li = int.value.d.line
@@ -3635,8 +3635,8 @@ module Doocr
         # fudge a bit to make sure it doesn't hit
         Doocr.bestslidefrac -= 0x800
         if Doocr.bestslidefrac > 0
-          newx = CDoom.fixed_mul(mo.value.momx, Doocr.bestslidefrac)
-          newy = CDoom.fixed_mul(mo.value.momy, Doocr.bestslidefrac)
+          newx = fixed_mul(mo.value.momx, Doocr.bestslidefrac)
+          newy = fixed_mul(mo.value.momy, Doocr.bestslidefrac)
 
           if CDoom.p_try_move(mo, mo.value.x + newx, mo.value.y + newy) == 0
             stairstep = true
@@ -3653,8 +3653,8 @@ module Doocr
       Doocr.bestslidefrac = FRACUNIT if Doocr.bestslidefrac > FRACUNIT
       return if Doocr.bestslidefrac <= 0
 
-      Doocr.tmxmove = CDoom.fixed_mul(mo.value.momx, Doocr.bestslidefrac)
-      Doocr.tmymove = CDoom.fixed_mul(mo.value.momy, Doocr.bestslidefrac)
+      Doocr.tmxmove = fixed_mul(mo.value.momx, Doocr.bestslidefrac)
+      Doocr.tmymove = fixed_mul(mo.value.momy, Doocr.bestslidefrac)
 
       CDoom.p_hit_slide_line(Doocr.bestslideline) # clip the moves
 
@@ -3683,15 +3683,15 @@ module Doocr
 
       return 0 if Doocr.openbottom >= Doocr.opentop # stop
 
-      dist = CDoom.fixed_mul(Doocr.attackrange, int.value.frac)
+      dist = fixed_mul(Doocr.attackrange, int.value.frac)
 
       if li.value.frontsector.value.floorheight != li.value.backsector.value.floorheight
-        slope = CDoom.fixed_div(Doocr.openbottom - Doocr.shootz, dist)
+        slope = fixed_div(Doocr.openbottom - Doocr.shootz, dist)
         Doocr.bottomslope = slope if slope > Doocr.bottomslope
       end
 
       if li.value.frontsector.value.ceilingheight != li.value.backsector.value.ceilingheight
-        slope = CDoom.fixed_div(Doocr.opentop - Doocr.shootz, dist)
+        slope = fixed_div(Doocr.opentop - Doocr.shootz, dist)
         Doocr.topslope = slope if slope < Doocr.topslope
       end
 
@@ -3707,12 +3707,12 @@ module Doocr
     return 1 if th.value.flags & CDoom::Mobjflag::MF_SHOOTABLE.value == 0 # corpse or something
 
     # check angles to see if the thing can be aimed at
-    dist = CDoom.fixed_mul(Doocr.attackrange, int.value.frac)
-    thingtopslope = CDoom.fixed_div(th.value.z + th.value.height - Doocr.shootz, dist)
+    dist = fixed_mul(Doocr.attackrange, int.value.frac)
+    thingtopslope = fixed_div(th.value.z + th.value.height - Doocr.shootz, dist)
 
     return 1 if thingtopslope < Doocr.bottomslope # shot over the thing
 
-    thingbottomslope = CDoom.fixed_div(th.value.z - Doocr.shootz, dist)
+    thingbottomslope = fixed_div(th.value.z - Doocr.shootz, dist)
 
     return 1 if thingbottomslope > Doocr.topslope # shot under the thing
 
@@ -3738,15 +3738,15 @@ module Doocr
         # crosses a two sided line
         CDoom.p_line_opening(li)
 
-        dist = CDoom.fixed_mul(Doocr.attackrange, int.value.frac)
+        dist = fixed_mul(Doocr.attackrange, int.value.frac)
 
         if li.value.frontsector.value.floorheight != li.value.backsector.value.floorheight
-          slope = CDoom.fixed_div(Doocr.openbottom - Doocr.shootz, dist)
+          slope = fixed_div(Doocr.openbottom - Doocr.shootz, dist)
           hitline = slope > Doocr.aimslope
         end
 
         if !hitline && li.value.frontsector.value.ceilingheight != li.value.backsector.value.ceilingheight
-          slope = CDoom.fixed_div(Doocr.opentop - Doocr.shootz, dist)
+          slope = fixed_div(Doocr.opentop - Doocr.shootz, dist)
           hitline = slope < Doocr.aimslope
         end
 
@@ -3755,10 +3755,10 @@ module Doocr
 
       # hit line
       # position a bit closer
-      frac = int.value.frac - CDoom.fixed_div(4 * FRACUNIT, Doocr.attackrange)
-      x = Doocr.trace[0].x + CDoom.fixed_mul(Doocr.trace[0].dx, frac)
-      y = Doocr.trace[0].y + CDoom.fixed_mul(Doocr.trace[0].dy, frac)
-      z = Doocr.shootz + CDoom.fixed_mul(Doocr.aimslope, CDoom.fixed_mul(frac, Doocr.attackrange))
+      frac = int.value.frac - fixed_div(4 * FRACUNIT, Doocr.attackrange)
+      x = Doocr.trace[0].x + fixed_mul(Doocr.trace[0].dx, frac)
+      y = Doocr.trace[0].y + fixed_mul(Doocr.trace[0].dy, frac)
+      z = Doocr.shootz + fixed_mul(Doocr.aimslope, fixed_mul(frac, Doocr.attackrange))
 
       if li.value.frontsector.value.ceilingpic == Doocr.skyflatnum
         # don't shoot the sky!
@@ -3769,7 +3769,7 @@ module Doocr
       end
 
       # Spawn bullet puffs.
-      CDoom.p_spawn_puff(x, y, z)
+      p_spawn_puff(x, y, z)
 
       # don't go any farther
       return 0
@@ -3782,29 +3782,29 @@ module Doocr
     return 1 if th.value.flags & CDoom::Mobjflag::MF_SHOOTABLE.value == 0 # corpse or something
 
     # check angles to see if the thing can be aimed at
-    dist = CDoom.fixed_mul(Doocr.attackrange, int.value.frac)
-    thingtopslope = CDoom.fixed_div(th.value.z + th.value.height - Doocr.shootz, dist)
+    dist = fixed_mul(Doocr.attackrange, int.value.frac)
+    thingtopslope = fixed_div(th.value.z + th.value.height - Doocr.shootz, dist)
 
     return 1 if thingtopslope < Doocr.aimslope # shot over the thing
 
-    thingbottomslope = CDoom.fixed_div(th.value.z - Doocr.shootz, dist)
+    thingbottomslope = fixed_div(th.value.z - Doocr.shootz, dist)
 
     return 1 if thingbottomslope > Doocr.aimslope # shot under the thing
 
     # hit thing
     # position a bit closer
-    frac = int.value.frac - CDoom.fixed_div(10 * FRACUNIT, Doocr.attackrange)
+    frac = int.value.frac - fixed_div(10 * FRACUNIT, Doocr.attackrange)
 
-    x = Doocr.trace[0].x + CDoom.fixed_mul(Doocr.trace[0].dx, frac)
-    y = Doocr.trace[0].y + CDoom.fixed_mul(Doocr.trace[0].dy, frac)
-    z = Doocr.shootz + CDoom.fixed_mul(Doocr.aimslope, CDoom.fixed_mul(frac, Doocr.attackrange))
+    x = Doocr.trace[0].x + fixed_mul(Doocr.trace[0].dx, frac)
+    y = Doocr.trace[0].y + fixed_mul(Doocr.trace[0].dy, frac)
+    z = Doocr.shootz + fixed_mul(Doocr.aimslope, fixed_mul(frac, Doocr.attackrange))
 
     # Spawn bullet puffs or blod spots,
     # depending on target type.
     if int.value.d.thing.value.flags & CDoom::Mobjflag::MF_NOBLOOD.value != 0
-      CDoom.p_spawn_puff(x, y, z)
+      p_spawn_puff(x, y, z)
     else
-      CDoom.p_spawn_blood(x, y, z, Doocr.la_damage)
+      p_spawn_blood(x, y, z, Doocr.la_damage)
     end
 
     CDoom.p_damage_mobj(th, Doocr.shootthing, Doocr.shootthing, Doocr.la_damage) if Doocr.la_damage != 0
@@ -3988,12 +3988,12 @@ module Doocr
       CDoom.p_damage_mobj(thing, Pointer(CDoom::Mobj).null, Pointer(CDoom::Mobj).null, 10)
 
       # spray blood in a random direction
-      mo = CDoom.p_spawn_mobj(thing.value.x,
+      mo = p_spawn_mobj(thing.value.x,
         thing.value.y,
         thing.value.z + thing.value.height.tdiv(2), CDoom::Mobjtype::MT_BLOOD)
 
-      mo.value.momx = (CDoom.p_random - CDoom.p_random) << 12
-      mo.value.momy = (CDoom.p_random - CDoom.p_random) << 12
+      mo.value.momx = (p_random - p_random) << 12
+      mo.value.momy = (p_random - p_random) << 12
     end
 
     # keep checking (crush other things)
@@ -4047,8 +4047,8 @@ module Doocr
     dx = (x - line.value.v1.value.x)
     dy = (y - line.value.v1.value.y)
 
-    left = CDoom.fixed_mul(line.value.dy >> FRACBITS, dx)
-    right = CDoom.fixed_mul(dy, line.value.dx >> FRACBITS)
+    left = fixed_mul(line.value.dy >> FRACBITS, dx)
+    right = fixed_mul(dy, line.value.dx >> FRACBITS)
 
     return 0 if right < left # front side
     return 1                 # back side
@@ -4110,8 +4110,8 @@ module Doocr
       return 0
     end
 
-    left = CDoom.fixed_mul(line.value.dy >> 8, dx >> 8)
-    right = CDoom.fixed_mul(dy >> 8, line.value.dx >> 8)
+    left = fixed_mul(line.value.dy >> 8, dx >> 8)
+    right = fixed_mul(dy >> 8, line.value.dx >> 8)
 
     return 0 if right < left # front side
     return 1                 # back side
@@ -4131,14 +4131,14 @@ module Doocr
   # and addlines traversers.
   #
   def self.p_intercept_vector(v2 : CDoom::Divline*, v1 : CDoom::Divline*) : CDoom::Fixed
-    den = CDoom.fixed_mul(v1.value.dy >> 8, v2.value.dx) &- CDoom.fixed_mul(v1.value.dx >> 8, v2.value.dy)
+    den = fixed_mul(v1.value.dy >> 8, v2.value.dx) &- fixed_mul(v1.value.dx >> 8, v2.value.dy)
 
     return 0 if den == 0
 
     num =
-      CDoom.fixed_mul((v1.value.x &- v2.value.x) >> 8, v1.value.dy) &+
-        CDoom.fixed_mul((v2.value.y &- v1.value.y) >> 8, v1.value.dx)
-    frac = CDoom.fixed_div(num, den)
+      fixed_mul((v1.value.x &- v2.value.x) >> 8, v1.value.dy) &+
+        fixed_mul((v2.value.y &- v1.value.y) >> 8, v1.value.dx)
+    frac = fixed_div(num, den)
 
     return frac
   end
@@ -4219,7 +4219,7 @@ module Doocr
 
   def self.p_set_thing_position(thing : CDoom::Mobj*)
     # link into subsector
-    ss = CDoom.r_point_in_subsector(thing.value.x, thing.value.y)
+    ss = r_point_in_subsector(thing.value.x, thing.value.y)
     thing.value.subsector = ss
 
     if thing.value.flags & CDoom::Mobjflag::MF_NOSECTOR.value == 0
@@ -4473,34 +4473,34 @@ module Doocr
     if xt2 > xt1
       mapxstep = 1
       partial = FRACUNIT - ((x1 >> CDoom::MAPBTOFRAC) & (FRACUNIT - 1))
-      ystep = CDoom.fixed_div(y2 - y1, doom_abs(x2 - x1))
+      ystep = fixed_div(y2 - y1, doom_abs(x2 - x1))
     elsif xt2 < xt1
       mapxstep = -1
       partial = (x1 >> CDoom::MAPBTOFRAC) & (FRACUNIT - 1)
-      ystep = CDoom.fixed_div(y2 - y1, doom_abs(x2 - x1))
+      ystep = fixed_div(y2 - y1, doom_abs(x2 - x1))
     else
       mapxstep = 0
       partial = FRACUNIT
       ystep = 256 * FRACUNIT
     end
 
-    yintercept = (y1 >> CDoom::MAPBTOFRAC) + CDoom.fixed_mul(partial, ystep)
+    yintercept = (y1 >> CDoom::MAPBTOFRAC) + fixed_mul(partial, ystep)
 
     if yt2 > yt1
       mapystep = 1
       partial = FRACUNIT - ((y1 >> CDoom::MAPBTOFRAC) & (FRACUNIT - 1))
-      xstep = CDoom.fixed_div(x2 - x1, doom_abs(y2 - y1))
+      xstep = fixed_div(x2 - x1, doom_abs(y2 - y1))
     elsif yt2 < yt1
       mapystep = -1
       partial = (y1 >> CDoom::MAPBTOFRAC) & (FRACUNIT - 1)
-      xstep = CDoom.fixed_div(x2 - x1, doom_abs(y2 - y1))
+      xstep = fixed_div(x2 - x1, doom_abs(y2 - y1))
     else
       mapystep = 0
       partial = FRACUNIT
       xstep = 256 * FRACUNIT
     end
 
-    xintercept = (x1 >> CDoom::MAPBTOFRAC) + CDoom.fixed_mul(partial, xstep)
+    xintercept = (x1 >> CDoom::MAPBTOFRAC) + fixed_mul(partial, xstep)
 
     # Step through map blocks.
     # Count is present to prevent a round off error
@@ -4570,7 +4570,7 @@ module Doocr
 
     CDoom.p_set_mobj_state(mo, CDoom::Statenum.new(Doocr.mobjinfo[mo.value.type.value].deathstate))
 
-    mo.value.tics = mo.value.tics - (CDoom.p_random & 3)
+    mo.value.tics = mo.value.tics - (p_random & 3)
 
     mo.value.tics = 1 if mo.value.tics < 1
 
@@ -4689,8 +4689,8 @@ module Doocr
       mo.value.momx = 0
       mo.value.momy = 0
     else
-      mo.value.momx = CDoom.fixed_mul(mo.value.momx, CDoom::FRICTION)
-      mo.value.momy = CDoom.fixed_mul(mo.value.momy, CDoom::FRICTION)
+      mo.value.momx = fixed_mul(mo.value.momx, CDoom::FRICTION)
+      mo.value.momy = fixed_mul(mo.value.momy, CDoom::FRICTION)
     end
   end
 
@@ -4710,7 +4710,7 @@ module Doocr
       # float down towards target if too close
       if mo.value.flags & CDoom::Mobjflag::MF_SKULLFLY.value == 0 &&
          mo.value.flags & CDoom::Mobjflag::MF_INFLOAT.value == 0
-        dist = CDoom.p_aprox_distance(mo.value.x - mo.value.target.value.x,
+        dist = p_aprox_distance(mo.value.x - mo.value.target.value.x,
           mo.value.y - mo.value.target.value.y)
 
         delta = (mo.value.target.value.z + (mo.value.height >> 1)) - mo.value.z
@@ -4790,16 +4790,16 @@ module Doocr
 
     # spawn a teleport fog at old spot
     # because of removal of the body?
-    mo = CDoom.p_spawn_mobj(mobj.value.x,
+    mo = p_spawn_mobj(mobj.value.x,
       mobj.value.y,
       mobj.value.subsector.value.sector.value.floorheight, CDoom::Mobjtype::MT_TFOG)
     # initiate teleport sound
     CDoom.s_start_sound(mo, CDoom::Sfxenum::SFX_telept.value)
 
     # spawn a teleport fog at the new spot
-    ss = CDoom.r_point_in_subsector(x, y)
+    ss = r_point_in_subsector(x, y)
 
-    mo = CDoom.p_spawn_mobj(x, y, ss.value.sector.value.floorheight, CDoom::Mobjtype::MT_TFOG)
+    mo = p_spawn_mobj(x, y, ss.value.sector.value.floorheight, CDoom::Mobjtype::MT_TFOG)
 
     CDoom.s_start_sound(mo, CDoom::Sfxenum::SFX_telept.value)
 
@@ -4814,7 +4814,7 @@ module Doocr
     end
 
     # inherit attributes from deceased one
-    mo = CDoom.p_spawn_mobj(x, y, z, mobj.value.type)
+    mo = p_spawn_mobj(x, y, z, mobj.value.type)
     mo.value.spawnpoint = mobj.value.spawnpoint
     mo.value.angle = ANG45 &* (mthing.value.angle.tdiv(45))
 
@@ -4868,7 +4868,7 @@ module Doocr
 
       return if Doocr.leveltime & 31 != 0
 
-      return if CDoom.p_random > 4
+      return if p_random > 4
 
       CDoom.p_nightmare_respawn(mobj)
     end
@@ -4892,7 +4892,7 @@ module Doocr
 
     mobj.value.reactiontime = info.value.reactiontime if Doocr.gameskill != CDoom::Skill::Nightmare
 
-    mobj.value.lastlook = CDoom.p_random % CDoom::MAXPLAYERS
+    mobj.value.lastlook = p_random % CDoom::MAXPLAYERS
     # do not set the state with p_set_mobj_state,
     # because action routines can not be called yet
     st = @@states.to_unsafe + info.value.spawnstate
@@ -4962,9 +4962,9 @@ module Doocr
     y = mthing.value.y.to_i32 << FRACBITS
 
     # spawn a teleport fog at the new spot
-    ss = CDoom.r_point_in_subsector(x, y)
+    ss = r_point_in_subsector(x, y)
 
-    mo = CDoom.p_spawn_mobj(x, y, ss.value.sector.value.floorheight, CDoom::Mobjtype::MT_IFOG)
+    mo = p_spawn_mobj(x, y, ss.value.sector.value.floorheight, CDoom::Mobjtype::MT_IFOG)
     CDoom.s_start_sound(mo, CDoom::Sfxenum::SFX_itmbk.value)
 
     # find which type to spawn
@@ -4981,7 +4981,7 @@ module Doocr
       z = CDoom::ONFLOORZ
     end
 
-    mo = CDoom.p_spawn_mobj(x, y, z, CDoom::Mobjtype.new(i))
+    mo = p_spawn_mobj(x, y, z, CDoom::Mobjtype.new(i))
     mo.value.spawnpoint = mthing.value
     mo.value.angle = ANG45 &* (mthing.value.angle.tdiv(45))
 
@@ -5001,13 +5001,13 @@ module Doocr
     p = @@players.to_unsafe + mthing.value.type - 1
 
     if p.value.playerstate == CDoom::Playerstate::PST_REBORN
-      CDoom.g_player_reborn(mthing.value.type - 1)
+      g_player_reborn(mthing.value.type - 1)
     end
 
     x = mthing.value.x.to_i32 << FRACBITS
     y = mthing.value.y.to_i32 << FRACBITS
     z = CDoom::ONFLOORZ
-    mobj = CDoom.p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_PLAYER)
+    mobj = p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_PLAYER)
 
     # set color translations for player sprites
     if mthing.value.type > 1
@@ -5040,9 +5040,9 @@ module Doocr
 
     if mthing.value.type - 1 == Doocr.consoleplayer
       # wake up the status bar
-      CDoom.st_start
+      st_start
       # wake up the heads up text
-      CDoom.hu_start
+      hu_start
     end
   end
 
@@ -5090,7 +5090,7 @@ module Doocr
     end
 
     if i == Doocr.mobjinfo.size
-      CDoom.i_error("Error: p_spawn_map_thing: Unknown type #{mthing.value.type} at (#{mthing.value.x},#{mthing.value.y})")
+      i_error("Error: p_spawn_map_thing: Unknown type #{mthing.value.type} at (#{mthing.value.x},#{mthing.value.y})")
     end
 
     # don't spawn keycards and players in deathmatch
@@ -5113,11 +5113,11 @@ module Doocr
       z = CDoom::ONFLOORZ
     end
 
-    mobj = CDoom.p_spawn_mobj(x, y, z, CDoom::Mobjtype.new(i))
+    mobj = p_spawn_mobj(x, y, z, CDoom::Mobjtype.new(i))
     mobj.value.spawnpoint = mthing.value
 
     if mobj.value.tics > 0
-      mobj.value.tics = 1 + (CDoom.p_random % mobj.value.tics)
+      mobj.value.tics = 1 + (p_random % mobj.value.tics)
     end
     if mobj.value.flags & CDoom::Mobjflag::MF_COUNTKILL.value != 0
       Doocr.totalkills += 1
@@ -5137,11 +5137,11 @@ module Doocr
   #
 
   def self.p_spawn_puff(x : CDoom::Fixed, y : CDoom::Fixed, z : CDoom::Fixed)
-    z += (CDoom.p_random - CDoom.p_random) << 10
+    z += (p_random - p_random) << 10
 
-    th = CDoom.p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_PUFF)
+    th = p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_PUFF)
     th.value.momz = FRACUNIT
-    th.value.tics = th.value.tics - (CDoom.p_random & 3)
+    th.value.tics = th.value.tics - (p_random & 3)
 
     th.value.tics = 1 if th.value.tics < 1
 
@@ -5150,10 +5150,10 @@ module Doocr
   end
 
   def self.p_spawn_blood(x : CDoom::Fixed, y : CDoom::Fixed, z : CDoom::Fixed, damage : Int32)
-    z += (CDoom.p_random - CDoom.p_random) << 10
-    th = CDoom.p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_BLOOD)
+    z += (p_random - p_random) << 10
+    th = p_spawn_mobj(x, y, z, CDoom::Mobjtype::MT_BLOOD)
     th.value.momz = FRACUNIT * 2
-    th.value.tics = th.value.tics - (CDoom.p_random & 3)
+    th.value.tics = th.value.tics - (p_random & 3)
 
     th.value.tics = 1 if th.value.tics < 1
 
@@ -5169,7 +5169,7 @@ module Doocr
   #  and possibly explodes it right there.
   #
   def self.p_check_missile_spawn(th : CDoom::Mobj*)
-    th.value.tics = th.value.tics - (CDoom.p_random & 3)
+    th.value.tics = th.value.tics - (p_random & 3)
     th.value.tics = 1 if th.value.tics < 1
 
     # move a little forward so an angle can
@@ -5182,24 +5182,24 @@ module Doocr
   end
 
   def self.p_spawn_missile(source : CDoom::Mobj*, dest : CDoom::Mobj*, type : CDoom::Mobjtype) : CDoom::Mobj*
-    th = CDoom.p_spawn_mobj(source.value.x,
+    th = p_spawn_mobj(source.value.x,
       source.value.y,
       source.value.z + 4 * 8 * FRACUNIT, type)
 
     CDoom.s_start_sound(th, th.value.info.value.seesound) if th.value.info.value.seesound != 0
 
     th.value.target = source # where it came from
-    an = CDoom.r_point_to_angle2(source.value.x, source.value.y, dest.value.x, dest.value.y)
+    an = r_point_to_angle2(source.value.x, source.value.y, dest.value.x, dest.value.y)
 
     # fuzzy player
-    an &+= (CDoom.p_random - CDoom.p_random) << 20 if dest.value.flags & CDoom::Mobjflag::MF_SHADOW.value != 0
+    an &+= (p_random - p_random) << 20 if dest.value.flags & CDoom::Mobjflag::MF_SHADOW.value != 0
 
     th.value.angle = an
     an >>= CDoom::ANGLETOFINESHIFT
-    th.value.momx = CDoom.fixed_mul(th.value.info.value.speed, @@finecosine[an])
-    th.value.momy = CDoom.fixed_mul(th.value.info.value.speed, @@finesine[an])
+    th.value.momx = fixed_mul(th.value.info.value.speed, @@finecosine[an])
+    th.value.momy = fixed_mul(th.value.info.value.speed, @@finesine[an])
 
-    dist = CDoom.p_aprox_distance(dest.value.x - source.value.x, dest.value.y - source.value.y)
+    dist = p_aprox_distance(dest.value.x - source.value.x, dest.value.y - source.value.y)
     dist = dist.tdiv(th.value.info.value.speed)
 
     dist = 1 if dist < 1
@@ -5237,17 +5237,17 @@ module Doocr
     y = source.value.y
     z = source.value.z + 4 * 8 * FRACUNIT
 
-    th = CDoom.p_spawn_mobj(x, y, z, type)
+    th = p_spawn_mobj(x, y, z, type)
 
     CDoom.s_start_sound(th, th.value.info.value.seesound) if th.value.info.value.seesound != 0
 
     th.value.target = source
     th.value.angle = an
-    th.value.momx = CDoom.fixed_mul(th.value.info.value.speed,
+    th.value.momx = fixed_mul(th.value.info.value.speed,
       @@finecosine[an >> CDoom::ANGLETOFINESHIFT])
-    th.value.momy = CDoom.fixed_mul(th.value.info.value.speed,
+    th.value.momy = fixed_mul(th.value.info.value.speed,
       @@finesine[an >> CDoom::ANGLETOFINESHIFT])
-    th.value.momz = CDoom.fixed_mul(th.value.info.value.speed, slope)
+    th.value.momz = fixed_mul(th.value.info.value.speed, slope)
 
     CDoom.p_check_missile_spawn(th)
   end
@@ -5324,7 +5324,7 @@ module Doocr
     # Activate all <type> plats that are in_stasis
     case type
     when CDoom::Plattype::PerpetualRaise
-      CDoom.p_activate_in_stasis(line.value.tag)
+      p_activate_in_stasis(line.value.tag)
     end
 
     while (secnum = CDoom.p_find_sector_from_line_tag(line, secnum)) >= 0
@@ -5397,7 +5397,7 @@ module Doocr
         plat.value.high = sec.value.floorheight if plat.value.high < sec.value.floorheight
 
         plat.value.wait = 35 * CDoom::PLATWAIT
-        plat.value.status = CDoom::Platenum.new(CDoom.p_random & 1)
+        plat.value.status = CDoom::Platenum.new(p_random & 1)
         CDoom.s_start_sound(pointerof(sec.value.@soundorg),
           CDoom::Sfxenum::SFX_pstart)
       end
@@ -5437,7 +5437,7 @@ module Doocr
         return
       end
     end
-    CDoom.i_error("Error: p_add_active_plat: no more plats!")
+    i_error("Error: p_add_active_plat: no more plats!")
   end
 
   def self.p_remove_active_plat(plat : CDoom::Plat*)
@@ -5450,7 +5450,7 @@ module Doocr
         return
       end
     end
-    CDoom.i_error("Error: p_remove_active_plat: can't find plat!")
+    i_error("Error: p_remove_active_plat: can't find plat!")
   end
 
   def self.p_set_psprite(player : CDoom::Player*, position : LibC::Int, stnum : CDoom::Statenum)
@@ -5638,9 +5638,9 @@ module Doocr
 
     # bob the weapon based on movement speed
     angle = (128 * Doocr.leveltime) & CDoom::FINEMASK
-    psp.value.sx = FRACUNIT + CDoom.fixed_mul(player.value.bob, @@finecosine[angle])
+    psp.value.sx = FRACUNIT + fixed_mul(player.value.bob, @@finecosine[angle])
     angle &= CDoom::FINEANGLES.tdiv(2) - 1
-    psp.value.sy = CDoom::WEAPONTOP + CDoom.fixed_mul(player.value.bob, @@finesine[angle])
+    psp.value.sy = CDoom::WEAPONTOP + fixed_mul(player.value.bob, @@finesine[angle])
   end
 
   #
@@ -5720,19 +5720,19 @@ module Doocr
   #
 
   def self.a_punch(player : CDoom::Player*, psp : CDoom::Pspdef*)
-    damage = (CDoom.p_random % 10 + 1) << 1
+    damage = (p_random % 10 + 1) << 1
 
     damage *= 10 if player.value.powers[CDoom::Powertype::Strength.value] != 0
 
     angle = player.value.mo.value.angle
-    angle &+= (CDoom.p_random - CDoom.p_random) << 18
+    angle &+= (p_random - p_random) << 18
     slope = CDoom.p_aim_line_attack(player.value.mo, angle, CDoom::MELEERANGE)
     CDoom.p_line_attack(player.value.mo, angle, CDoom::MELEERANGE, slope, damage)
 
     # turn to face target
     if !Doocr.linetarget.null?
       CDoom.s_start_sound(player.value.mo, CDoom::Sfxenum::SFX_punch.value)
-      player.value.mo.value.angle = CDoom.r_point_to_angle2(player.value.mo.value.x,
+      player.value.mo.value.angle = r_point_to_angle2(player.value.mo.value.x,
         player.value.mo.value.y,
         Doocr.linetarget.value.x,
         Doocr.linetarget.value.y)
@@ -5740,9 +5740,9 @@ module Doocr
   end
 
   def self.a_saw(player : CDoom::Player*, psp : CDoom::Pspdef*)
-    damage = 2 * (CDoom.p_random % 10 + 1)
+    damage = 2 * (p_random % 10 + 1)
     angle = player.value.mo.value.angle
-    angle &+= (CDoom.p_random - CDoom.p_random) << 18
+    angle &+= (p_random - p_random) << 18
 
     # use meleerange + 1 se the puff doesn't skip the flash
     slope = CDoom.p_aim_line_attack(player.value.mo, angle, CDoom::MELEERANGE + 1)
@@ -5755,7 +5755,7 @@ module Doocr
     CDoom.s_start_sound(player.value.mo, CDoom::Sfxenum::SFX_sawhit.value)
 
     # turn to face target
-    angle = CDoom.r_point_to_angle2(player.value.mo.value.x,
+    angle = r_point_to_angle2(player.value.mo.value.x,
       player.value.mo.value.y,
       Doocr.linetarget.value.x,
       Doocr.linetarget.value.y)
@@ -5792,7 +5792,7 @@ module Doocr
       player.value.ammo[Doocr.weaponinfo[player.value.readyweapon.value].ammo.value] - 1
     CDoom.p_set_psprite(player,
       CDoom::Psprnum::Flash,
-      CDoom::Statenum.new(Doocr.weaponinfo[player.value.readyweapon.value].flashstate + (CDoom.p_random & 1)))
+      CDoom::Statenum.new(Doocr.weaponinfo[player.value.readyweapon.value].flashstate + (p_random & 1)))
 
     CDoom.p_spawn_player_missile(player.value.mo, CDoom::Mobjtype::MT_PLASMA)
   end
@@ -5817,10 +5817,10 @@ module Doocr
   end
 
   def self.p_gunshot(mo : CDoom::Mobj*, accurate : CDoom::DoomBool)
-    damage = 5 * (CDoom.p_random % 3 + 1)
+    damage = 5 * (p_random % 3 + 1)
     angle = mo.value.angle
 
-    angle &+= (CDoom.p_random - CDoom.p_random) << 18 if accurate == 0
+    angle &+= (p_random - p_random) << 18 if accurate == 0
 
     CDoom.p_line_attack(mo, angle, CDoom::MISSILERANGE, Doocr.bulletslope, damage)
   end
@@ -5872,13 +5872,13 @@ module Doocr
     CDoom.p_bullet_slope(player.value.mo)
 
     20.times do |i|
-      damage = 5 * (CDoom.p_random % 3 + 1)
+      damage = 5 * (p_random % 3 + 1)
       angle = player.value.mo.value.angle
-      angle &+= (CDoom.p_random - CDoom.p_random) << 19
+      angle &+= (p_random - p_random) << 19
       CDoom.p_line_attack(player.value.mo,
         angle,
         CDoom::MISSILERANGE,
-        Doocr.bulletslope + ((CDoom.p_random - CDoom.p_random) << 5), damage)
+        Doocr.bulletslope + ((p_random - p_random) << 5), damage)
     end
   end
 
@@ -5927,14 +5927,14 @@ module Doocr
 
       next if Doocr.linetarget.null?
 
-      CDoom.p_spawn_mobj(Doocr.linetarget.value.x,
+      p_spawn_mobj(Doocr.linetarget.value.x,
         Doocr.linetarget.value.y,
         Doocr.linetarget.value.z + (Doocr.linetarget.value.height >> 2),
         CDoom::Mobjtype::MT_EXTRABFG)
 
       damage = 0
       15.times do |j|
-        damage += (CDoom.p_random & 7) + 1
+        damage += (p_random & 7) + 1
       end
 
       CDoom.p_damage_mobj(Doocr.linetarget, mo.value.target, mo.value.target, damage)
@@ -6125,7 +6125,7 @@ module Doocr
       end
       currentthinker = nextt
     end
-    CDoom.p_init_thinkers
+    p_init_thinkers
 
     # read in saved thinkers
     loop do
@@ -6154,7 +6154,7 @@ module Doocr
         pointerof(mobj.value.@thinker.@function).as(CDoom::ActionfP1*).value = CDoom::ActionfP1.new((->CDoom.p_mobj_thinker).pointer, Pointer(Void).null)
         CDoom.p_add_thinker(pointerof(mobj.value.@thinker))
       else
-        CDoom.i_error("Error: p_unarchive_thinkers: Unknown tclass #{tclass} in savegame")
+        i_error("Error: p_unarchive_thinkers: Unknown tclass #{tclass} in savegame")
       end
     end
   end
@@ -6340,7 +6340,7 @@ module Doocr
 
         CDoom.p_add_thinker(pointerof(glow.value.@thinker))
       else
-        CDoom.i_error("Error: p_unarchive_specials: Unknown tclass #{tclass} in savegame")
+        i_error("Error: p_unarchive_specials: Unknown tclass #{tclass} in savegame")
       end
     end
   end
@@ -6348,13 +6348,13 @@ module Doocr
   def self.p_load_vertexes(lump : LibC::Int)
     # Determine number of lumps:
     #  total lump length / vertex record length.
-    Doocr.numvertexes = CDoom.w_lump_length(lump) // sizeof(CDoom::Mapvertex)
+    Doocr.numvertexes = w_lump_length(lump) // sizeof(CDoom::Mapvertex)
 
     # Allocate zone memory for buffer.
     Doocr.vertexes = CDoom.z_malloc(Doocr.numvertexes * sizeof(CDoom::Vertex), CDoom::PU_LEVEL, Pointer(Void).null).as(CDoom::Vertex*)
 
     # Load data into cache.
-    data = CDoom.w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
+    data = w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
 
     ml = data.as(CDoom::Mapvertex*)
     li = Doocr.vertexes
@@ -6374,10 +6374,10 @@ module Doocr
   end
 
   def self.p_load_segs(lump : LibC::Int)
-    Doocr.numsegs = CDoom.w_lump_length(lump) // sizeof(CDoom::Mapseg)
+    Doocr.numsegs = w_lump_length(lump) // sizeof(CDoom::Mapseg)
     Doocr.segs = CDoom.z_malloc(Doocr.numsegs * sizeof(CDoom::Seg), CDoom::PU_LEVEL, Pointer(Void).null).as(CDoom::Seg*)
     CDoom.doom_memset(Doocr.segs, 0, Doocr.numsegs * sizeof(CDoom::Seg))
-    data = CDoom.w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
+    data = w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
 
     ml = data.as(CDoom::Mapseg*)
     li = Doocr.segs
@@ -6407,9 +6407,9 @@ module Doocr
   end
 
   def self.p_load_subsectors(lump : LibC::Int)
-    Doocr.numsubsectors = CDoom.w_lump_length(lump) // sizeof(CDoom::Mapsubsector)
+    Doocr.numsubsectors = w_lump_length(lump) // sizeof(CDoom::Mapsubsector)
     Doocr.subsectors = CDoom.z_malloc(Doocr.numsubsectors * sizeof(CDoom::Subsector), CDoom::PU_LEVEL, Pointer(Void).null).as(CDoom::Subsector*)
-    data = CDoom.w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
+    data = w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
 
     ms = data.as(CDoom::Mapsubsector*)
     CDoom.doom_memset(Doocr.subsectors, 0, Doocr.numsubsectors * sizeof(CDoom::Subsector))
@@ -6427,10 +6427,10 @@ module Doocr
   end
 
   def self.p_load_sectors(lump : LibC::Int)
-    Doocr.numsectors = CDoom.w_lump_length(lump) // sizeof(CDoom::Mapsector)
+    Doocr.numsectors = w_lump_length(lump) // sizeof(CDoom::Mapsector)
     Doocr.sectors = CDoom.z_malloc(Doocr.numsectors * sizeof(CDoom::Sector), CDoom::PU_LEVEL, Pointer(Void).null).as(CDoom::Sector*)
     CDoom.doom_memset(Doocr.sectors, 0, Doocr.numsectors * sizeof(CDoom::Sector))
-    data = CDoom.w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
+    data = w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
 
     ms = data.as(CDoom::Mapsector*)
     ss = Doocr.sectors
@@ -6453,9 +6453,9 @@ module Doocr
   end
 
   def self.p_load_nodes(lump : LibC::Int)
-    Doocr.numnodes = CDoom.w_lump_length(lump) // sizeof(CDoom::Mapnode)
+    Doocr.numnodes = w_lump_length(lump) // sizeof(CDoom::Mapnode)
     Doocr.nodes = CDoom.z_malloc(Doocr.numnodes * sizeof(CDoom::Node), CDoom::PU_LEVEL, Pointer(Void).null).as(CDoom::Node*)
-    data = CDoom.w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
+    data = w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
 
     mn = data.as(CDoom::Mapnode*)
     no = Doocr.nodes
@@ -6481,8 +6481,8 @@ module Doocr
   end
 
   def self.p_load_things(lump : LibC::Int)
-    data = CDoom.w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
-    numthings = CDoom.w_lump_length(lump) // sizeof(CDoom::Mapthing)
+    data = w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
+    numthings = w_lump_length(lump) // sizeof(CDoom::Mapthing)
 
     mt = data.as(CDoom::Mapthing*)
 
@@ -6530,10 +6530,10 @@ module Doocr
   # Also counts secret lines for intermissions.
   #
   def self.p_load_linedefs(lump : LibC::Int)
-    Doocr.numlines = CDoom.w_lump_length(lump) // sizeof(CDoom::Maplinedef)
+    Doocr.numlines = w_lump_length(lump) // sizeof(CDoom::Maplinedef)
     Doocr.lines = CDoom.z_malloc(Doocr.numlines * sizeof(CDoom::Line), CDoom::PU_LEVEL, Pointer(Void).null).as(CDoom::Line*)
     CDoom.doom_memset(Doocr.lines, 0, Doocr.numlines * sizeof(CDoom::Line))
-    data = CDoom.w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
+    data = w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
 
     mld = data.as(CDoom::Maplinedef*)
     ld = Doocr.lines
@@ -6554,7 +6554,7 @@ module Doocr
       elsif ld.value.dy == 0
         ld.value.slopetype = CDoom::Slopetype::HORIZONTAL
       else
-        if CDoom.fixed_div(ld.value.dy, ld.value.dx) > 0
+        if fixed_div(ld.value.dy, ld.value.dx) > 0
           ld.value.slopetype = CDoom::Slopetype::POSITIVE
         else
           ld.value.slopetype = CDoom::Slopetype::NEGATIVE
@@ -6600,10 +6600,10 @@ module Doocr
   end
 
   def self.p_load_sidedefs(lump : LibC::Int)
-    Doocr.numsides = CDoom.w_lump_length(lump) // sizeof(CDoom::Mapsidedef)
+    Doocr.numsides = w_lump_length(lump) // sizeof(CDoom::Mapsidedef)
     Doocr.sides = CDoom.z_malloc(Doocr.numsides * sizeof(CDoom::Side), CDoom::PU_LEVEL, Pointer(Void).null).as(CDoom::Side*)
     CDoom.doom_memset(Doocr.sides, 0, Doocr.numsides * sizeof(CDoom::Side))
-    data = CDoom.w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
+    data = w_cache_lump_num(lump, CDoom::PU_STATIC).as(CDoom::Byte*)
 
     msd = data.as(CDoom::Mapsidedef*)
     sd = Doocr.sides
@@ -6624,7 +6624,7 @@ module Doocr
   end
 
   def self.p_load_blockmap(lump : LibC::Int)
-    Doocr.blockmaplump = CDoom.w_cache_lump_num(lump, CDoom::PU_STATIC).as(Int16*)
+    Doocr.blockmaplump = w_cache_lump_num(lump, CDoom::PU_STATIC).as(Int16*)
     Doocr.blockmap = Doocr.blockmaplump + 4
 
     Doocr.bmaporgx = Doocr.blockmaplump[0].to_i32 << FRACBITS
@@ -6686,7 +6686,7 @@ module Doocr
         li += 1
       end
       if (linebuffer - sector.value.lines) != sector.value.linecount
-        CDoom.i_error("Error: p_group_lines: miscounted")
+        i_error("Error: p_group_lines: miscounted")
       end
 
       # set the degenmobj_t to the middle of the bounding box
@@ -6734,14 +6734,14 @@ module Doocr
     (@@players.to_unsafe + Doocr.consoleplayer).value.viewz = 1
 
     # Make sure all sounds are stopped before Z_FreeTags.
-    CDoom.s_start
+    s_start
 
-    CDoom.z_free_tags(CDoom::PU_LEVEL, CDoom::PU_PURGELEVEL - 1)
+    z_free_tags(CDoom::PU_LEVEL, CDoom::PU_PURGELEVEL - 1)
 
-    CDoom.p_init_thinkers
+    p_init_thinkers
 
     # if working with a devlopment map, reload it
-    CDoom.w_reload
+    w_reload
 
     # find map name
     if Doocr.gamemode == CDoom::GameMode::Commercial
@@ -6766,30 +6766,30 @@ module Doocr
 
     # note: most of this ordering is important
     p_load_blockmap(lumpnum + CDoom::ML_BLOCKMAP) unless ARGV.includes?("-blockmap")
-    CDoom.p_load_vertexes(lumpnum + CDoom::ML_VERTEXES)
-    CDoom.p_load_sectors(lumpnum + CDoom::ML_SECTORS)
-    CDoom.p_load_sidedefs(lumpnum + CDoom::ML_SIDEDEFS)
+    p_load_vertexes(lumpnum + CDoom::ML_VERTEXES)
+    p_load_sectors(lumpnum + CDoom::ML_SECTORS)
+    p_load_sidedefs(lumpnum + CDoom::ML_SIDEDEFS)
 
-    CDoom.p_load_linedefs(lumpnum + CDoom::ML_LINEDEFS)
+    p_load_linedefs(lumpnum + CDoom::ML_LINEDEFS)
 
     Nodebuilder.build_blockmap if ARGV.includes?("-blockmap")
-    CDoom.p_load_subsectors(lumpnum + CDoom::ML_SSECTORS)
-    CDoom.p_load_nodes(lumpnum + CDoom::ML_NODES)
-    CDoom.p_load_segs(lumpnum + CDoom::ML_SEGS)
+    p_load_subsectors(lumpnum + CDoom::ML_SSECTORS)
+    p_load_nodes(lumpnum + CDoom::ML_NODES)
+    p_load_segs(lumpnum + CDoom::ML_SEGS)
 
-    Doocr.rejectmatrix = CDoom.w_cache_lump_num(lumpnum + CDoom::ML_REJECT, CDoom::PU_LEVEL).as(UInt8*)
-    CDoom.p_group_lines
+    Doocr.rejectmatrix = w_cache_lump_num(lumpnum + CDoom::ML_REJECT, CDoom::PU_LEVEL).as(UInt8*)
+    p_group_lines
 
     Doocr.bodyqueslot = 0
     Doocr.deathmatch_p = 0
-    CDoom.p_load_things(lumpnum + CDoom::ML_THINGS)
+    p_load_things(lumpnum + CDoom::ML_THINGS)
 
     # if deathmatch, randomly spawn the active players
     if Doocr.deathmatch != 0
       CDoom::MAXPLAYERS.times do |i|
         if Doocr.playeringame[i] != 0
           (@@players.to_unsafe + i).value.mo = Pointer(CDoom::Mobj).null
-          CDoom.g_deathmatch_spawn_player(i)
+          g_deathmatch_spawn_player(i)
         end
       end
     end
@@ -6799,15 +6799,15 @@ module Doocr
     Doocr.iquetail = 0
 
     # set up world state
-    CDoom.p_spawn_specials
+    p_spawn_specials
 
     # preload graphics
-    CDoom.r_precache_level if Doocr.precache != 0
+    r_precache_level if Doocr.precache != 0
   end
 
   def self.p_init
-    CDoom.p_init_switch_list
-    CDoom.p_init_pic_anims
+    p_init_switch_list
+    p_init_pic_anims
     r_init_sprites(@@sprnames)
   end
 
@@ -6849,13 +6849,13 @@ module Doocr
   # This is only called by the addthings and addlines traversers.
   #
   def self.p_intercept_vector2(v2 : CDoom::Divline*, v1 : CDoom::Divline*) : CDoom::Fixed
-    den = CDoom.fixed_mul(v1.value.dy >> 8, v2.value.dx) - CDoom.fixed_mul(v1.value.dx >> 8, v2.value.dy)
+    den = fixed_mul(v1.value.dy >> 8, v2.value.dx) - fixed_mul(v1.value.dx >> 8, v2.value.dy)
 
     return 0 if den == 0
 
-    num = CDoom.fixed_mul((v1.value.x - v2.value.x) >> 8, v1.value.dy) +
-          CDoom.fixed_mul((v2.value.y - v1.value.y) >> 8, v1.value.dx)
-    frac = CDoom.fixed_div(num, den)
+    num = fixed_mul((v1.value.x - v2.value.x) >> 8, v1.value.dy) +
+          fixed_mul((v2.value.y - v1.value.y) >> 8, v1.value.dx)
+    frac = fixed_div(num, den)
 
     return frac
   end
@@ -6867,7 +6867,7 @@ module Doocr
   def self.p_cross_subsector(num : LibC::Int) : CDoom::DoomBool
     {% if flag?("RANGECHECK") %}
       if num >= Doocr.numsubsectors
-        CDoom.i_error("Error: p_cross_subsector: ss #{num} with numss = #{Doocr.numsubsectors}")
+        i_error("Error: p_cross_subsector: ss #{num} with numss = #{Doocr.numsubsectors}")
       end
     {% end %}
 
@@ -6954,12 +6954,12 @@ module Doocr
       frac = CDoom.p_intercept_vector2(Doocr.strace.to_unsafe, pointerof(divl))
 
       if front.value.floorheight != back.value.floorheight
-        slope = CDoom.fixed_div(openbottom - Doocr.sightzstart, frac)
+        slope = fixed_div(openbottom - Doocr.sightzstart, frac)
         Doocr.bottomslope = slope if slope > Doocr.bottomslope
       end
 
       if front.value.ceilingheight != back.value.ceilingheight
-        slope = CDoom.fixed_div(opentop - Doocr.sightzstart, frac)
+        slope = fixed_div(opentop - Doocr.sightzstart, frac)
         Doocr.topslope = slope if slope < Doocr.topslope
       end
 
@@ -6980,9 +6980,9 @@ module Doocr
   def self.p_cross_bsp_node(bspnum : LibC::Int) : CDoom::DoomBool
     if bspnum & CDoom::NF_SUBSECTOR != 0
       if bspnum == -1
-        return CDoom.p_cross_subsector(0)
+        return p_cross_subsector(0)
       else
-        return CDoom.p_cross_subsector(bspnum & (~CDoom::NF_SUBSECTOR))
+        return p_cross_subsector(bspnum & (~CDoom::NF_SUBSECTOR))
       end
     end
 
@@ -6993,7 +6993,7 @@ module Doocr
     side = 0 if side == 2 # an "on" should cross both sides
 
     # cross the starting side
-    return 0 if CDoom.p_cross_bsp_node(bsp.value.children[side]) == 0
+    return 0 if p_cross_bsp_node(bsp.value.children[side]) == 0
 
     # the partition plane is crossed here
     if side == CDoom.p_divline_side(Doocr.t2x, Doocr.t2y, bsp.as(CDoom::Divline*))
@@ -7002,7 +7002,7 @@ module Doocr
     end
 
     # cross the ending side
-    return CDoom.p_cross_bsp_node(bsp.value.children[side ^ 1])
+    return p_cross_bsp_node(bsp.value.children[side ^ 1])
   end
 
   #
@@ -7046,7 +7046,7 @@ module Doocr
     Doocr.strace.to_unsafe.value.dy = t2.value.y - t1.value.y
 
     # the head node is the last node output
-    return CDoom.p_cross_bsp_node(Doocr.numnodes - 1)
+    return p_cross_bsp_node(Doocr.numnodes - 1)
   end
 
   def self.p_init_pic_anims
@@ -7079,7 +7079,7 @@ module Doocr
       anim.numpics = anim.picnum - anim.basepic + 1
 
       if anim.numpics < 2
-        CDoom.i_error("Error: p_init_pic_anims: bad cycle from #{@@animdefs[i].startname} to #{@@animdefs[i].endname}")
+        i_error("Error: p_init_pic_anims: bad cycle from #{@@animdefs[i].startname} to #{@@animdefs[i].endname}")
       end
 
       anim.speed = @@animdefs[i].speed
@@ -7417,7 +7417,7 @@ module Doocr
       line.value.special = 0
     when 52
       # EXIT!
-      CDoom.g_exit_level
+      g_exit_level
     when 53
       # Perpetual Platform Raise
       CDoom.ev_do_plat(line, CDoom::Plattype::PerpetualRaise, 0)
@@ -7472,7 +7472,7 @@ module Doocr
       line.value.special = 0
     when 124
       # Secret EXIT
-      CDoom.g_secret_exit_level
+      g_secret_exit_level
     when 125
       # TELEPORT MonsterONLY
       if thing.value.player.null?
@@ -7662,7 +7662,7 @@ module Doocr
     when 16, # SUPER HELLSLIME DAMAGE
          4   # STROBE HURT
       if (player.value.powers[CDoom::Powertype::Ironfeet.value] == 0 ||
-         CDoom.p_random < 5) && Doocr.leveltime & 0x1f == 0
+         p_random < 5) && Doocr.leveltime & 0x1f == 0
         CDoom.p_damage_mobj(player.value.mo, Pointer(CDoom::Mobj).null, Pointer(CDoom::Mobj).null, 20)
       end
     when 9
@@ -7677,9 +7677,9 @@ module Doocr
 
       CDoom.p_damage_mobj(player.value.mo, Pointer(CDoom::Mobj).null, Pointer(CDoom::Mobj).null, 20) if Doocr.leveltime & 0x1f == 0
 
-      CDoom.g_exit_level if player.value.health <= 10
+      g_exit_level if player.value.health <= 10
     else
-      CDoom.i_error("Error: p_player_in_special_sector: unknown special #{sector.value.special}")
+      i_error("Error: p_player_in_special_sector: unknown special #{sector.value.special}")
     end
   end
 
@@ -7690,7 +7690,7 @@ module Doocr
     # LEVEL TIMER
     if Doocr.level_timer != 0
       Doocr.level_time_count -= 1
-      CDoom.g_exit_level if Doocr.level_time_count == 0
+      g_exit_level if Doocr.level_time_count == 0
     end
 
     # ANIMATE FLATS AND TEXTURES GLOBALLY
@@ -7948,7 +7948,7 @@ module Doocr
       end
     end
 
-    CDoom.i_error("Error: p_start_button: no button slots left!")
+    i_error("Error: p_start_button: no button slots left!")
   end
 
   #
@@ -8079,7 +8079,7 @@ module Doocr
     when 11
       # Exit level
       CDoom.p_change_switch_texture(line, 0)
-      CDoom.g_exit_level
+      g_exit_level
     when 14
       # Raise Floor 32 and change texture
       if CDoom.ev_do_plat(line, CDoom::Plattype::RaiseAndChange, 32) != 0
@@ -8138,7 +8138,7 @@ module Doocr
     when 51
       # Secret EXIT
       CDoom.p_change_switch_texture(line, 0)
-      CDoom.g_secret_exit_level
+      g_secret_exit_level
     when 55
       # Raise Floor Crush
       if CDoom.ev_do_floor(line, CDoom::Floorenum::RaiseFloorCrush) != 0
@@ -8358,10 +8358,10 @@ module Doocr
           thing.value.player.value.viewz = thing.value.z + thing.value.player.value.viewheight if !thing.value.player.null?
 
           # spawn a teleport fog at source and destination
-          fog = CDoom.p_spawn_mobj(oldx, oldy, oldz, CDoom::Mobjtype::MT_TFOG)
+          fog = p_spawn_mobj(oldx, oldy, oldz, CDoom::Mobjtype::MT_TFOG)
           CDoom.s_start_sound(fog, CDoom::Sfxenum::SFX_telept.value)
           an = m.value.angle >> CDoom::ANGLETOFINESHIFT
-          fog = CDoom.p_spawn_mobj(m.value.x + 20 * @@finecosine[an], m.value.y + 20 * @@finesine[an],
+          fog = p_spawn_mobj(m.value.x + 20 * @@finecosine[an], m.value.y + 20 * @@finesine[an],
             thing.value.z, CDoom::Mobjtype::MT_TFOG)
 
           # emit sound, where?
@@ -8451,9 +8451,9 @@ module Doocr
     end
     @@current_thinking_player = Pointer(CDoom::Player).null
 
-    CDoom.p_run_thinkers
-    CDoom.p_update_specials
-    CDoom.p_respawn_specials
+    p_run_thinkers
+    p_update_specials
+    p_respawn_specials
 
     # for par times
     Doocr.leveltime += 1
@@ -8469,8 +8469,8 @@ module Doocr
   def self.p_thrust(player : CDoom::Player*, angle : CDoom::Angle, move : CDoom::Fixed)
     angle >>= CDoom::ANGLETOFINESHIFT
 
-    player.value.mo.value.momx = player.value.mo.value.momx + CDoom.fixed_mul(move, @@finecosine[angle])
-    player.value.mo.value.momy = player.value.mo.value.momy + CDoom.fixed_mul(move, @@finesine[angle])
+    player.value.mo.value.momx = player.value.mo.value.momx + fixed_mul(move, @@finecosine[angle])
+    player.value.mo.value.momy = player.value.mo.value.momy + fixed_mul(move, @@finesine[angle])
   end
 
   #
@@ -8484,8 +8484,8 @@ module Doocr
     # Note: a LUT allows for effects
     #  like a ramp with low health.
     player.value.bob =
-      CDoom.fixed_mul(player.value.mo.value.momx, player.value.mo.value.momx) +
-        CDoom.fixed_mul(player.value.mo.value.momy, player.value.mo.value.momy)
+      fixed_mul(player.value.mo.value.momx, player.value.mo.value.momx) +
+        fixed_mul(player.value.mo.value.momy, player.value.mo.value.momy)
 
     player.value.bob = player.value.bob >> 2
 
@@ -8503,7 +8503,7 @@ module Doocr
     end
 
     angle = (CDoom::FINEANGLES.tdiv(20) * Doocr.leveltime) & CDoom::FINEMASK
-    bob = CDoom.fixed_mul(player.value.bob.tdiv(2), @@finesine[angle])
+    bob = fixed_mul(player.value.bob.tdiv(2), @@finesine[angle])
 
     # move viewheight
     if player.value.playerstate == CDoom::Playerstate::PST_LIVE
@@ -8570,7 +8570,7 @@ module Doocr
 
     if !player.value.attacker.null? && player.value.attacker != player.value.mo &&
        p_check_sight(player.value.mo, player.value.attacker) != 0
-      angle = CDoom.r_point_to_angle2(player.value.mo.value.x,
+      angle = r_point_to_angle2(player.value.mo.value.x,
         player.value.mo.value.y,
         player.value.attacker.value.x,
         player.value.attacker.value.y)

@@ -48,8 +48,8 @@ module Doocr
     Doocr.m_y2 = Doocr.m_y + Doocr.m_h
 
     # Change the scaling multipliers
-    Doocr.scale_mtof = CDoom.fixed_div(Doocr.f_w << FRACBITS, Doocr.m_w)
-    Doocr.scale_ftom = CDoom.fixed_div(FRACUNIT, Doocr.scale_mtof)
+    Doocr.scale_mtof = fixed_div(Doocr.f_w << FRACBITS, Doocr.m_w)
+    Doocr.scale_ftom = fixed_div(FRACUNIT, Doocr.scale_mtof)
   end
 
   #
@@ -91,11 +91,11 @@ module Doocr
     Doocr.min_w = 2 * CDoom::PLAYERRADIUS # const? never changed?
     Doocr.min_h = 2 * CDoom::PLAYERRADIUS
 
-    a = CDoom.fixed_div(Doocr.f_w << FRACBITS, Doocr.max_w)
-    b = CDoom.fixed_div(Doocr.f_h << FRACBITS, Doocr.max_h)
+    a = fixed_div(Doocr.f_w << FRACBITS, Doocr.max_w)
+    b = fixed_div(Doocr.f_h << FRACBITS, Doocr.max_h)
 
     Doocr.min_scale_mtof = a < b ? a : b
-    Doocr.max_scale_mtof = CDoom.fixed_div(Doocr.f_h << FRACBITS, 2 * CDoom::PLAYERRADIUS)
+    Doocr.max_scale_mtof = fixed_div(Doocr.f_h << FRACBITS, 2 * CDoom::PLAYERRADIUS)
   end
 
   def self.am_change_window_loc
@@ -199,9 +199,9 @@ module Doocr
     am_clear_marks
 
     am_find_min_max_boundaries
-    Doocr.scale_mtof = CDoom.fixed_div(Doocr.min_scale_mtof, (0.7 * FRACUNIT).to_i32!)
+    Doocr.scale_mtof = fixed_div(Doocr.min_scale_mtof, (0.7 * FRACUNIT).to_i32!)
     Doocr.scale_mtof = Doocr.min_scale_mtof if Doocr.scale_mtof > Doocr.max_scale_mtof
-    Doocr.scale_ftom = CDoom.fixed_div(FRACUNIT, Doocr.scale_mtof)
+    Doocr.scale_ftom = fixed_div(FRACUNIT, Doocr.scale_mtof)
   end
 
   def self.am_stop
@@ -232,7 +232,7 @@ module Doocr
   #
   def self.am_min_out_window_scale
     Doocr.scale_mtof = Doocr.min_scale_mtof
-    Doocr.scale_ftom = CDoom.fixed_div(FRACUNIT, Doocr.scale_mtof)
+    Doocr.scale_ftom = fixed_div(FRACUNIT, Doocr.scale_mtof)
     am_activate_new_scale
   end
 
@@ -241,7 +241,7 @@ module Doocr
   #
   def self.am_max_out_window_scale
     Doocr.scale_mtof = Doocr.max_scale_mtof
-    Doocr.scale_ftom = CDoom.fixed_div(FRACUNIT, Doocr.scale_mtof)
+    Doocr.scale_ftom = fixed_div(FRACUNIT, Doocr.scale_mtof)
     am_activate_new_scale
   end
 
@@ -352,8 +352,8 @@ module Doocr
   #
   def self.am_change_window_scale
     # Change the scaling multipliers
-    Doocr.scale_mtof = CDoom.fixed_mul(Doocr.scale_mtof, Doocr.mtof_zoommul)
-    Doocr.scale_ftom = CDoom.fixed_div(FRACUNIT, Doocr.scale_mtof)
+    Doocr.scale_mtof = fixed_mul(Doocr.scale_mtof, Doocr.mtof_zoommul)
+    Doocr.scale_ftom = fixed_div(FRACUNIT, Doocr.scale_mtof)
 
     if Doocr.scale_mtof < Doocr.min_scale_mtof
       am_min_out_window_scale
@@ -714,10 +714,10 @@ module Doocr
   # Used to rotate player arrow line character.
   #
   def self.am_rotate(x : CDoom::Fixed, y : CDoom::Fixed, a : CDoom::Angle) : Tuple(CDoom::Fixed, CDoom::Fixed)
-    tmpx = CDoom.fixed_mul(x, @@finecosine[a >> CDoom::ANGLETOFINESHIFT]) -
-           CDoom.fixed_mul(y, @@finesine[a >> CDoom::ANGLETOFINESHIFT])
-    tmpy = CDoom.fixed_mul(x, @@finesine[a >> CDoom::ANGLETOFINESHIFT]) +
-           CDoom.fixed_mul(y, @@finecosine[a >> CDoom::ANGLETOFINESHIFT])
+    tmpx = fixed_mul(x, @@finecosine[a >> CDoom::ANGLETOFINESHIFT]) -
+           fixed_mul(y, @@finesine[a >> CDoom::ANGLETOFINESHIFT])
+    tmpy = fixed_mul(x, @@finesine[a >> CDoom::ANGLETOFINESHIFT]) +
+           fixed_mul(y, @@finecosine[a >> CDoom::ANGLETOFINESHIFT])
     {tmpx, tmpy}
   end
 
@@ -736,8 +736,8 @@ module Doocr
       ay = source_a.y
 
       if scale != 0
-        ax = CDoom.fixed_mul(scale, ax)
-        ay = CDoom.fixed_mul(scale, ay)
+        ax = fixed_mul(scale, ax)
+        ay = fixed_mul(scale, ay)
       end
 
       ax, ay = am_rotate(ax, ay, angle) if angle != 0
@@ -748,8 +748,8 @@ module Doocr
       by = source_b.y
 
       if scale != 0
-        bx = CDoom.fixed_mul(scale, bx)
-        by = CDoom.fixed_mul(scale, by)
+        bx = fixed_mul(scale, bx)
+        by = fixed_mul(scale, by)
       end
 
       bx, by = am_rotate(bx, by, angle) if angle != 0
@@ -848,6 +848,6 @@ module Doocr
 
     am_draw_marks
 
-    CDoom.v_mark_rect(Doocr.f_x, Doocr.f_y, Doocr.f_w, Doocr.f_h)
+    v_mark_rect(Doocr.f_x, Doocr.f_y, Doocr.f_w, Doocr.f_h)
   end
 end

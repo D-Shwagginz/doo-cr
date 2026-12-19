@@ -108,7 +108,7 @@ module Doocr
 
       if i < CDoom::MAXPLAYERS
         if Doocr.gamemap == 30
-          CDoom.f_start_cast
+          f_start_cast
         else
           Doocr.gameaction = CDoom::Gameaction::Worlddone
         end
@@ -119,7 +119,7 @@ module Doocr
     Doocr.finalecount += 1
 
     if Doocr.finalestage == 2
-      CDoom.f_cast_ticker
+      f_cast_ticker
       return
     end
 
@@ -154,7 +154,7 @@ module Doocr
       end
     end
 
-    CDoom.v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
+    v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
 
     # draw some of the text onto the screen
     cx = 10
@@ -173,7 +173,7 @@ module Doocr
         next
       end
 
-      c = CDoom.doom_toupper(c) - CDoom::HU_FONTSTART
+      c = doom_toupper(c) - CDoom::HU_FONTSTART
       if c < 0 || c > CDoom::HU_FONTSIZE
         cx += 4
         next
@@ -341,7 +341,7 @@ module Doocr
       c = ch.value
       ch += 1
       break if c == '\0'.ord
-      c = CDoom.doom_toupper(c) - CDoom::HU_FONTSTART
+      c = doom_toupper(c) - CDoom::HU_FONTSTART
       if c < 0 || c > CDoom::HU_FONTSIZE
         width += 4
         next
@@ -358,7 +358,7 @@ module Doocr
       c = ch.value
       ch += 1
       break if c == '\0'.ord
-      c = CDoom.doom_toupper(c) - CDoom::HU_FONTSTART
+      c = doom_toupper(c) - CDoom::HU_FONTSTART
       if c < 0 || c > CDoom::HU_FONTSIZE
         cx += 4
         next
@@ -385,7 +385,7 @@ module Doocr
     lump = sprframe.value.lump[0]
     flip = sprframe.value.flip[0]
 
-    patch = CDoom.w_cache_lump_num(lump + Doocr.firstspritelump, CDoom::PU_CACHE).as(CDoom::Patch*)
+    patch = w_cache_lump_num(lump + Doocr.firstspritelump, CDoom::PU_CACHE).as(CDoom::Patch*)
     if flip != 0
       CDoom.v_draw_patch_flipped(160, 170, 0, patch)
     else
@@ -425,7 +425,7 @@ module Doocr
     p1 = CDoom.w_cache_lump_name("PFUB2", CDoom::PU_LEVEL).as(CDoom::Patch*)
     p2 = CDoom.w_cache_lump_name("PFUB1", CDoom::PU_LEVEL).as(CDoom::Patch*)
 
-    CDoom.v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
+    v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
 
     scrolled = 320 - (Doocr.finalecount - 230) // 2
     scrolled = 320 if scrolled > 320
@@ -463,12 +463,12 @@ module Doocr
 
   def self.f_drawer
     if Doocr.finalestage == 2
-      CDoom.f_cast_drawer
+      f_cast_drawer
       return
     end
 
     if Doocr.finalestage == 0
-      CDoom.f_text_write
+      f_text_write
     else
       case Doocr.gameepisode
       when 1
@@ -483,7 +483,7 @@ module Doocr
         CDoom.v_draw_patch(0, 0, 0,
           CDoom.w_cache_lump_name("VICTORY2", CDoom::PU_CACHE).as(CDoom::Patch*))
       when 3
-        CDoom.f_bunny_scroll
+        f_bunny_scroll
       when 4
         CDoom.v_draw_patch(0, 0, 0,
           CDoom.w_cache_lump_name("ENDPIC", CDoom::PU_CACHE).as(CDoom::Patch*))

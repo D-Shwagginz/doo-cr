@@ -6,9 +6,12 @@
 *.DS_Store
 /raylib/
 /libADLMIDI/
-*.dylib
-*.dll
-*.so
+libADLMIDI.dylib
+libraylib.dylib
+libADLMIDI.dll
+libraylib.dll
+libADLMIDI.so
+libraylib.so
 *.lock
 /.vscode/
 *.editorconfig

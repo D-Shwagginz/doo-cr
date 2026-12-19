@@ -13,9 +13,52 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-# ==> The entry point for Doo-cr
+# ==> The entry point for DOO-CR
+
+MAIN_THREAD = Thread.current
+
+class Fiber::ExecutionContext::Monitor
+  private def transfer_schedulers_blocked_on_syscall : Nil
+    ExecutionContext.each do |execution_context|
+      execution_context.each_scheduler do |scheduler|
+        next if scheduler.thread == MAIN_THREAD # must come before detach_syscall?, which consumes the flag
+        next unless scheduler.detach_syscall?
+
+        @busy = true
+        pool = ExecutionContext.thread_pool
+        pool.detach(scheduler.thread)
+        pool.checkout(scheduler)
+      end
+    end
+  end
+end
+
+Fiber::ExecutionContext.default.resize(1)
+
+# A Fiber SpinLock mainly so that the audio fiber doesn't jump off its thread
+struct SpinLock
+  def initialize
+    @flag = Atomic(Bool).new(false)
+  end
+
+  def synchronize(&)
+    until @flag.compare_and_set(false, true)[1]
+      LibC.sched_yield # let another OS thread run; does NOT touch Crystal's fiber scheduler
+    end
+    begin
+      yield
+    ensure
+      @flag.set(false)
+    end
+  end
+end
+
+lib LibC
+  fun sched_yield : Int32
+end
 
 require "socket"
+require "digest/sha256"
 
 require "./doo-cr/lib_doocr.cr"
 require "./doo-cr/lib.cr"
@@ -24,6 +67,7 @@ require "./doo-cr/**"
 require "raylib-cr"
 require "raylib-cr/audio.cr"
 require "./adlmidi.cr"
+require "./crymble.cr"
 
 # The Doocr module housing all code
 #
@@ -33,14 +77,16 @@ require "./adlmidi.cr"
 # TODO: Optimize drawing code
 # TODO: Fix game jitter on lower end hardware (less cpu cores)
 # TODO: Figure out why the game doesn't display on windows on older gpus
+# TODO: Add lobby system
+# TODO: Add custom player names
 module Doocr
-  VERSION_STR = "1.7" # Used for displaying
+  VERSION_STR = "2.0" # Used for displaying
   # Demo compatible version (Gameplay version)
   DEMOVERSION = 110
   # Save compatible version (Save data version)
   SAVEVERSION = 11
   # Net compatible version (Netcode version)
-  NETVERSION = 15
+  NETVERSION = 16
 
   BUILD_TIME = {{ "#{`date -u +"%m-%d-%Y %H:%M:%S UTC"`.strip}" }}
 
@@ -49,6 +95,16 @@ module Doocr
   #        the game will snap from 320 x 240 to whatever res is set here after wiping
   @@sres_x = 320
   @@sres_y = 240
+
+  class_property should_boot : Bool = false
+
+  # Launch gui if needed
+  if ARGV.includes?("-nogui")
+    @@should_boot = true
+  else
+    CrymbleUI.run(Doocr::LaunchApp.new)
+    exit unless @@should_boot
+  end
 
   # Create seperate thread so audio updates seperately from game code
   unless ARGV.includes?("-headless") || ARGV.includes?("-nosound")
@@ -80,6 +136,18 @@ module Doocr
   alias IOJob = {String, String, Bytes?, ::Channel({Bytes, Bool})} # path, mode, write_data (nil=read), response
   @@io_jobs = ::Channel(IOJob).new
 
+  MIDI_TIMOUT = 100.millisecond
+
+  enum MIDIJobs
+    Play
+    Stop
+    ChangeBank
+    SetPanEnabled
+  end
+
+  alias MIDIJob = {MIDIJobs, UInt8*, Int32} # Mode, Song data, misc
+  @@midi_jobs = ::Channel(MIDIJob).new
+
   # Create a thread for File IO
   io_context = Fiber::ExecutionContext::Isolated.new("doom-io") do
     loop do
@@ -102,30 +170,13 @@ module Doocr
   end
 end
 
-# A Fiber SpinLock mainly so that the audio fiber doesn't jump off its thread
-struct SpinLock
-  def initialize
-    @flag = Atomic(Bool).new(false)
-  end
-
-  def synchronize(&)
-    until @flag.compare_and_set(false, true)[1]
-      LibC.sched_yield # let another OS thread run; does NOT touch Crystal's fiber scheduler
-    end
-    begin
-      yield
-    ensure
-      @flag.set(false)
-    end
-  end
+# Wait until audio is ready if needed
+until (ARGV.includes?("-headless") || ARGV.includes?("-nosound")) || (RAudio.audio_device_ready? && Doocr.adlmidi_initialized)
 end
-
-lib LibC
-  fun sched_yield : Int32
-end
-
-Fiber::ExecutionContext.default.resize(1)
-MAIN_THREAD = Thread.current
 
 # Make it happen!
-Doocr.doom_init
+begin
+  Doocr.doom_init
+rescue exception
+  Doocr.i_error("Caught at top level!\n#{exception.message}")
+end

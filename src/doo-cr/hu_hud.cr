@@ -57,7 +57,7 @@ module Doocr
     # draw the new stuff
     x = l.value.x
     l.value.len.times do |i|
-      c = CDoom.doom_toupper(l.value.l[i])
+      c = doom_toupper(l.value.l[i])
       if c != ' '.ord &&
          c >= l.value.sc &&
          c <= '_'.ord
@@ -274,7 +274,7 @@ module Doocr
   end
 
   def self.hu_start
-    CDoom.hu_stop if Doocr.headsupactive != 0
+    hu_stop if Doocr.headsupactive != 0
 
     Doocr.plr = @@players.to_unsafe + Doocr.consoleplayer
     Doocr.message_on = 0

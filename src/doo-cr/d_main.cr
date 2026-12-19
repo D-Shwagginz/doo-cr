@@ -90,7 +90,7 @@ module Doocr
 
     # change the view size if needed
     if Doocr.setsizeneeded != 0
-      CDoom.r_execute_set_view_size
+      r_execute_set_view_size
       @@oldgamestate = -1 # force background redraw
       @@borderdrawcount = 3
     end
@@ -101,13 +101,13 @@ module Doocr
       wipe = true
       d_display_load
       i_finish_update
-      CDoom.wipe_start_screen(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
+      wipe_start_screen(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
     end
     Doocr.screens[0].fill(CDoom::SCREENHEIGHT * CDoom::SCREENWIDTH, 255) unless @@software_rendering
 
     d_display_clear_load if @@loading_disk_shown
 
-    CDoom.hu_erase if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.gametic != 0
+    hu_erase if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.gametic != 0
 
     # do buffered drawing
     case Doocr.gamestate
@@ -116,19 +116,19 @@ module Doocr
         Doocr.am_drawer if Doocr.automapactive != 0 && @@amactivedraw == 0
         redrawsbar = true if wipe || (Doocr.viewheight != 200 && @@fullscreen)
         redrawsbar = true if @@inhelpscreenstate && Doocr.inhelpscreens == 0 # just put away the help screen
-        CDoom.st_drawer((Doocr.viewheight == 200).to_unsafe, redrawsbar.to_unsafe)
+        st_drawer((Doocr.viewheight == 200).to_unsafe, redrawsbar.to_unsafe)
         @@fullscreen = Doocr.viewheight == 200
       end
     when CDoom::Gamestate::Intermission
-      CDoom.wi_drawer
+      wi_drawer
     when CDoom::Gamestate::Finale
-      CDoom.f_drawer
+      f_drawer
     when CDoom::Gamestate::Demoscreen
-      CDoom.d_page_drawer
+      d_page_drawer
     end
 
     # draw buffered stuff to screen
-    CDoom.i_update_no_blit
+    i_update_no_blit
 
     # draw the view directly
     if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.gametic != 0
@@ -142,7 +142,7 @@ module Doocr
       end
     end
 
-    CDoom.hu_drawer if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.gametic != 0
+    hu_drawer if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.gametic != 0
 
     # clean up border stuff
     if Doocr.gamestate.value != @@oldgamestate && Doocr.gamestate != CDoom::Gamestate::Level
@@ -152,15 +152,15 @@ module Doocr
     # see if the border needs to be initially drawn
     if Doocr.gamestate == CDoom::Gamestate::Level && @@oldgamestate != CDoom::Gamestate::Level.value
       @@viewactivestate = false # view was not active
-      CDoom.r_fill_back_screen  # draw the pattern into the back screen
+      r_fill_back_screen  # draw the pattern into the back screen
     end
 
     # see if the border needs to be updated to the screen
     if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.automapactive == 0 && Doocr.scaledviewwidth != 320
-      CDoom.r_draw_view_border unless @@software_rendering
+      r_draw_view_border unless @@software_rendering
       @@borderdrawcount = 3 if Doocr.menuactive != 0 || @@menuactivestate || !@@viewactivestate
       if @@borderdrawcount != 0
-        CDoom.r_draw_view_border # erase old menu stuff
+        r_draw_view_border # erase old menu stuff
         @@borderdrawcount -= 1
       end
     end
@@ -184,14 +184,14 @@ module Doocr
     end
 
     # menus go directly to the screen
-    CDoom.m_drawer   # menu is drawn even on top of everything
-    CDoom.net_update # send out any new accumulation
+    m_drawer   # menu is drawn even on top of everything
+    net_update # send out any new accumulation
 
     d_display_load if @@do_loading_disk
 
     # normal update
     if !wipe
-      CDoom.i_finish_update # page flip or blit buffer
+      i_finish_update # page flip or blit buffer
       return
     end
 
@@ -204,7 +204,7 @@ module Doocr
 
     d_display_clear_load if @@loading_disk_shown
 
-    CDoom.wipe_end_screen(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
+    wipe_end_screen(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
 
     wipestart = i_get_time - 1
     done = 0
@@ -218,7 +218,7 @@ module Doocr
         break if tics != 0
       end
       wipestart = nowtime
-      done = CDoom.wipe_screen_wipe(CDoom::WIPE_MELT, 0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT, 1)
+      done = wipe_screen_wipe(CDoom::WIPE_MELT, 0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT, 1)
 
       i_update_no_blit
       m_drawer        # menu is drawn even on top of wipes
@@ -232,25 +232,25 @@ module Doocr
   def self.d_doom_loop
     until (!@@headless && Raylib.close_window?) || @@closing
       # frame syncronous IO operations
-      CDoom.i_start_frame
+      i_start_frame
 
       # process one or more tics
       if Doocr.singletics != 0
         i_start_tic
-        CDoom.d_process_events
-        CDoom.g_build_ticcmd((Doocr.netcmds.to_unsafe + Doocr.consoleplayer).value.to_unsafe + Doocr.maketic % CDoom::BACKUPTICS)
-        CDoom.d_do_advance_demo if Doocr.advancedemo != 0
-        CDoom.m_ticker
-        CDoom.g_ticker
+        d_process_events
+        g_build_ticcmd((Doocr.netcmds.to_unsafe + Doocr.consoleplayer).value.to_unsafe + Doocr.maketic % CDoom::BACKUPTICS)
+        d_do_advance_demo if Doocr.advancedemo != 0
+        m_ticker
+        g_ticker
         Doocr.gametic &+= 1
         Doocr.maketic += 1
       else
-        CDoom.try_run_tics # will run at least one tic
+        try_run_tics # will run at least one tic
       end
 
       CDoom.s_update_sounds(@@players[Doocr.consoleplayer].mo) # move positional sounds
       # Update display, next frame, with current state.
-      CDoom.d_display
+      d_display
     end
 
     i_quit
@@ -259,7 +259,7 @@ module Doocr
   # Handles timing for warped projection
   def self.d_page_ticker
     Doocr.pagetic -= 1
-    CDoom.d_advance_demo if Doocr.pagetic < 0
+    d_advance_demo if Doocr.pagetic < 0
   end
 
   def self.d_page_drawer
@@ -335,7 +335,7 @@ module Doocr
   def self.d_start_title
     Doocr.gameaction = CDoom::Gameaction::Nothing
     Doocr.demosequence = -1
-    CDoom.d_advance_demo
+    d_advance_demo
   end
 
   # Adds a wad file
@@ -389,28 +389,28 @@ module Doocr
   def self.identify_version
     doomwaddir = Pointer(UInt8).null
     ENV["DOOMWADDIR"]?.try { |env| doomwaddir = env.to_unsafe }
-    doomwaddir = ".".to_unsafe if doomwaddir.null?
+    doomwaddir = "./".to_unsafe if doomwaddir.null?
 
     # Commercial.
-    doom2wad = String.new(doomwaddir) + "/doom2.wad"
+    doom2wad = String.new(doomwaddir) + "doom2.wad"
 
     # Retail.
-    doomuwad = String.new(doomwaddir) + "/doomu.wad"
+    doomuwad = String.new(doomwaddir) + "doomu.wad"
 
     # Registered.
-    doomwad = String.new(doomwaddir) + "/doom.wad"
+    doomwad = String.new(doomwaddir) + "doom.wad"
 
     # Shareware.
-    doom1wad = String.new(doomwaddir) + "/doom1.wad"
+    doom1wad = String.new(doomwaddir) + "doom1.wad"
 
     # Bug, dear Shawn.
     # Insufficient malloc, caused spurious realloc errors.
-    plutoniawad = String.new(doomwaddir) + "/plutonia.wad"
+    plutoniawad = String.new(doomwaddir) + "plutonia.wad"
 
-    tntwad = String.new(doomwaddir) + "/tnt.wad"
+    tntwad = String.new(doomwaddir) + "tnt.wad"
 
     # French stuff
-    doom2fwad = String.new(doomwaddir) + "/doom2f.wad"
+    doom2fwad = String.new(doomwaddir) + "doom2f.wad"
 
     Doocr.basedefault = "./config.cfg" # Don't be cute. Just use binary dir
 
@@ -425,12 +425,13 @@ module Doocr
 
     if p && p < ARGV.size - 1
       Doocr.modifiedgame = 1 # I hope so?
-      customwad = String.new(doomwaddir) + "/" + ARGV[p + 1]
+      customwad = ARGV[p + 1]
+      customwad = String.new(doomwaddir) + customwad unless customwad[0] == '/' || customwad[0] == '.'
       unless File.exists?(customwad)
         # Wad not found, give them a chance
-        customwad += ".wad"
+        customwad += ".wad" unless customwad[-4..] == ".wad"
         unless File.exists?(customwad)
-          CDoom.i_error("Error: identify_version: '-iwad #{customwad}' could not find file specified")
+          i_error("Error: identify_version: '-iwad #{customwad}' could not find file specified")
         end
       end
       # Wad is real. Check for IWAD unless forced
@@ -440,7 +441,7 @@ module Doocr
         File.open(customwad, "rb") { |file| file.read_fully(header_data) }
         header.read(header_data.to_unsafe)
         if !header.identification.starts_with?("IWAD")
-          CDoom.i_error("Error: identify_version: '-iwad #{customwad}' found, but is not an IWAD")
+          i_error("Error: identify_version: '-iwad #{customwad}' found, but is not an IWAD")
         end
       end
 
@@ -554,6 +555,25 @@ module Doocr
     Doocr.gamemode = CDoom::GameMode::Indetermined
   end
 
+  # Returns a SHA256 hash for all loaded data files
+  def self.get_data_digest : Digest::SHA256
+    digest = Digest::SHA256.new
+
+    @@wadfiles.each do |wad|
+      digest.file(wad) if File.exists?(wad)
+    end
+
+    @@merge_files.each do |merge|
+      digest.file(merge) if File.exists?(merge)
+    end
+
+    @@dehackeds.each do |deh|
+      digest.file(deh) if File.exists?(deh)
+    end
+
+    return digest
+  end
+
   # Find a Response File
   def self.find_response_file
     (ARGV.size - 1).times do |i|
@@ -651,11 +671,16 @@ module Doocr
     if ARGV.includes?("-v") || ARGV.includes?("-version")
       puts "DOO-CR v#{VERSION_STR} - DEMO v#{DEMOVERSION} | SAVE v#{SAVEVERSION} | NET v#{NETVERSION}"
       puts "Built #{BUILD_TIME}"
+      puts
+      puts "DOO-CR - Copyright (C) 2026 Devin Shwagginz"
+      puts "This program comes with ABSOLUTELY NO WARRANTY"
+      puts "This is free software, and you are welcome to redistribute it"
       exit(0)
     elsif ARGV.includes?("-help") || ARGV.includes?("-h")
       puts "Usage: doo-cr -arg <parms>
  -v[ersion]                   | Displays the build info
  -dbcfg                       | Generates a Doom Builder Configuration file containing all Mod info
+ -nogui                    | Starts Doo-cr without its gui launcher
 
 Net Args
  -net                         | Hosts a netgame
@@ -706,9 +731,9 @@ Other Args
       exit(0)
     end
 
-    CDoom.find_response_file
+    find_response_file
 
-    CDoom.identify_version
+    identify_version
 
     Doocr.modifiedgame = 0
 
@@ -753,34 +778,6 @@ Other Args
       Doocr.sidemove[1] = Doocr.sidemove[1] * scale // 100
     end
 
-    # add any files specified on the command line with -file wadfile
-    # to the wad list
-    #
-    # convenience hack to allow -wart e m to add a wad file
-    # prepend a tilde to the filename so wadfile will be reloadable
-    p = ARGV.index("-wart")
-    if p
-      ARGV[p] = ARGV[p].sub(4, 'p') # big hack, change to -warp
-
-      # Map name handling
-      case Doocr.gamemode
-      when CDoom::GameMode::Shareware, CDoom::GameMode::Retail, CDoom::GameMode::Registered
-        file = "~#{CDoom::DEVMAPS}E" +
-               ARGV[p + 1][0] + "M" + ARGV[p + 2][0] + ".wad"
-        puts "Warping to Episode #{ARGV[p + 1]}" +
-             ", Map #{ARGV[p + 2]}."
-        # when CDoom::GameMode::Commercial
-      else
-        p = ARGV[p + 1].to_i
-        if p < 10
-          file = "~#{CDoom::DEVMAPS}cdata/map0#{p}.wad"
-        else
-          file = "~#{CDoom::DEVMAPS}cdata/map#{p}.wad"
-        end
-      end
-      Doocr.d_add_file(file)
-    end
-
     p = ARGV.index("-file")
     if p
       # the parms after p are wadfile/lump names,
@@ -788,7 +785,12 @@ Other Args
       Doocr.modifiedgame = 1 # homebrew levels
       p += 1
       while (p != ARGV.size) && ARGV[p][0] != '-'
-        Doocr.d_add_file(ARGV[p])
+        # Hack to make .deh files load using -file
+        if ARGV[p][-4..].downcase == ".deh"
+          @@dehackeds << ARGV[p]
+        else
+          Doocr.d_add_file(ARGV[p])
+        end
         p += 1
       end
     end
@@ -800,7 +802,12 @@ Other Args
       Doocr.modifiedgame = 1 # homebrew levels
       p += 1
       while (p != ARGV.size) && ARGV[p][0] != '-'
-        d_merge_file(ARGV[p])
+        # Hack to make .deh files load using -merge
+        if ARGV[p][-4..].downcase == ".deh"
+          @@dehackeds << ARGV[p]
+        else
+          d_merge_file(ARGV[p])
+        end
         p += 1
       end
     end
@@ -845,17 +852,6 @@ Other Args
       puts "Austin Virtual Gaming: Levels will end after 20 minutes"
     end
 
-    p = ARGV.index("-warp")
-    if p
-      if p < ARGV.size - 1 && Doocr.gamemode == CDoom::GameMode::Commercial
-        Doocr.startmap = ARGV[p + 1].to_i
-      elsif p < ARGV.size - 2
-        Doocr.startepisode = ARGV[p + 1][0] - '0'
-        Doocr.startmap = ARGV[p + 2][0] - '0'
-      end
-      Doocr.autostart = 1
-    end
-
     # Set mbs of memory to allocate
     ARGV.index("-mem").try do |p|
       if p = ARGV[p + 1]?
@@ -875,13 +871,13 @@ Other Args
 
     # init subsystems
     puts "v_init: Allocate screens."
-    CDoom.v_init
+    v_init
 
     puts "m_load_defaults: Load system defaults."
-    CDoom.m_load_defaults # load before initing other systems
+    m_load_defaults # load before initing other systems
 
     print "z_init: Init zone memory - "
-    CDoom.z_init
+    z_init
 
     puts "w_init: Init Wadfiles."
     wadnames = uninitialized StaticArray(UInt8*, CDoom::MAXWADFILES)
@@ -903,6 +899,45 @@ Other Args
     Mod.parse
 
     confirm_version()
+
+    # add any files specified on the command line with -file wadfile
+    # to the wad list
+    #
+    # convenience hack to allow -wart e m to add a wad file
+    # prepend a tilde to the filename so wadfile will be reloadable
+    p = ARGV.index("-wart")
+    if p
+      ARGV[p] = ARGV[p].sub(4, 'p') # big hack, change to -warp
+
+      # Map name handling
+      case Doocr.gamemode
+      when CDoom::GameMode::Shareware, CDoom::GameMode::Retail, CDoom::GameMode::Registered
+        file = "~#{CDoom::DEVMAPS}E" +
+               ARGV[p + 1][0] + "M" + ARGV[p + 2][0] + ".wad"
+        puts "Warping to Episode #{ARGV[p + 1]}" +
+             ", Map #{ARGV[p + 2]}."
+        # when CDoom::GameMode::Commercial
+      else
+        p = ARGV[p + 1].to_i
+        if p < 10
+          file = "~#{CDoom::DEVMAPS}cdata/map0#{p}.wad"
+        else
+          file = "~#{CDoom::DEVMAPS}cdata/map#{p}.wad"
+        end
+      end
+      Doocr.d_add_file(file)
+    end
+
+    p = ARGV.index("-warp")
+    if p
+      if p < ARGV.size - 1 && Doocr.gamemode == CDoom::GameMode::Commercial
+        Doocr.startmap = ARGV[p + 1].to_i
+      elsif p < ARGV.size - 2
+        Doocr.startepisode = ARGV[p + 1][0] - '0'
+        Doocr.startmap = ARGV[p + 2][0] - '0'
+      end
+      Doocr.autostart = 1
+    end
 
     if Mod.name != ""
       @@title = Mod.name
@@ -930,9 +965,9 @@ Other Args
 
     puts @@title.center(77)
     puts "".ljust(77, '=')
-    puts "Doo-cr is licensed under the GNU General Public License v3.0 license".center(77)
-    puts "Doo-cr comes with ABSOLUTELY NO WARRANTY".center(77)
-    puts "Doo-cr is free software, and you are welcome to redistribute it".center(77)
+    puts "DOO-CR is licensed under the GNU General Public License v3.0 license".center(77)
+    puts "DOO-CR comes with ABSOLUTELY NO WARRANTY".center(77)
+    puts "DOO-CR is free software, and you are welcome to redistribute it".center(77)
     puts "".ljust(77, '=')
 
     # Check for -file in shareware
@@ -946,7 +981,7 @@ Other Args
       ]
 
       if Doocr.gamemode == CDoom::GameMode::Shareware
-        CDoom.i_error("Error: \nYou cannot -file with the shareware version. Register!")
+        # i_error("Error: \nYou cannot -file with the shareware version. Register!")
       end
 
       # Check for fake IWAD with right name,
@@ -954,7 +989,7 @@ Other Args
       if Doocr.gamemode == CDoom::GameMode::Registered
         23.times do |i|
           if CDoom.w_check_num_for_name(name[i]) < 0
-            CDoom.i_error("Error: \nThis is not the registered version.")
+            i_error("Error: \nThis is not the registered version.")
           end
         end
       end
@@ -964,25 +999,25 @@ Other Args
     m_init
 
     print "r_init: Init DOO-CR refresh daemon - "
-    CDoom.r_init
+    r_init
 
     puts "p_init: Init Playloop state."
-    CDoom.p_init
+    p_init
 
     puts "i_init: Setting up machine state."
-    CDoom.i_init
+    i_init
 
     puts "s_init: Setting up sound."
-    CDoom.s_init(@@snd_sfx_volume, Doocr.snd_music_volume)
+    s_init(@@snd_sfx_volume, Doocr.snd_music_volume)
 
     puts "hu_init: Setting up heads up display."
-    CDoom.hu_init
+    hu_init
 
     puts "d_check_net_game: Checking network game status."
-    CDoom.d_check_net_game
+    d_check_net_game
 
     puts "st_init: Init status bar."
-    CDoom.st_init
+    st_init
 
     # check for a driver that wants intermission stats
     {% if false %}
@@ -1007,14 +1042,14 @@ Other Args
     if p && p < ARGV.size - 1
       Doocr.singledemo = 1 # quit after one demo
       CDoom.g_defered_play_demo(ARGV[p + 1])
-      CDoom.d_doom_loop # never returns
+      d_doom_loop # never returns
       demo_deferred = true
     end
 
     p = ARGV.index("-timedemo")
     if p && p < ARGV.size - 1
       CDoom.g_time_demo(ARGV[p + 1])
-      CDoom.d_doom_loop # never returns
+      d_doom_loop # never returns
       demo_deferred = true
     end
 
@@ -1026,13 +1061,13 @@ Other Args
 
     if Doocr.gameaction != CDoom::Gameaction::Loadgame && !demo_deferred
       if Doocr.autostart != 0 || Doocr.netgame != 0
-        CDoom.g_init_new(Doocr.startskill, Doocr.startepisode, Doocr.startmap)
+        g_init_new(Doocr.startskill, Doocr.startepisode, Doocr.startmap)
       else
-        CDoom.d_start_title # start up intro loop
+        d_start_title # start up intro loop
       end
     end
 
-    CDoom.g_begin_recording if Doocr.demorecording != 0
+    g_begin_recording if Doocr.demorecording != 0
 
     if ARGV.includes?("-debugfile")
       filename = "debug#{Doocr.consoleplayer}.txt"
@@ -1040,7 +1075,7 @@ Other Args
       Doocr.debugfile = File.open(filename, "w")
     end
 
-    CDoom.d_doom_loop # never returns [ddos] Called by app
+    d_doom_loop # never returns [ddos] Called by app
   end
 
   # An attempt to replicate VGA Endoom text printing to console

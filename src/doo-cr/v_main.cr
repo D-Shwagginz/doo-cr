@@ -50,10 +50,10 @@ module Doocr
          desty + height > CDoom::SCREENHEIGHT ||
          srcscrn.to_u32! > 4 ||
          destscrn.to_u32! > 4
-        CDoom.i_error("Error: Bad v_copy_rect")
+        i_error("Error: Bad v_copy_rect")
       end
     {% end %}
-    CDoom.v_mark_rect(destx, desty, width, height)
+    v_mark_rect(destx, desty, width, height)
 
     src = Doocr.screens[srcscrn] + CDoom::SCREENWIDTH * srcy + srcx
     dest = Doocr.screens[destscrn] + CDoom::SCREENWIDTH * desty + destx
@@ -89,7 +89,7 @@ module Doocr
     {% end %}
 
     if scrn == 0
-      CDoom.v_mark_rect(x, y, patch.value.width, patch.value.height)
+      v_mark_rect(x, y, patch.value.width, patch.value.height)
     end
 
     col = 0
@@ -138,12 +138,12 @@ module Doocr
          y + patch.value.height > CDoom::SCREENHEIGHT ||
          scrn.to_u32! > 4
         puts "Patch origin #{x},#{y} exceeds LFB"
-        CDoom.i_error("Error: Bad v_draw_patch in v_draw_patch_flipped")
+        i_error("Error: Bad v_draw_patch in v_draw_patch_flipped")
       end
     {% end %}
 
     if scrn == 0
-      CDoom.v_mark_rect(x, y, patch.value.width, patch.value.height)
+      v_mark_rect(x, y, patch.value.width, patch.value.height)
     end
 
     col = 0
@@ -192,7 +192,7 @@ module Doocr
     {% end %}
 
     if scrn == 0
-      CDoom.v_mark_rect(x, y, src_w, patch.value.height)
+      v_mark_rect(x, y, src_w, patch.value.height)
     end
 
     col = 0
@@ -249,11 +249,11 @@ module Doocr
          y < 0 ||
          y > CDoom::SCREENHEIGHT ||
          scrn.to_u32! > 4
-        CDoom.i_error("Error: Bad v_draw_block")
+        i_error("Error: Bad v_draw_block")
       end
     {% end %}
 
-    CDoom.v_mark_rect(x, y, width, height)
+    v_mark_rect(x, y, width, height)
 
     dest = Doocr.screens[scrn] + y * CDoom::SCREENWIDTH + x
 
@@ -277,7 +277,7 @@ module Doocr
          y < 0 ||
          y > CDoom::SCREENHEIGHT ||
          scrn.to_u32! > 4
-        CDoom.i_error("Error: Bad v_get_block")
+        i_error("Error: Bad v_get_block")
       end
     {% end %}
 
@@ -294,7 +294,7 @@ module Doocr
   def self.v_init
     # stick these in low dos memory on PCs
 
-    base = CDoom.i_alloc_low(CDoom::SCREENWIDTH * CDoom::SCREENHEIGHT * 4)
+    base = i_alloc_low(CDoom::SCREENWIDTH * CDoom::SCREENHEIGHT * 4)
 
     4.times do |i|
       Doocr.screens[i] = base + i * CDoom::SCREENWIDTH * CDoom::SCREENHEIGHT

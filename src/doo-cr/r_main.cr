@@ -37,7 +37,7 @@ module Doocr
       if last < (Doocr.solidsegs.to_unsafe + (start)).value.first - 1
         # Post is entirely visible (above start),
         #  so insert a new clippost.
-        CDoom.r_store_wall_range(first, last)
+        r_store_wall_range(first, last)
         nextc = Doocr.newend
         Doocr.newend += 1
 
@@ -52,7 +52,7 @@ module Doocr
       end
 
       # There is a fragment above start.value.
-      CDoom.r_store_wall_range(first, (Doocr.solidsegs.to_unsafe + (start)).value.first - 1)
+      r_store_wall_range(first, (Doocr.solidsegs.to_unsafe + (start)).value.first - 1)
       # Now adjust the clip size.
       (Doocr.solidsegs.to_unsafe + (start)).value.first = first
     end
@@ -64,7 +64,7 @@ module Doocr
     crunch = false
     while last >= (Doocr.solidsegs.to_unsafe + (nextc + 1)).value.first - 1
       # There is a fragment between two posts.
-      CDoom.r_store_wall_range((Doocr.solidsegs.to_unsafe + (nextc)).value.last + 1, (Doocr.solidsegs.to_unsafe + (nextc + 1)).value.first - 1)
+      r_store_wall_range((Doocr.solidsegs.to_unsafe + (nextc)).value.last + 1, (Doocr.solidsegs.to_unsafe + (nextc + 1)).value.first - 1)
       nextc += 1
 
       if last <= (Doocr.solidsegs.to_unsafe + (nextc)).value.last
@@ -78,7 +78,7 @@ module Doocr
 
     unless crunch
       # There is a fragment after nextc.value.
-      CDoom.r_store_wall_range((Doocr.solidsegs.to_unsafe + (nextc)).value.last + 1, last)
+      r_store_wall_range((Doocr.solidsegs.to_unsafe + (nextc)).value.last + 1, last)
       # Adjust the clip size.
       (Doocr.solidsegs.to_unsafe + (start)).value.last = last
     end
@@ -118,12 +118,12 @@ module Doocr
     if first < (Doocr.solidsegs.to_unsafe + (start)).value.first
       if last < (Doocr.solidsegs.to_unsafe + (start)).value.first - 1
         # Post is entirely visible (above start).
-        CDoom.r_store_wall_range(first, last)
+        r_store_wall_range(first, last)
         return
       end
 
       # There is a fragment above start.value.
-      CDoom.r_store_wall_range(first, (Doocr.solidsegs.to_unsafe + (start)).value.first - 1)
+      r_store_wall_range(first, (Doocr.solidsegs.to_unsafe + (start)).value.first - 1)
     end
 
     # Bottom contained in start?
@@ -131,14 +131,14 @@ module Doocr
 
     while last >= (Doocr.solidsegs.to_unsafe + (start + 1)).value.first - 1
       # There is a fragment between two posts.
-      CDoom.r_store_wall_range((Doocr.solidsegs.to_unsafe + (start)).value.last + 1, (Doocr.solidsegs.to_unsafe + (start + 1)).value.first - 1)
+      r_store_wall_range((Doocr.solidsegs.to_unsafe + (start)).value.last + 1, (Doocr.solidsegs.to_unsafe + (start + 1)).value.first - 1)
       start += 1
 
       return if last <= (Doocr.solidsegs.to_unsafe + (start)).value.last
     end
 
     # There is a fragment after next.value.
-    CDoom.r_store_wall_range((Doocr.solidsegs.to_unsafe + (start)).value.last + 1, last)
+    r_store_wall_range((Doocr.solidsegs.to_unsafe + (start)).value.last + 1, last)
   end
 
   def self.r_clear_clip_segs
@@ -157,8 +157,8 @@ module Doocr
     Doocr.curline = line
 
     # OPTIMIZE: quickly reject orthogonal back sides.
-    angle1 = CDoom.r_point_to_angle(line.value.v1.value.x, line.value.v1.value.y)
-    angle2 = CDoom.r_point_to_angle(line.value.v2.value.x, line.value.v2.value.y)
+    angle1 = r_point_to_angle(line.value.v1.value.x, line.value.v1.value.y)
+    angle2 = r_point_to_angle(line.value.v2.value.x, line.value.v2.value.y)
 
     # Clip to view edges.
     # OPTIMIZE: make constant out of 2*clipangle (FIELDOFVIEW).
@@ -205,21 +205,21 @@ module Doocr
 
     # Single sided line?
     if Doocr.backsector.null?
-      CDoom.r_clip_solid_wall_segment(x1, x2 - 1)
+      r_clip_solid_wall_segment(x1, x2 - 1)
       return
     end
 
     # Closed door.
     if Doocr.backsector.value.ceilingheight <= Doocr.frontsector.value.floorheight ||
        Doocr.backsector.value.floorheight >= Doocr.frontsector.value.ceilingheight
-      CDoom.r_clip_solid_wall_segment(x1, x2 - 1)
+      r_clip_solid_wall_segment(x1, x2 - 1)
       return
     end
 
     # Window.
     if Doocr.backsector.value.ceilingheight != Doocr.frontsector.value.ceilingheight ||
        Doocr.backsector.value.floorheight != Doocr.frontsector.value.floorheight
-      CDoom.r_clip_pass_wall_segment(x1, x2 - 1)
+      r_clip_pass_wall_segment(x1, x2 - 1)
       return
     end
 
@@ -235,7 +235,7 @@ module Doocr
       return
     end
 
-    CDoom.r_clip_pass_wall_segment(x1, x2 - 1)
+    r_clip_pass_wall_segment(x1, x2 - 1)
     return
   end
 
@@ -272,8 +272,8 @@ module Doocr
     y2 = bspcoord[Doocr.checkcoord[boxpos][3]]
 
     # check clip list for an open space
-    angle1 = CDoom.r_point_to_angle(x1, y1) &- Doocr.viewangle
-    angle2 = CDoom.r_point_to_angle(x2, y2) &- Doocr.viewangle
+    angle1 = r_point_to_angle(x1, y1) &- Doocr.viewangle
+    angle2 = r_point_to_angle(x2, y2) &- Doocr.viewangle
 
     span = angle1 &- angle2
 
@@ -334,7 +334,7 @@ module Doocr
   def self.r_subsector(num : LibC::Int)
     {% if flag?("RANGECHECK") %}
       if num >= Doocr.numsubsectors
-        CDoom.i_error("Error: r_subsector: ss #{num} with numss = #{Doocr.numsubsectors}")
+        i_error("Error: r_subsector: ss #{num} with numss = #{Doocr.numsubsectors}")
       end
     {% end %}
 
@@ -395,9 +395,9 @@ module Doocr
     # Found a subsector?
     if bspnum & CDoom::NF_SUBSECTOR != 0
       if bspnum == -1
-        CDoom.r_subsector(0)
+        r_subsector(0)
       else
-        CDoom.r_subsector(bspnum & (~CDoom::NF_SUBSECTOR))
+        r_subsector(bspnum & (~CDoom::NF_SUBSECTOR))
       end
       return
     end
@@ -408,10 +408,10 @@ module Doocr
     side = CDoom.r_point_on_side(Doocr.viewx, Doocr.viewy, bsp)
 
     # Recursively divide front space.
-    CDoom.r_render_bsp_node(bsp.value.children[side])
+    r_render_bsp_node(bsp.value.children[side])
 
     # Possibly divide back space.
-    CDoom.r_render_bsp_node(bsp.value.children[side ^ 1]) if CDoom.r_check_bbox(bsp.value.bbox[side ^ 1]) != 0
+    r_render_bsp_node(bsp.value.children[side ^ 1]) if CDoom.r_check_bbox(bsp.value.bbox[side ^ 1]) != 0
   end
 
   #
@@ -475,7 +475,7 @@ module Doocr
     patch = texture.value.patches.to_unsafe
 
     texture.value.patchcount.times do |i|
-      realpatch = CDoom.w_cache_lump_num(patch.value.patch, CDoom::PU_CACHE).as(CDoom::Patch*)
+      realpatch = w_cache_lump_num(patch.value.patch, CDoom::PU_CACHE).as(CDoom::Patch*)
       x1 = patch.value.originx
       x2 = x1 + realpatch.value.width
 
@@ -531,7 +531,7 @@ module Doocr
     patch = texture.value.patches.to_unsafe
 
     texture.value.patchcount.times do |i|
-      realpatch = CDoom.w_cache_lump_num(patch.value.patch, CDoom::PU_CACHE).as(CDoom::Patch*)
+      realpatch = w_cache_lump_num(patch.value.patch, CDoom::PU_CACHE).as(CDoom::Patch*)
       x1 = patch.value.originx
       x2 = x1 + realpatch.value.width
 
@@ -566,7 +566,7 @@ module Doocr
         colofs[x] = Doocr.texturecompositesize[texnum].to_u16!
 
         if Doocr.texturecompositesize[texnum] > 0x10000 - texture.value.height
-          CDoom.i_error("Error: r_generate_lookup: texture #{texnum} is >64k")
+          i_error("Error: r_generate_lookup: texture #{texnum} is >64k")
         end
 
         Doocr.texturecompositesize[texnum] = Doocr.texturecompositesize[texnum] + texture.value.height
@@ -581,9 +581,9 @@ module Doocr
     lump = Doocr.texturecolumnlump[tex][col]
     ofs = Doocr.texturecolumnofs[tex][col]
 
-    return CDoom.w_cache_lump_num(lump, CDoom::PU_CACHE).as(CDoom::Byte*) + ofs if lump > 0
+    return w_cache_lump_num(lump, CDoom::PU_CACHE).as(CDoom::Byte*) + ofs if lump > 0
 
-    CDoom.r_generate_composite(tex) if Doocr.texturecomposite[tex].null?
+    r_generate_composite(tex) if Doocr.texturecomposite[tex].null?
 
     return Doocr.texturecomposite[tex] + ofs
   end
@@ -614,13 +614,13 @@ module Doocr
     maptex = CDoom.w_cache_lump_name("TEXTURE1", CDoom::PU_STATIC).as(Int32*)
     maptex1 = maptex
     numtextures1 = maptex.value
-    maxoff = CDoom.w_lump_length(CDoom.w_get_num_for_name("TEXTURE1"))
+    maxoff = w_lump_length(CDoom.w_get_num_for_name("TEXTURE1"))
     directory = maptex + 1
 
     if CDoom.w_check_num_for_name("TEXTURE2") != -1
       maptex2 = CDoom.w_cache_lump_name("TEXTURE2", CDoom::PU_STATIC).as(Int32*)
       numtextures2 = maptex2.value
-      maxoff2 = CDoom.w_lump_length(CDoom.w_get_num_for_name("TEXTURE2"))
+      maxoff2 = w_lump_length(CDoom.w_get_num_for_name("TEXTURE2"))
     else
       maptex2 = Pointer(Int32).null
       numtextures2 = 0
@@ -659,7 +659,7 @@ module Doocr
 
       offset = directory.value
 
-      CDoom.i_error("Error: r_init_textures: bad texture directory") if offset > maxoff
+      i_error("Error: r_init_textures: bad texture directory") if offset > maxoff
 
       mtexture = (maptex.as(CDoom::Byte*) + offset).as(CDoom::Maptexture*)
 
@@ -681,7 +681,7 @@ module Doocr
         patch.value.originy = mpatch.value.originy
         patch.value.patch = patchlookup[mpatch.value.patch]
         if patch.value.patch == -1
-          CDoom.i_error("Error: r_init_textures: Missing patch in texture #{String.new(texture.value.name.to_unsafe, 8)}")
+          i_error("Error: r_init_textures: Missing patch in texture #{String.new(texture.value.name.to_unsafe, 8)}")
         end
 
         mpatch += 1
@@ -706,7 +706,7 @@ module Doocr
     CDoom.z_free(maptex2) unless maptex2.null?
 
     # Precalculate whatever possible.
-    Doocr.numtextures.times { |i| CDoom.r_generate_lookup(i) }
+    Doocr.numtextures.times { |i| r_generate_lookup(i) }
 
     # Create translation table for global animation.
     Doocr.texturetranslation.clear
@@ -741,7 +741,7 @@ module Doocr
     Doocr.numspritelumps.times do |i|
       print "." if i & 63 == 0
 
-      patch = CDoom.w_cache_lump_num(Doocr.firstspritelump + i, CDoom::PU_CACHE).as(CDoom::Patch*)
+      patch = w_cache_lump_num(Doocr.firstspritelump + i, CDoom::PU_CACHE).as(CDoom::Patch*)
       Doocr.spritewidth << (patch.value.width.to_i32 << FRACBITS)
       Doocr.spriteoffset << (patch.value.leftoffset.to_i32 << FRACBITS)
       Doocr.spritetopoffset << (patch.value.topoffset.to_i32 << FRACBITS)
@@ -752,7 +752,7 @@ module Doocr
     # Load in the light tables,
     #  256 byte align tables.
     lump = CDoom.w_get_num_for_name("COLORMAP")
-    length = CDoom.w_lump_length(lump) + 255
+    length = w_lump_length(lump) + 255
     Doocr.colormaps = CDoom.z_malloc(length, CDoom::PU_STATIC, Pointer(Void).null).as(CDoom::Lighttable*)
     Doocr.colormaps = Pointer(CDoom::Lighttable).new(((Doocr.colormaps.address + 255) & ~0xff))
     CDoom.w_read_lump(lump, Doocr.colormaps)
@@ -828,10 +828,10 @@ module Doocr
     print "]"
     (nums + 1).times { |i| print "\b" }
 
-    CDoom.r_init_textures
-    CDoom.r_init_flats
-    CDoom.r_init_sprite_lumps
-    CDoom.r_init_colormaps
+    r_init_textures
+    r_init_flats
+    r_init_sprite_lumps
+    r_init_colormaps
     puts "]"
   end
 
@@ -847,7 +847,7 @@ module Doocr
       namet[8] = 0
       CDoom.doom_memcpy(namet, name, 8)
 
-      CDoom.i_error("Error: r_flat_num_for_name #{String.new(namet.to_unsafe, 8)} not found")
+      i_error("Error: r_flat_num_for_name #{String.new(namet.to_unsafe, 8)} not found")
     end
     return i - Doocr.firstflat
   end
@@ -873,7 +873,7 @@ module Doocr
     i = CDoom.r_check_texture_num_for_name(name)
 
     if i == -1
-      CDoom.i_error("Error: r_texture_num_for_name: #{name} not found")
+      i_error("Error: r_texture_num_for_name: #{name} not found")
     end
 
     return i
@@ -900,7 +900,7 @@ module Doocr
       if flatpresent[i] != 0
         lump = Doocr.firstflat + i
         Doocr.flatmemory += @@lumpinfo[lump].size
-        CDoom.w_cache_lump_num(lump, CDoom::PU_CACHE)
+        w_cache_lump_num(lump, CDoom::PU_CACHE)
       end
     end
 
@@ -931,7 +931,7 @@ module Doocr
       texture.value.patchcount.times do |j|
         lump = (texture.value.patches.to_unsafe + j).value.patch
         Doocr.texturememory += @@lumpinfo[lump].size
-        CDoom.w_cache_lump_num(lump, CDoom::PU_CACHE)
+        w_cache_lump_num(lump, CDoom::PU_CACHE)
       end
     end
 
@@ -957,7 +957,7 @@ module Doocr
         8.times do |k|
           lump = Doocr.firstspritelump + sf.value.lump[k]
           Doocr.spritememory += @@lumpinfo[lump].size
-          CDoom.w_cache_lump_num(lump, CDoom::PU_CACHE)
+          w_cache_lump_num(lump, CDoom::PU_CACHE)
         end
       end
     end
@@ -992,7 +992,7 @@ module Doocr
     {% if flag?("RANGECHECK") %}
       if Doocr.dc_x.to_u32! >= CDoom::SCREENWIDTH ||
          Doocr.dc_yl < 0 || Doocr.dc_yh >= CDoom::SCREENHEIGHT
-        CDoom.i_error("Error: r_draw_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
+        i_error("Error: r_draw_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
       end
     {% end %}
 
@@ -1049,7 +1049,7 @@ module Doocr
     {% if flag?("RANGECHECK") %}
       if Doocr.dc_x.to_u32! >= CDoom::SCREENWIDTH ||
          Doocr.dc_yl < 0 || Doocr.dc_yh >= CDoom::SCREENHEIGHT
-        CDoom.i_error("Error: r_draw_fuzz_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
+        i_error("Error: r_draw_fuzz_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
       end
     {% end %}
 
@@ -1096,7 +1096,7 @@ module Doocr
     {% if flag?("RANGECHECK") %}
       if Doocr.dc_x.to_u32! >= CDoom::SCREENWIDTH ||
          Doocr.dc_yl < 0 || Doocr.dc_yh >= CDoom::SCREENHEIGHT
-        CDoom.i_error("Error: r_draw_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
+        i_error("Error: r_draw_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
       end
     {% end %}
 
@@ -1169,7 +1169,7 @@ module Doocr
          Doocr.ds_x1 < 0 ||
          Doocr.ds_x2 >= CDoom::SCREENWIDTH ||
          Doocr.ds_y.to_u32! > CDoom::SCREENHEIGHT
-        CDoom.i_error("Error: r_draw_span: #{Doocr.ds_x1} to #{Doocr.ds_x2} at #{Doocr.ds_y}")
+        i_error("Error: r_draw_span: #{Doocr.ds_x1} to #{Doocr.ds_x2} at #{Doocr.ds_y}")
       end
     {% end %}
 
@@ -1355,7 +1355,7 @@ module Doocr
     end
 
     # ?
-    CDoom.v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT - CDoom::SBARHEIGHT)
+    v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT - CDoom::SBARHEIGHT)
   end
 
   #
@@ -1398,8 +1398,8 @@ module Doocr
       return 0
     end
 
-    left = CDoom.fixed_mul(node.value.dy >> FRACBITS, dx)
-    right = CDoom.fixed_mul(dy, node.value.dx >> FRACBITS)
+    left = fixed_mul(node.value.dy >> FRACBITS, dx)
+    right = fixed_mul(dy, node.value.dx >> FRACBITS)
 
     if right < left
       # front side
@@ -1439,8 +1439,8 @@ module Doocr
       return 0
     end
 
-    left = CDoom.fixed_mul(ldy >> FRACBITS, dx)
-    right = CDoom.fixed_mul(dy, ldx >> FRACBITS)
+    left = fixed_mul(ldy >> FRACBITS, dx)
+    right = fixed_mul(dy, ldx >> FRACBITS)
 
     if right < left
       # front side
@@ -1515,7 +1515,7 @@ module Doocr
     Doocr.viewx = x1
     Doocr.viewy = y1
 
-    return CDoom.r_point_to_angle(x2, y2)
+    return r_point_to_angle(x2, y2)
   end
 
   def self.r_point_to_dist(x : CDoom::Fixed, y : CDoom::Fixed) : CDoom::Fixed
@@ -1528,10 +1528,10 @@ module Doocr
       dy = temp
     end
 
-    angle = (@@tantoangle[CDoom.fixed_div(dy, dx) >> DBITS] &+ ANG90) >> CDoom::ANGLETOFINESHIFT
+    angle = (@@tantoangle[fixed_div(dy, dx) >> DBITS] &+ ANG90) >> CDoom::ANGLETOFINESHIFT
 
     # use as cosine
-    dist = CDoom.fixed_div(dx, @@finesine[angle])
+    dist = fixed_div(dx, @@finesine[angle])
 
     return dist
   end
@@ -1549,11 +1549,11 @@ module Doocr
     # both sines are allways positive
     sinea = @@finesine[anglea >> CDoom::ANGLETOFINESHIFT]
     sineb = @@finesine[angleb >> CDoom::ANGLETOFINESHIFT]
-    num = CDoom.fixed_mul(Doocr.projection, sineb)
-    den = CDoom.fixed_mul(Doocr.rw_distance, sinea)
+    num = fixed_mul(Doocr.projection, sineb)
+    den = fixed_mul(Doocr.rw_distance, sinea)
 
     if den > num >> 16
-      scale = CDoom.fixed_div(num, den)
+      scale = fixed_div(num, den)
 
       if scale > 64 * FRACUNIT
         scale = 64 * FRACUNIT
@@ -1635,7 +1635,7 @@ module Doocr
     #
     # Calc focallength
     # so FIELDOFVIEW angles covers SCREENWIDTH.
-    focallength = CDoom.fixed_div(Doocr.centerxfrac,
+    focallength = fixed_div(Doocr.centerxfrac,
       @@finetangent[CDoom::FINEANGLES // 4 + CDoom::FIELDOFVIEW // 2])
 
     (CDoom::FINEANGLES // 2).times do |i|
@@ -1644,7 +1644,7 @@ module Doocr
       elsif @@finetangent[i] < -FRACUNIT * 2
         t = Doocr.viewwidth + 1
       else
-        t = CDoom.fixed_mul(@@finetangent[i], focallength)
+        t = fixed_mul(@@finetangent[i], focallength)
         t = (Doocr.centerxfrac - t + FRACUNIT - 1) >> FRACBITS
 
         if t < -1
@@ -1672,7 +1672,7 @@ module Doocr
 
     # Take out the fencepost cases from viewangletox.
     (CDoom::FINEANGLES // 2).times do |i|
-      t = CDoom.fixed_mul(@@finetangent[i], focallength)
+      t = fixed_mul(@@finetangent[i], focallength)
       t = Doocr.centerx - t
 
       if Doocr.viewangletox[i] == -1
@@ -1695,7 +1695,7 @@ module Doocr
     CDoom::LIGHTLEVELS.times do |i|
       startmap = ((CDoom::LIGHTLEVELS - 1 - i) * 2) * CDoom::NUMCOLORMAPS // CDoom::LIGHTLEVELS
       CDoom::MAXLIGHTZ.times do |j|
-        scale = CDoom.fixed_div((CDoom::SCREENWIDTH // 2 * FRACUNIT), (j + 1) << CDoom::LIGHTZSHIFT)
+        scale = fixed_div((CDoom::SCREENWIDTH // 2 * FRACUNIT), (j + 1) << CDoom::LIGHTZSHIFT)
         scale >>= CDoom::LIGHTSCALESHIFT
         level = startmap - scale // CDoom::DISTMAP
 
@@ -1739,11 +1739,11 @@ module Doocr
     Doocr.centeryfrac = Doocr.centery << FRACBITS
     Doocr.projection = Doocr.centerxfrac
 
-    Doocr.colfunc = ->CDoom.r_draw_column
+    Doocr.colfunc = ->r_draw_column
 
-    CDoom.r_init_buffer(Doocr.scaledviewwidth, Doocr.viewheight)
+    r_init_buffer(Doocr.scaledviewwidth, Doocr.viewheight)
 
-    CDoom.r_init_texture_mapping
+    r_init_texture_mapping
 
     # psprite scales
     Doocr.pspritescale = FRACUNIT * Doocr.viewwidth // CDoom::SCREENWIDTH
@@ -1756,12 +1756,12 @@ module Doocr
     Doocr.viewheight.times do |i|
       dy = ((i - Doocr.viewheight // 2) << FRACBITS) + FRACUNIT // 2
       dy = doom_abs(dy)
-      Doocr.yslope[i] = CDoom.fixed_div(Doocr.viewwidth // 2 * FRACUNIT, dy)
+      Doocr.yslope[i] = fixed_div(Doocr.viewwidth // 2 * FRACUNIT, dy)
     end
 
     Doocr.viewwidth.times do |i|
       cosadj = doom_abs(@@finecosine[Doocr.xtoviewangle[i] >> CDoom::ANGLETOFINESHIFT])
-      Doocr.distscale[i] = CDoom.fixed_div(FRACUNIT, cosadj)
+      Doocr.distscale[i] = fixed_div(FRACUNIT, cosadj)
     end
 
     # Calculate the light levels to use
@@ -1782,17 +1782,17 @@ module Doocr
 
   def self.r_init
     # print "\nr_init_data"
-    CDoom.r_init_data
+    r_init_data
 
     # viewwidth / viewheight / detailLevel are set by the defaults
     print "        Tables"
-    CDoom.r_init_tables
+    r_init_tables
 
-    CDoom.r_set_view_size(Doocr.screenblocks, Doocr.detail_level)
+    r_set_view_size(Doocr.screenblocks, Doocr.detail_level)
 
-    CDoom.r_init_light_tables
-    CDoom.r_init_sky_map
-    CDoom.r_init_translation_tables
+    r_init_light_tables
+    r_init_sky_map
+    r_init_translation_tables
 
     Doocr.framecount = 0
   end
@@ -1847,29 +1847,29 @@ module Doocr
     CDoom.r_setup_frame(player)
 
     # Clear buffers.
-    CDoom.r_clear_clip_segs
-    CDoom.r_clear_draw_segs
-    CDoom.r_clear_planes
-    CDoom.r_clear_sprites
+    r_clear_clip_segs
+    r_clear_draw_segs
+    r_clear_planes
+    r_clear_sprites
 
     # check for new console commands.
-    CDoom.net_update
+    net_update
 
     # The head node is the last node output.
-    CDoom.r_render_bsp_node(Doocr.numnodes - 1)
+    r_render_bsp_node(Doocr.numnodes - 1)
 
     # Check for console commands.
-    CDoom.net_update
+    net_update
 
-    CDoom.r_draw_planes
-
-    # Check for new console commands.
-    CDoom.net_update
-
-    CDoom.r_draw_masked
+    r_draw_planes
 
     # Check for new console commands.
-    CDoom.net_update
+    net_update
+
+    r_draw_masked
+
+    # Check for new console commands.
+    net_update
   end
 
   #
@@ -1889,17 +1889,17 @@ module Doocr
          x1 < 0 ||
          x2 >= Doocr.viewwidth ||
          y.to_u32! > Doocr.viewheight.to_u32!
-        CDoom.i_error("Error: r_map_plane: #{x1} to #{x2} at #{y}")
+        i_error("Error: r_map_plane: #{x1} to #{x2} at #{y}")
       end
     {% end %}
 
     if Doocr.planeheight != Doocr.cachedheight[y]
       Doocr.cachedheight[y] = Doocr.planeheight
-      Doocr.cacheddistance[y] = CDoom.fixed_mul(Doocr.planeheight, Doocr.yslope[y])
+      Doocr.cacheddistance[y] = fixed_mul(Doocr.planeheight, Doocr.yslope[y])
       distance = Doocr.cacheddistance[y]
-      Doocr.cachedxstep[y] = CDoom.fixed_mul(distance, Doocr.basexscale)
+      Doocr.cachedxstep[y] = fixed_mul(distance, Doocr.basexscale)
       Doocr.ds_xstep = Doocr.cachedxstep[y]
-      Doocr.cachedystep[y] = CDoom.fixed_mul(distance, Doocr.baseyscale)
+      Doocr.cachedystep[y] = fixed_mul(distance, Doocr.baseyscale)
       Doocr.ds_ystep = Doocr.cachedystep[y]
     else
       distance = Doocr.cacheddistance[y]
@@ -1907,10 +1907,10 @@ module Doocr
       Doocr.ds_ystep = Doocr.cachedystep[y]
     end
 
-    length = CDoom.fixed_mul(distance, Doocr.distscale[x1])
+    length = fixed_mul(distance, Doocr.distscale[x1])
     angle = (Doocr.viewangle &+ Doocr.xtoviewangle[x1]) >> CDoom::ANGLETOFINESHIFT
-    Doocr.ds_xfrac = Doocr.viewx &+ CDoom.fixed_mul(@@finecosine[angle], length)
-    Doocr.ds_yfrac = -Doocr.viewy &- CDoom.fixed_mul(@@finesine[angle], length)
+    Doocr.ds_xfrac = Doocr.viewx &+ fixed_mul(@@finecosine[angle], length)
+    Doocr.ds_yfrac = -Doocr.viewy &- fixed_mul(@@finesine[angle], length)
 
     if !Doocr.fixedcolormap.null?
       Doocr.ds_colormap = Doocr.fixedcolormap
@@ -1926,7 +1926,7 @@ module Doocr
     Doocr.ds_x1 = x1
     Doocr.ds_x2 = x2
 
-    CDoom.r_draw_span
+    r_draw_span
   end
 
   #
@@ -1951,8 +1951,8 @@ module Doocr
     angle = (Doocr.viewangle &- ANG90) >> CDoom::ANGLETOFINESHIFT
 
     # scale will be unit scale at SCREENWIDTH/2 distance
-    Doocr.basexscale = CDoom.fixed_div(@@finecosine[angle], Doocr.centerxfrac)
-    Doocr.baseyscale = -CDoom.fixed_div(@@finesine[angle], Doocr.centerxfrac)
+    Doocr.basexscale = fixed_div(@@finecosine[angle], Doocr.centerxfrac)
+    Doocr.baseyscale = -fixed_div(@@finesine[angle], Doocr.centerxfrac)
   end
 
   def self.r_find_plane(height : CDoom::Fixed, picnum : LibC::Int, lightlevel : LibC::Int) : Int32
@@ -2043,11 +2043,11 @@ module Doocr
 
   def self.r_make_spans(x : LibC::Int, t1 : LibC::Int, b1 : LibC::Int, t2 : LibC::Int, b2 : LibC::Int)
     while t1 < t2 && t1 <= b1
-      CDoom.r_map_plane(t1, Doocr.spanstart[t1], x - 1)
+      r_map_plane(t1, Doocr.spanstart[t1], x - 1)
       t1 += 1
     end
     while b1 > b2 && b1 >= t1
-      CDoom.r_map_plane(b1, Doocr.spanstart[b1], x - 1)
+      r_map_plane(b1, Doocr.spanstart[b1], x - 1)
       b1 -= 1
     end
 
@@ -2067,15 +2067,15 @@ module Doocr
   def self.r_draw_planes
     {% if flag?("RANGECHECK") %}
       if Doocr.ds_p - Doocr.drawsegs.to_unsafe > CDoom::MAXDRAWSEGS
-        CDoom.i_error("Error: r_draw_planes: drawsegs overflow (#{Doocr.ds_p - Doocr.drawsegs.to_unsafe})")
+        i_error("Error: r_draw_planes: drawsegs overflow (#{Doocr.ds_p - Doocr.drawsegs.to_unsafe})")
       end
 
       if @@lastvisplane > @@visplanes.size - 1
-        CDoom.i_error("Error: r_draw_planes: visplane overflow (#{@@lastvisplane})")
+        i_error("Error: r_draw_planes: visplane overflow (#{@@lastvisplane})")
       end
 
       if Doocr.lastopening - Doocr.openings.to_unsafe > CDoom::MAXOPENINGS
-        CDoom.i_error("Error: r_draw_planes: opening overflow (#{Doocr.lastopening - Doocr.openings.to_unsafe})")
+        i_error("Error: r_draw_planes: opening overflow (#{Doocr.lastopening - Doocr.openings.to_unsafe})")
       end
     {% end %}
 
@@ -2115,7 +2115,7 @@ module Doocr
       end
 
       # regular flat
-      Doocr.ds_source = CDoom.w_cache_lump_num(Doocr.firstflat +
+      Doocr.ds_source = w_cache_lump_num(Doocr.firstflat +
                                                Doocr.flattranslation[pl.value.picnum],
         CDoom::PU_STATIC).as(CDoom::Byte*)
 
@@ -2135,7 +2135,7 @@ module Doocr
 
       x = pl.value.minx
       while x <= stop
-        CDoom.r_make_spans(x, (pl.value.top.to_unsafe + (x - 1)).value,
+        r_make_spans(x, (pl.value.top.to_unsafe + (x - 1)).value,
           (pl.value.bottom.to_unsafe + (x - 1)).value,
           (pl.value.top.to_unsafe + x).value,
           (pl.value.bottom.to_unsafe + x).value)
@@ -2206,7 +2206,7 @@ module Doocr
           Doocr.dc_colormap = Doocr.walllights[index]
         end
 
-        Doocr.sprtopscreen = Doocr.centeryfrac - CDoom.fixed_mul(Doocr.dc_texturemid, Doocr.spryscale)
+        Doocr.sprtopscreen = Doocr.centeryfrac - fixed_mul(Doocr.dc_texturemid, Doocr.spryscale)
         Doocr.dc_iscale = Doocr.inverse_scale(Doocr.spryscale)
 
         # draw the texture
@@ -2268,7 +2268,7 @@ module Doocr
         # calculate texture offset
         angle = (Doocr.rw_centerangle &+ Doocr.xtoviewangle[Doocr.rw_x]) >> CDoom::ANGLETOFINESHIFT
         angle = 0_u32 if angle >= (FINEANGLES.tdiv(2))
-        texturecolumn = Doocr.rw_offset - CDoom.fixed_mul(@@finetangent[angle], Doocr.rw_distance)
+        texturecolumn = Doocr.rw_offset - fixed_mul(@@finetangent[angle], Doocr.rw_distance)
         texturecolumn >>= FRACBITS
         # calculate lighting
         index = Doocr.rw_scale >> CDoom::LIGHTSCALESHIFT
@@ -2363,7 +2363,7 @@ module Doocr
 
     {% if flag?("RANGECHECK") %}
       if start >= Doocr.viewwidth || start > stop
-        CDoom.i_error("Error: bad r_render_wall_range: #{start} to #{stop}")
+        i_error("Error: bad r_render_wall_range: #{start} to #{stop}")
       end
     {% end %}
 
@@ -2381,9 +2381,9 @@ module Doocr
     offsetangle = ANG90 if offsetangle > ANG90
 
     distangle = ANG90 &- offsetangle
-    hyp = CDoom.r_point_to_dist(Doocr.curline.value.v1.value.x, Doocr.curline.value.v1.value.y)
+    hyp = r_point_to_dist(Doocr.curline.value.v1.value.x, Doocr.curline.value.v1.value.y)
     sineval = @@finesine[distangle >> CDoom::ANGLETOFINESHIFT]
-    Doocr.rw_distance = CDoom.fixed_mul(hyp, sineval)
+    Doocr.rw_distance = fixed_mul(hyp, sineval)
 
     Doocr.ds_p.value.x1 = start
     Doocr.rw_x = start
@@ -2392,11 +2392,11 @@ module Doocr
     Doocr.rw_stopx = stop + 1
 
     # calculate scale at both ends and step
-    Doocr.ds_p.value.scale1 = CDoom.r_scale_from_global_angle(Doocr.viewangle &+ Doocr.xtoviewangle[start])
+    Doocr.ds_p.value.scale1 = r_scale_from_global_angle(Doocr.viewangle &+ Doocr.xtoviewangle[start])
     Doocr.rw_scale = Doocr.ds_p.value.scale1
 
     if stop > start
-      Doocr.ds_p.value.scale2 = CDoom.r_scale_from_global_angle(Doocr.viewangle &+ Doocr.xtoviewangle[stop])
+      Doocr.ds_p.value.scale2 = r_scale_from_global_angle(Doocr.viewangle &+ Doocr.xtoviewangle[stop])
       Doocr.ds_p.value.scalestep = (Doocr.ds_p.value.scale2 - Doocr.rw_scale).tdiv(stop - start)
       Doocr.rw_scalestep = Doocr.ds_p.value.scalestep
     else
@@ -2550,7 +2550,7 @@ module Doocr
       offsetangle = ANG90 if offsetangle > ANG90
 
       sineval = @@finesine[offsetangle >> CDoom::ANGLETOFINESHIFT]
-      Doocr.rw_offset = CDoom.fixed_mul(hyp, sineval)
+      Doocr.rw_offset = fixed_mul(hyp, sineval)
 
       Doocr.rw_offset = -Doocr.rw_offset if Doocr.rw_normalangle &- Doocr.rw_angle1 < ANG180
 
@@ -2599,24 +2599,24 @@ module Doocr
     Doocr.worldtop >>= 4
     Doocr.worldbottom >>= 4
 
-    Doocr.topstep = -CDoom.fixed_mul(Doocr.rw_scalestep, Doocr.worldtop)
-    Doocr.topfrac = (Doocr.centeryfrac >> 4) - CDoom.fixed_mul(Doocr.worldtop, Doocr.rw_scale)
+    Doocr.topstep = -fixed_mul(Doocr.rw_scalestep, Doocr.worldtop)
+    Doocr.topfrac = (Doocr.centeryfrac >> 4) - fixed_mul(Doocr.worldtop, Doocr.rw_scale)
 
-    Doocr.bottomstep = -CDoom.fixed_mul(Doocr.rw_scalestep, Doocr.worldbottom)
-    Doocr.bottomfrac = (Doocr.centeryfrac >> 4) - CDoom.fixed_mul(Doocr.worldbottom, Doocr.rw_scale)
+    Doocr.bottomstep = -fixed_mul(Doocr.rw_scalestep, Doocr.worldbottom)
+    Doocr.bottomfrac = (Doocr.centeryfrac >> 4) - fixed_mul(Doocr.worldbottom, Doocr.rw_scale)
 
     if !Doocr.backsector.null?
       Doocr.worldhigh >>= 4
       Doocr.worldlow >>= 4
 
       if Doocr.worldhigh < Doocr.worldtop
-        Doocr.pixhigh = (Doocr.centeryfrac >> 4) - CDoom.fixed_mul(Doocr.worldhigh, Doocr.rw_scale)
-        Doocr.pixhighstep = -CDoom.fixed_mul(Doocr.rw_scalestep, Doocr.worldhigh)
+        Doocr.pixhigh = (Doocr.centeryfrac >> 4) - fixed_mul(Doocr.worldhigh, Doocr.rw_scale)
+        Doocr.pixhighstep = -fixed_mul(Doocr.rw_scalestep, Doocr.worldhigh)
       end
 
       if Doocr.worldlow > Doocr.worldbottom
-        Doocr.pixlow = (Doocr.centeryfrac >> 4) - CDoom.fixed_mul(Doocr.worldlow, Doocr.rw_scale)
-        Doocr.pixlowstep = -CDoom.fixed_mul(Doocr.rw_scalestep, Doocr.worldlow)
+        Doocr.pixlow = (Doocr.centeryfrac >> 4) - fixed_mul(Doocr.worldlow, Doocr.rw_scale)
+        Doocr.pixlowstep = -fixed_mul(Doocr.rw_scalestep, Doocr.worldlow)
       end
     end
 
@@ -2625,7 +2625,7 @@ module Doocr
 
     @@floorplane = r_check_plane(@@floorplane, Doocr.rw_x, Doocr.rw_stopx - 1) if Doocr.markfloor != 0
 
-    CDoom.r_render_seg_loop
+    r_render_seg_loop
 
     # save sprite clipping info
     if ((Doocr.ds_p.value.silhouette & CDoom::SIL_TOP != 0) || Doocr.maskedtexture != 0) &&
@@ -2669,7 +2669,7 @@ module Doocr
   #
   def self.r_install_sprite_lump(lump : LibC::Int, frame : LibC::UInt, rotation : LibC::UInt, flipped : CDoom::DoomBool)
     if frame >= 29 || rotation > 8
-      CDoom.i_error("Error: r_install_sprite_lump: Bad frame characters in lump #{lump}")
+      i_error("Error: r_install_sprite_lump: Bad frame characters in lump #{lump}")
     end
 
     Doocr.maxframe = frame.to_i32! if frame.to_i32! > Doocr.maxframe
@@ -2791,14 +2791,14 @@ module Doocr
       Doocr.maxframe.times do |frame|
         case (Doocr.sprtemp.to_unsafe + frame).value.rotate
         when -1
-          CDoom.i_error("Error: r_init_sprite_defs: No patches found for #{namelist[i]} frame #{'A' + frame}")
+          i_error("Error: r_init_sprite_defs: No patches found for #{namelist[i]} frame #{'A' + frame}")
         when 0
           # only the first rotation is needed
         when 1
           # must have all 8 frames
           8.times do |rotation|
             if (Doocr.sprtemp.to_unsafe + frame).value.lump[rotation] == -1
-              CDoom.i_error("Error: r_init_sprite_defs: Sprite #{namelist[i]} frame #{'A' + frame} is missing rotations")
+              i_error("Error: r_init_sprite_defs: Sprite #{namelist[i]} frame #{'A' + frame} is missing rotations")
             end
           end
         end
@@ -2880,15 +2880,15 @@ module Doocr
   end
 
   def self.r_draw_vis_sprite(vis : CDoom::Vissprite*, x1 : LibC::Int, x2 : LibC::Int)
-    patch = CDoom.w_cache_lump_num(vis.value.patch + Doocr.firstspritelump, CDoom::PU_CACHE).as(CDoom::Patch*)
+    patch = w_cache_lump_num(vis.value.patch + Doocr.firstspritelump, CDoom::PU_CACHE).as(CDoom::Patch*)
 
     Doocr.dc_colormap = vis.value.colormap
 
     if Doocr.dc_colormap.null?
       # 0 colormap = shadow draw
-      Doocr.colfunc = ->CDoom.r_draw_fuzz_column
+      Doocr.colfunc = ->r_draw_fuzz_column
     elsif vis.value.mobjflags & CDoom::Mobjflag::MF_TRANSLATION.value != 0
-      Doocr.colfunc = ->CDoom.r_draw_translated_column
+      Doocr.colfunc = ->r_draw_translated_column
       Doocr.dc_translation = Doocr.translationtables.to_unsafe - 256 +
                              ((vis.value.mobjflags & CDoom::Mobjflag::MF_TRANSLATION.value) >> (CDoom::Mobjflag::MF_TRANSSHIFT.value - 8))
     end
@@ -2897,14 +2897,14 @@ module Doocr
     Doocr.dc_texturemid = vis.value.texturemid
     frac = vis.value.startfrac
     Doocr.spryscale = vis.value.scale
-    Doocr.sprtopscreen = Doocr.centeryfrac - CDoom.fixed_mul(Doocr.dc_texturemid, Doocr.spryscale)
+    Doocr.sprtopscreen = Doocr.centeryfrac - fixed_mul(Doocr.dc_texturemid, Doocr.spryscale)
 
     Doocr.dc_x = vis.value.x1
     while Doocr.dc_x <= vis.value.x2
       texturecolumn = frac >> FRACBITS
       {% if flag?("RANGECHECK") %}
         if texturecolumn < 0 || texturecolumn >= patch.value.width
-          CDoom.i_error("Error: r_draw_vis_sprite: bad texturecolumn")
+          i_error("Error: r_draw_vis_sprite: bad texturecolumn")
         end
       {% end %}
       column = (patch.as(UInt8*) + (patch.value.columnofs.to_unsafe + texturecolumn).value).as(CDoom::Column*)
@@ -2914,7 +2914,7 @@ module Doocr
       frac += vis.value.xiscale
     end
 
-    Doocr.colfunc = ->CDoom.r_draw_column
+    Doocr.colfunc = ->r_draw_column
   end
 
   #
@@ -2928,18 +2928,18 @@ module Doocr
     tr_x = thing.value.x - Doocr.viewx
     tr_y = thing.value.y - Doocr.viewy
 
-    gxt = CDoom.fixed_mul(tr_x, Doocr.viewcos)
-    gyt = -CDoom.fixed_mul(tr_y, Doocr.viewsin)
+    gxt = fixed_mul(tr_x, Doocr.viewcos)
+    gyt = -fixed_mul(tr_y, Doocr.viewsin)
 
     tz = gxt &- gyt
 
     # thing is behind view plane?
     return if tz < CDoom::MINZ
 
-    xscale = CDoom.fixed_div(Doocr.projection, tz)
+    xscale = fixed_div(Doocr.projection, tz)
 
-    gxt = -CDoom.fixed_mul(tr_x, Doocr.viewsin)
-    gyt = CDoom.fixed_mul(tr_y, Doocr.viewcos)
+    gxt = -fixed_mul(tr_x, Doocr.viewsin)
+    gyt = fixed_mul(tr_y, Doocr.viewcos)
     tx = -(gyt + gxt)
 
     # too far off the side?
@@ -2948,20 +2948,20 @@ module Doocr
     # decide which patch to use for sprite relative to player
     {% if flag?("RANGECHECK") %}
       if thing.value.sprite.to_u32! >= @@sprnames.size.to_u32!
-        CDoom.i_error("Error: r_project_sprite: invalid sprite number #{thing.value.sprite.value} ")
+        i_error("Error: r_project_sprite: invalid sprite number #{thing.value.sprite.value} ")
       end
     {% end %}
     sprdef = Doocr.sprites + thing.value.sprite.value
     {% if flag?("RANGECHECK") %}
       if thing.value.frame & CDoom::FF_FRAMEMASK >= sprdef.value.numframes
-        CDoom.i_error("Error: r_project_sprite: invalid sprite frame #{thing.value.sprite.value} : #{thing.value.frame} ")
+        i_error("Error: r_project_sprite: invalid sprite frame #{thing.value.sprite.value} : #{thing.value.frame} ")
       end
     {% end %}
     sprframe = sprdef.value.spriteframes + (thing.value.frame & CDoom::FF_FRAMEMASK)
 
     if sprframe.value.rotate != 0
       # choose a different rotation based on player view
-      ang = CDoom.r_point_to_angle(thing.value.x, thing.value.y)
+      ang = r_point_to_angle(thing.value.x, thing.value.y)
       rot = (ang &- thing.value.angle &+ (ANG45.tdiv(2)).to_u32! * 9) >> 29
       lump = sprframe.value.lump[rot]
       flip = sprframe.value.flip[rot]
@@ -2973,19 +2973,19 @@ module Doocr
 
     # calculate edges of the shape
     tx -= Doocr.spriteoffset[lump]
-    x1 = (Doocr.centerxfrac + CDoom.fixed_mul(tx, xscale)) >> FRACBITS
+    x1 = (Doocr.centerxfrac + fixed_mul(tx, xscale)) >> FRACBITS
 
     # off the right side?
     return if x1 > Doocr.viewwidth
 
     tx += Doocr.spritewidth[lump]
-    x2 = ((Doocr.centerxfrac + CDoom.fixed_mul(tx, xscale)) >> FRACBITS) - 1
+    x2 = ((Doocr.centerxfrac + fixed_mul(tx, xscale)) >> FRACBITS) - 1
 
     # off the left side
     return if x2 < 0
 
     # store information in a vissprite
-    vis = CDoom.r_new_vis_sprite
+    vis = r_new_vis_sprite
     vis.value.mobjflags = thing.value.flags
     vis.value.scale = xscale
     vis.value.gx = thing.value.x
@@ -2995,7 +2995,7 @@ module Doocr
     vis.value.texturemid = vis.value.gzt - Doocr.viewz
     vis.value.x1 = x1 < 0 ? 0 : x1
     vis.value.x2 = x2 >= Doocr.viewwidth ? Doocr.viewwidth - 1 : x2
-    iscale = CDoom.fixed_div(FRACUNIT, xscale)
+    iscale = fixed_div(FRACUNIT, xscale)
 
     if flip != 0
       vis.value.startfrac = Doocr.spritewidth[lump] - 1
@@ -3067,13 +3067,13 @@ module Doocr
     # decide which patch to use
     {% if flag?("RANGECHECK") %}
       if psp.value.state.value.sprite.value >= @@sprnames.size
-        CDoom.i_error("Error: r_draw_psprite: invalid sprite number #{psp.value.state.value.sprite.value} ")
+        i_error("Error: r_draw_psprite: invalid sprite number #{psp.value.state.value.sprite.value} ")
       end
     {% end %}
     sprdef = Doocr.sprites + psp.value.state.value.sprite.value
     {% if flag?("RANGECHECK") %}
       if psp.value.state.value.frame & CDoom::FF_FRAMEMASK >= sprdef.value.numframes
-        CDoom.i_error("Error: r_draw_psprite: invalid sprite frame #{psp.value.state.value.sprite.value} : #{psp.value.state.value.frame} ")
+        i_error("Error: r_draw_psprite: invalid sprite frame #{psp.value.state.value.sprite.value} : #{psp.value.state.value.frame} ")
       end
     {% end %}
     sprframe = sprdef.value.spriteframes + (psp.value.state.value.frame & CDoom::FF_FRAMEMASK)
@@ -3085,13 +3085,13 @@ module Doocr
     tx = psp.value.sx - 160 * FRACUNIT
 
     tx -= Doocr.spriteoffset[lump]
-    x1 = (Doocr.centerxfrac + CDoom.fixed_mul(tx, Doocr.pspritescale)) >> FRACBITS
+    x1 = (Doocr.centerxfrac + fixed_mul(tx, Doocr.pspritescale)) >> FRACBITS
 
     # off the right side?
     return if x1 > Doocr.viewwidth
 
     tx += Doocr.spritewidth[lump]
-    x2 = ((Doocr.centerxfrac + CDoom.fixed_mul(tx, Doocr.pspritescale)) >> FRACBITS) - 1
+    x2 = ((Doocr.centerxfrac + fixed_mul(tx, Doocr.pspritescale)) >> FRACBITS) - 1
 
     # off the left side
     return if x2 < 0
@@ -3304,7 +3304,7 @@ module Doocr
   end
 
   def self.r_draw_masked
-    CDoom.r_sort_vis_sprites
+    r_sort_vis_sprites
 
     if Doocr.vissprite_count > 0
       # draw all vissprites back to front
@@ -3326,6 +3326,6 @@ module Doocr
 
     # draw the psprites on top of everything
     #  but does not draw on side views
-    CDoom.r_draw_player_sprites if Doocr.viewangleoffset == 0
+    r_draw_player_sprites if Doocr.viewangleoffset == 0
   end
 end

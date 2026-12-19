@@ -19,7 +19,7 @@ module Doocr
   # Copies the intermission screen framebuffer to the main buffer
   def self.wi_slam_background
     CDoom.doom_memcpy(Doocr.screens[0], Doocr.screens[1], CDoom::SCREENWIDTH * CDoom::SCREENHEIGHT)
-    CDoom.v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
+    v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
   end
 
   # Draws "<Levelname> Finished!"
@@ -99,9 +99,9 @@ module Doocr
 
       # specify the next time to draw it
       if a.type == CDoom::Animenum::Always
-        a.nexttic = Doocr.bcnt + 1 + (CDoom.m_random % a.period)
+        a.nexttic = Doocr.bcnt + 1 + (m_random % a.period)
       elsif a.type == CDoom::Animenum::Random
-        a.nexttic = Doocr.bcnt + 1 + a.data2 + (CDoom.m_random % a.data1)
+        a.nexttic = Doocr.bcnt + 1 + a.data2 + (m_random % a.data1)
       elsif a.type == CDoom::Animenum::Level
         a.nexttic = Doocr.bcnt + 1
       end
@@ -126,7 +126,7 @@ module Doocr
           a.ctr = a.ctr + 1
           if a.ctr == a.nanims
             a.ctr = -1
-            a.nexttic = Doocr.bcnt + a.data2 + (CDoom.m_random % a.data1)
+            a.nexttic = Doocr.bcnt + a.data2 + (m_random % a.data1)
           else
             a.nexttic = Doocr.bcnt + a.period
           end
@@ -208,7 +208,7 @@ module Doocr
     return if p < 0
 
     CDoom.v_draw_patch(x, y, CDoom::FB, Doocr.percent)
-    CDoom.wi_draw_num(x, y, p, -1)
+    wi_draw_num(x, y, p, -1)
   end
 
   # Display level completion time and par,
@@ -221,7 +221,7 @@ module Doocr
 
       loop do
         n = (t // div) % 60
-        x = CDoom.wi_draw_num(x, y, n, 2) - Doocr.colon.value.width
+        x = wi_draw_num(x, y, n, 2) - Doocr.colon.value.width
         div *= 60
 
         # draw
@@ -237,7 +237,7 @@ module Doocr
 
   # Unloads intermission
   def self.wi_end
-    CDoom.wi_unload_data
+    wi_unload_data
   end
 
   # Inits with no state
@@ -249,11 +249,11 @@ module Doocr
 
   # Updates intermission
   def self.wi_update_no_state
-    CDoom.wi_update_animated_back
+    wi_update_animated_back
 
     if (Doocr.cnt -= 1) == 0
-      CDoom.wi_end
-      CDoom.g_world_done
+      wi_end
+      g_world_done
     end
   end
 
@@ -263,15 +263,15 @@ module Doocr
     Doocr.acceleratestage = 0
     Doocr.cnt = CDoom::SHOWNEXTLOCDELAY * CDoom::TICRATE
 
-    CDoom.wi_init_animated_back
+    wi_init_animated_back
   end
 
   # Updates the intermission to show next location
   def self.wi_update_show_next_loc
-    CDoom.wi_update_animated_back
+    wi_update_animated_back
 
     if (Doocr.cnt -= 1) == 0 || Doocr.acceleratestage != 0
-      CDoom.wi_init_no_state
+      wi_init_no_state
     else
       Doocr.snl_pointeron = ((Doocr.cnt & 31) < 20).to_unsafe
     end
@@ -279,14 +279,14 @@ module Doocr
 
   # Draws the show next loc
   def self.wi_draw_show_next_loc
-    CDoom.wi_slam_background
+    wi_slam_background
 
     # draw animated background
-    CDoom.wi_draw_animated_back
+    wi_draw_animated_back
 
     if Doocr.gamemode != CDoom::GameMode::Commercial
       if @@wbs.epsd > 2
-        CDoom.wi_draw_el
+        wi_draw_el
         return
       end
 
@@ -307,14 +307,14 @@ module Doocr
     # draws which level yo uare entering..
     if Doocr.gamemode != CDoom::GameMode::Commercial ||
        @@wbs.next != 30
-      CDoom.wi_draw_el
+      wi_draw_el
     end
   end
 
   # Draws with no state
   def self.wi_draw_no_state
     Doocr.snl_pointeron = 1
-    CDoom.wi_draw_show_next_loc
+    wi_draw_show_next_loc
   end
 
   # Sets the sum of player frags
@@ -352,12 +352,12 @@ module Doocr
       end
     end
 
-    CDoom.wi_init_animated_back
+    wi_init_animated_back
   end
 
   # Updates the deathmatch stats screen
   def self.wi_update_deathmatch_stats
-    CDoom.wi_update_animated_back
+    wi_update_animated_back
 
     if Doocr.acceleratestage != 0 && Doocr.dm_state != 4
       Doocr.acceleratestage = 0
@@ -368,7 +368,7 @@ module Doocr
             Doocr.dm_frags[i][j] = @@plrs[i].frags[j] if Doocr.playeringame[j] != 0
           end
 
-          Doocr.dm_totals[i] = CDoom.wi_frag_sum(i)
+          Doocr.dm_totals[i] = wi_frag_sum(i)
         end
       end
 
@@ -402,7 +402,7 @@ module Doocr
               stillticking = true
             end
           end
-          Doocr.dm_totals[i] = CDoom.wi_frag_sum(i)
+          Doocr.dm_totals[i] = wi_frag_sum(i)
 
           Doocr.dm_totals[i] = 99 if Doocr.dm_totals[i] > 99
           Doocr.dm_totals[i] = -99 if Doocr.dm_totals[i] < -99
@@ -417,9 +417,9 @@ module Doocr
         CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_slop.value)
 
         if Doocr.gamemode == CDoom::GameMode::Commercial
-          CDoom.wi_init_no_state
+          wi_init_no_state
         else
-          CDoom.wi_init_show_next_loc
+          wi_init_show_next_loc
         end
       end
     elsif Doocr.dm_state & 1 != 0
@@ -434,11 +434,11 @@ module Doocr
   def self.wi_draw_deathmatch_stats
     lh = CDoom::WI_SPACINGY # line height
 
-    CDoom.wi_slam_background
+    wi_slam_background
 
     # draw animated background
-    CDoom.wi_draw_animated_back
-    CDoom.wi_draw_lf
+    wi_draw_animated_back
+    wi_draw_lf
 
     # draw stat titles (top line)
     CDoom.v_draw_patch(CDoom::DM_TOTALSX - Doocr.total.value.width // 2,
@@ -485,11 +485,11 @@ module Doocr
 
       if Doocr.playeringame[i] != 0
         CDoom::MAXPLAYERS.times do |j|
-          CDoom.wi_draw_num(x + w, y, Doocr.dm_frags[i][j], 2) if Doocr.playeringame[j] != 0
+          wi_draw_num(x + w, y, Doocr.dm_frags[i][j], 2) if Doocr.playeringame[j] != 0
 
           x += CDoom::DM_SPACINGX
         end
-        CDoom.wi_draw_num(CDoom::DM_TOTALSX + w, y, Doocr.dm_totals[i], 2)
+        wi_draw_num(CDoom::DM_TOTALSX + w, y, Doocr.dm_totals[i], 2)
       end
       y += CDoom::WI_SPACINGY
     end
@@ -511,17 +511,17 @@ module Doocr
       Doocr.cnt_secret[i] = 0
       Doocr.cnt_frags[i] = 0
 
-      Doocr.dofrags += CDoom.wi_frag_sum(i)
+      Doocr.dofrags += wi_frag_sum(i)
     end
 
     Doocr.dofrags = ((Doocr.dofrags == 0).to_unsafe == 0).to_unsafe
 
-    CDoom.wi_init_animated_back
+    wi_init_animated_back
   end
 
   # Updates the netgame stats screen
   def self.wi_update_netgame_stats
-    CDoom.wi_update_animated_back
+    wi_update_animated_back
 
     if Doocr.acceleratestage != 0 && Doocr.ng_state != 10
       Doocr.acceleratestage = 0
@@ -533,7 +533,7 @@ module Doocr
         Doocr.cnt_items[i] = (@@plrs[i].sitems * 100) // @@wbs.maxitems
         Doocr.cnt_secret[i] = (@@plrs[i].ssecret * 100) // @@wbs.maxsecret
 
-        Doocr.cnt_frags[i] = CDoom.wi_frag_sum(i) if Doocr.dofrags != 0
+        Doocr.cnt_frags[i] = wi_frag_sum(i) if Doocr.dofrags != 0
       end
       CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_barexp.value)
       Doocr.ng_state = 10
@@ -612,7 +612,7 @@ module Doocr
 
         Doocr.cnt_frags[i] = Doocr.cnt_frags[i] + 1
 
-        if Doocr.cnt_frags[i] >= (fsum = CDoom.wi_frag_sum(i))
+        if Doocr.cnt_frags[i] >= (fsum = wi_frag_sum(i))
           Doocr.cnt_frags[i] = fsum
         else
           stillticking = true
@@ -627,9 +627,9 @@ module Doocr
       if Doocr.acceleratestage != 0
         CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_sgcock.value)
         if Doocr.gamemode == CDoom::GameMode::Commercial
-          CDoom.wi_init_no_state
+          wi_init_no_state
         else
-          CDoom.wi_init_show_next_loc
+          wi_init_show_next_loc
         end
       end
     elsif Doocr.ng_state & 1 != 0
@@ -644,12 +644,12 @@ module Doocr
   def self.wi_draw_netgame_stats
     pwidth = Doocr.percent.value.width
 
-    CDoom.wi_slam_background
+    wi_slam_background
 
     # draw animated background
-    CDoom.wi_draw_animated_back
+    wi_draw_animated_back
 
-    CDoom.wi_draw_lf
+    wi_draw_lf
 
     # draw stat titles (top line)
     CDoom.v_draw_patch(ng_statsx + CDoom::NG_SPACINGX - Doocr.kills.value.width,
@@ -678,15 +678,15 @@ module Doocr
       CDoom.v_draw_patch(x - Doocr.p[i].value.width, y, CDoom::FB, Doocr.star) if i == Doocr.me
 
       x += CDoom::NG_SPACINGX
-      CDoom.wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_kills[i])
+      wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_kills[i])
       x += CDoom::NG_SPACINGX
-      CDoom.wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_items[i])
+      wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_items[i])
       x += CDoom::NG_SPACINGX
-      CDoom.wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_secret[i])
+      wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_secret[i])
       x += CDoom::NG_SPACINGX
 
       if Doocr.dofrags != 0
-        CDoom.wi_draw_num(x, y + 10, Doocr.cnt_frags[i], -1)
+        wi_draw_num(x, y + 10, Doocr.cnt_frags[i], -1)
       end
 
       y += CDoom::WI_SPACINGY
@@ -705,12 +705,12 @@ module Doocr
     Doocr.cnt_par = -1
     Doocr.cnt_pause = CDoom::TICRATE
 
-    CDoom.wi_init_animated_back
+    wi_init_animated_back
   end
 
   # Updates the player stats
   def self.wi_update_stats
-    CDoom.wi_update_animated_back
+    wi_update_animated_back
 
     if Doocr.acceleratestage != 0 && Doocr.sp_state != 10
       Doocr.acceleratestage = 0
@@ -777,9 +777,9 @@ module Doocr
       if Doocr.acceleratestage != 0
         CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_sgcock.value)
         if Doocr.gamemode == CDoom::GameMode::Commercial
-          CDoom.wi_init_no_state
+          wi_init_no_state
         else
-          CDoom.wi_init_show_next_loc
+          wi_init_show_next_loc
         end
       end
     elsif Doocr.sp_state & 1 != 0
@@ -794,27 +794,27 @@ module Doocr
   def self.wi_draw_stats
     lh = (3 * Doocr.num[0].value.height) // 2
 
-    CDoom.wi_slam_background
+    wi_slam_background
 
     # draw animated background
-    CDoom.wi_draw_animated_back
+    wi_draw_animated_back
 
-    CDoom.wi_draw_lf
+    wi_draw_lf
 
     CDoom.v_draw_patch(CDoom::SP_STATSX, CDoom::SP_STATSY, CDoom::FB, Doocr.kills)
-    CDoom.wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY, Doocr.cnt_kills[0])
+    wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY, Doocr.cnt_kills[0])
 
     CDoom.v_draw_patch(CDoom::SP_STATSX, CDoom::SP_STATSY + lh, CDoom::FB, Doocr.items)
-    CDoom.wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY + lh, Doocr.cnt_items[0])
+    wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY + lh, Doocr.cnt_items[0])
 
     CDoom.v_draw_patch(CDoom::SP_STATSX, CDoom::SP_STATSY + 2 * lh, CDoom::FB, Doocr.sp_secret)
-    CDoom.wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY + 2 * lh, Doocr.cnt_secret[0])
+    wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY + 2 * lh, Doocr.cnt_secret[0])
 
     CDoom.v_draw_patch(CDoom::SP_TIMEX, CDoom::SP_TIMEY, CDoom::FB, Doocr.time_patch)
-    CDoom.wi_draw_time(CDoom::SCREENWIDTH // 2 - CDoom::SP_TIMEX, CDoom::SP_TIMEY, Doocr.cnt_time)
+    wi_draw_time(CDoom::SCREENWIDTH // 2 - CDoom::SP_TIMEX, CDoom::SP_TIMEY, Doocr.cnt_time)
 
     CDoom.v_draw_patch(CDoom::SCREENWIDTH // 2 + CDoom::SP_TIMEX, CDoom::SP_TIMEY, CDoom::FB, Doocr.par)
-    CDoom.wi_draw_time(CDoom::SCREENWIDTH - CDoom::SP_TIMEX, CDoom::SP_TIMEY, Doocr.cnt_par)
+    wi_draw_time(CDoom::SCREENWIDTH - CDoom::SP_TIMEX, CDoom::SP_TIMEY, Doocr.cnt_par)
   end
 
   # Checks to see if the intermission should accelerate (skip)
@@ -855,21 +855,21 @@ module Doocr
       end
     end
 
-    CDoom.wi_check_for_accelerate
+    wi_check_for_accelerate
 
     case Doocr.state
     when CDoom::Stateenum::StatCount
       if Doocr.deathmatch != 0
-        CDoom.wi_update_deathmatch_stats
+        wi_update_deathmatch_stats
       elsif Doocr.netgame != 0
-        CDoom.wi_update_netgame_stats
+        wi_update_netgame_stats
       else
-        CDoom.wi_update_stats
+        wi_update_stats
       end
     when CDoom::Stateenum::ShowNextLoc
-      CDoom.wi_update_show_next_loc
+      wi_update_show_next_loc
     when CDoom::Stateenum::NoState
-      CDoom.wi_update_no_state
+      wi_update_no_state
     end
   end
 
@@ -1089,16 +1089,16 @@ module Doocr
     case Doocr.state
     when CDoom::Stateenum::StatCount
       if Doocr.deathmatch != 0
-        CDoom.wi_draw_deathmatch_stats
+        wi_draw_deathmatch_stats
       elsif Doocr.netgame != 0
-        CDoom.wi_draw_netgame_stats
+        wi_draw_netgame_stats
       else
-        CDoom.wi_draw_stats
+        wi_draw_stats
       end
     when CDoom::Stateenum::ShowNextLoc
-      CDoom.wi_draw_show_next_loc
+      wi_draw_show_next_loc
     when CDoom::Stateenum::NoState
-      CDoom.wi_draw_no_state
+      wi_draw_no_state
     end
   end
 
@@ -1124,14 +1124,14 @@ module Doocr
   # Starts the intermission
   def self.wi_start(wbstartstruct : Wbstart)
     wi_init_variables(wbstartstruct)
-    CDoom.wi_load_data
+    wi_load_data
 
     if Doocr.deathmatch != 0
-      CDoom.wi_init_deathmatch_stats
+      wi_init_deathmatch_stats
     elsif Doocr.netgame != 0
-      CDoom.wi_init_netgame_stats
+      wi_init_netgame_stats
     else
-      CDoom.wi_init_stats
+      wi_init_stats
     end
   end
 end

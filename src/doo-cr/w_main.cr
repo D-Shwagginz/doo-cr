@@ -79,7 +79,7 @@ module Doocr
       if !header.identification.starts_with?("IWAD")
         # Homebrew levels?
         if !header.identification.starts_with?("PWAD")
-          CDoom.i_error("Error: Wad file #{filename} doesn't have IWAD or PWAD id")
+          i_error("Error: Wad file #{filename} doesn't have IWAD or PWAD id")
         end
 
         # ???Doocr.modifiedgame = 1
@@ -157,7 +157,7 @@ module Doocr
       if !header.identification.starts_with?("IWAD")
         # Homebrew levels?
         if !header.identification.starts_with?("PWAD")
-          CDoom.i_error("Error: Wad file #{filename} doesn't have IWAD or PWAD id")
+          i_error("Error: Wad file #{filename} doesn't have IWAD or PWAD id")
         end
 
         # ???Doocr.modifiedgame = 1
@@ -237,7 +237,7 @@ module Doocr
     begin
       handle = File.open(Doocr.reloadname, "rb")
     rescue
-      CDoom.i_error("Error: w_reload: couldn't open #{Doocr.reloadname}")
+      i_error("Error: w_reload: couldn't open #{Doocr.reloadname}")
     end
 
     header = Wadinfo.new
@@ -273,7 +273,7 @@ module Doocr
 
     filenames.each { |fn| w_merge_file(fn) }
 
-    CDoom.i_error("Error: w_merge_multiple_files: no files found") if Doocr.numlumps == 0
+    i_error("Error: w_merge_multiple_files: no files found") if Doocr.numlumps == 0
 
     # set up caching
     Doocr.lumpcache.clear
@@ -302,7 +302,7 @@ module Doocr
       filenames += 1
     end
 
-    CDoom.i_error("Error: w_init_multiple_files: no files found") if Doocr.numlumps == 0
+    i_error("Error: w_init_multiple_files: no files found") if Doocr.numlumps == 0
 
     # set up caching
     Doocr.lumpcache.clear
@@ -360,7 +360,7 @@ module Doocr
         i = CDoom.w_check_num_for_name(name)
       end
       if i == -1
-        CDoom.i_error("Error: w_get_num_for_name: #{String.new(name)} not found!")
+        i_error("Error: w_get_num_for_name: #{String.new(name)} not found!")
       end
     end
 
@@ -370,7 +370,7 @@ module Doocr
   # Returns the buffer size needed to load the given lump.
   def self.w_lump_length(lump : LibC::Int) : LibC::Int
     if lump >= Doocr.numlumps
-      CDoom.i_error("Error: w_lump_length: #{lump} >= numlumps")
+      i_error("Error: w_lump_length: #{lump} >= numlumps")
     end
 
     return @@lumpinfo[lump].size
@@ -380,7 +380,7 @@ module Doocr
   #  which must be >= w_lump_length().
   def self.w_read_lump(lump : LibC::Int, dest : Void*)
     if lump >= Doocr.numlumps
-      CDoom.i_error("Error: w_read_lump: #{lump} >= numlumps")
+      i_error("Error: w_read_lump: #{lump} >= numlumps")
     end
 
     l = @@lumpinfo[lump]
@@ -391,7 +391,7 @@ module Doocr
       begin
         handle = File.open(Doocr.reloadname, "rb")
       rescue
-        CDoom.i_error("Error: w_read_lump: couldn't open #{Doocr.reloadname}")
+        i_error("Error: w_read_lump: couldn't open #{Doocr.reloadname}")
       end
     end
 
@@ -399,7 +399,7 @@ module Doocr
     c = handle.not_nil!.read(Slice.new(dest.as(UInt8*), l.size))
 
     if c < l.size
-      CDoom.i_error("Error: w_read_lump: only read #{c} of #{l.size} on lump #{lump}")
+      i_error("Error: w_read_lump: only read #{c} of #{l.size} on lump #{lump}")
     end
 
     handle.not_nil!.close if l.handle.nil?
@@ -411,14 +411,14 @@ module Doocr
   # Caches a lump with the type (tag) of cache it will occupy
   def self.w_cache_lump_num(lump : LibC::Int, tag : LibC::Int) : Void*
     if lump.to_u32! >= Doocr.numlumps.to_u32!
-      CDoom.i_error("Error: w_cache_lump_num #{lump} >= numlumps")
+      i_error("Error: w_cache_lump_num #{lump} >= numlumps")
     end
 
     if Doocr.lumpcache[lump].null?
       # read the lump in
       @@do_loading_disk = true
 
-      ptr = CDoom.z_malloc(CDoom.w_lump_length(lump), tag, Doocr.lumpcache.to_unsafe + lump).as(CDoom::Byte*)
+      ptr = CDoom.z_malloc(w_lump_length(lump), tag, Doocr.lumpcache.to_unsafe + lump).as(CDoom::Byte*)
       CDoom.w_read_lump(lump, Doocr.lumpcache[lump])
     else
       z_change_tag(Doocr.lumpcache[lump], tag)
@@ -429,6 +429,6 @@ module Doocr
 
   # Same as `w_cache_lump_num` but uses a name
   def self.w_cache_lump_name(name : LibC::Char*, tag : LibC::Int) : Void*
-    return CDoom.w_cache_lump_num(CDoom.w_get_num_for_name(name), tag)
+    return w_cache_lump_num(CDoom.w_get_num_for_name(name), tag)
   end
 end

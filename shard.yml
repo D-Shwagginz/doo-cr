@@ -1,5 +1,5 @@
 name: doo-cr
-version: 0.1.7
+version: 0.2.0
 
 authors:
   - D. Shwagginz <mynameisformat@gmail.com>
@@ -11,6 +11,9 @@ targets:
 dependencies:
   raylib-cr:
     github: d-shwagginz/raylib-cr
+  crymble-ui:
+    github: wolfgang371/crymbleui
+    version: 1.11.0
 
 crystal: '>= 1.21.0'
 
