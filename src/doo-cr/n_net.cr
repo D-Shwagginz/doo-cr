@@ -160,14 +160,14 @@ module Doocr
   #
   def self.get_packets
     while CDoom.h_get_packet != 0
+      next if Doocr.netbuffer.value.checksum & HANDSHAKE_FLAGS != 0
+      # puts "get_packets: Got packet with checksum #{Doocr.netbuffer.value.checksum}"
+
       netconsole = (Doocr.netbuffer.value.player & ~PL_DRONE).to_i32
       netnode = Doocr.doomcom.value.remotenode
 
       next if netconsole >= CDoom::MAXPLAYERS
       next if netnode < 0 || netnode >= CDoom::MAXNETNODES
-      
-      next if Doocr.netbuffer.value.checksum & HANDSHAKE_FLAGS != 0
-      # puts "get_packets: Got packet with checksum #{Doocr.netbuffer.value.checksum}"
 
       # to save bytes, only the low byte of tic numbers are sent
       # Figure out what the rest of the bytes are
@@ -461,31 +461,32 @@ module Doocr
           Doocr.netbuffer.value.starttic = 69
           Doocr.netbuffer.value.numtics = 0
           h_send_packet(1, NCMD_READY_CLIENT)
-          next if CDoom.h_get_packet == 0
 
-          # Host is sending ips
-          if Doocr.netbuffer.value.checksum & NCMD_DISTRIBUTE != 0
-            net_frame("Press Escape to exit", "Gathering IPs")
-            if Doocr.netbuffer.value.retransmitfrom != 19 ||
-               Doocr.netbuffer.value.starttic != 69
-              i_error("Error: client_net_start: Host sent bad IP distribution!")
+          while CDoom.h_get_packet != 0
+            # Host is sending ips
+            if Doocr.netbuffer.value.checksum & NCMD_DISTRIBUTE != 0
+              net_frame("Press Escape to exit", "Gathering IPs")
+              if Doocr.netbuffer.value.retransmitfrom != 19 ||
+                 Doocr.netbuffer.value.starttic != 69
+                i_error("Error: client_net_start: Host sent bad IP distribution!")
+              end
+
+              numips = Doocr.netbuffer.value.numtics
+              ipnums = Doocr.netbuffer.value.cmds.to_unsafe.as(UInt8*)
+              Doocr.doomcom.value.consoleplayer = Doocr.netbuffer.value.player
+              Doocr.consoleplayer = Doocr.doomcom.value.consoleplayer
+
+              numips.times do |i|
+                # Load other client's IP addresses
+                Doocr.doomcom.value.numnodes = Doocr.doomcom.value.numnodes + 1
+                Doocr.doomcom.value.numplayers = Doocr.doomcom.value.numplayers + 1
+                @@sendaddress[i + 2] = Socket::IPAddress.v4(
+                  ipnums[0], ipnums[1], ipnums[2], ipnums[3],
+                  port: ipnums[4].to_u16 + (ipnums[5].to_u16 << 8))
+                ipnums += 6
+              end
+              return
             end
-
-            numips = Doocr.netbuffer.value.numtics
-            ipnums = Doocr.netbuffer.value.cmds.to_unsafe.as(UInt8*)
-            Doocr.doomcom.value.consoleplayer = Doocr.netbuffer.value.player
-            Doocr.consoleplayer = Doocr.doomcom.value.consoleplayer
-
-            numips.times do |i|
-              # Load other client's IP addresses
-              Doocr.doomcom.value.numnodes = Doocr.doomcom.value.numnodes + 1
-              Doocr.doomcom.value.numplayers = Doocr.doomcom.value.numplayers + 1
-              @@sendaddress[i + 2] = Socket::IPAddress.v4(
-                ipnums[0], ipnums[1], ipnums[2], ipnums[3],
-                port: ipnums[4].to_u16 + (ipnums[5].to_u16 << 8))
-              ipnums += 6
-            end
-            return
           end
         end
       end

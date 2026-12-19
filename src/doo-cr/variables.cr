@@ -116,7 +116,7 @@ module Doocr
   NCMD_CHECKSUM       = 0x00ffffff
 
   HANDSHAKE_FLAGS = NCMD_SETUP | NCMD_CONNECT | NCMD_DISTRIBUTE |
-                  NCMD_READY_CLIENT | NCMD_INVALID_DIGEST
+                    NCMD_READY_CLIENT | NCMD_INVALID_DIGEST
 
   RESENDCOUNT =   10
   PL_DRONE    = 0x80        # bit flag in doomdata->player
