@@ -46,7 +46,7 @@ module Doocr
     block = (ptr.as(UInt8*) - sizeof(CDoom::Memblock)).as(CDoom::Memblock*)
 
     if block.value.id != CDoom::ZONEID
-      CDoom.i_error("Error: z_free: freed a pointer without ZONEID")
+      i_error("Error: z_free: freed a pointer without ZONEID")
     end
 
     if block.value.user.address > 0x100
@@ -109,7 +109,7 @@ module Doocr
     loop do
       if rover == start
         # scanned all the way around the list
-        CDoom.i_error("Error: z_malloc: failed on allocation of #{size} bytes")
+        i_error("Error: z_malloc: failed on allocation of #{size} bytes")
       end
 
       if !rover.value.user.null?
@@ -159,7 +159,7 @@ module Doocr
       user.as(Void**).value = (base.as(UInt8*) + sizeof(CDoom::Memblock)).as(Void*)
     else
       if tag >= CDoom::PU_PURGELEVEL
-        CDoom.i_error("Error: z_malloc: an owner is required for purgable blocks")
+        i_error("Error: z_malloc: an owner is required for purgable blocks")
       end
 
       # mark as in use, but unowned
@@ -207,15 +207,15 @@ module Doocr
       end
 
       if block.as(UInt8*) + block.value.size != block.value.next.as(UInt8*)
-        CDoom.i_error("Error: z_check_heap: block size does not touch the next block\n")
+        i_error("Error: z_check_heap: block size does not touch the next block\n")
       end
 
       if block.value.next.value.prev != block
-        CDoom.i_error("Error: z_check_heap: next block doesn't have proper back link\n")
+        i_error("Error: z_check_heap: next block doesn't have proper back link\n")
       end
 
       if block.value.user.null? && block.value.next.value.user.null?
-        CDoom.i_error("Error: z_check_heap: two consecutive free blocks\n")
+        i_error("Error: z_check_heap: two consecutive free blocks\n")
       end
 
       block = block.value.next
@@ -227,11 +227,11 @@ module Doocr
     block = (ptr.as(UInt8*) - sizeof(CDoom::Memblock)).as(CDoom::Memblock*)
 
     if block.value.id != CDoom::ZONEID
-      CDoom.i_error("Error: z_change_tag: freed a pointer without ZONEID")
+      i_error("Error: z_change_tag: freed a pointer without ZONEID")
     end
 
     if tag >= CDoom::PU_PURGELEVEL && block.value.user.address < 0x100
-      CDoom.i_error("Error: z_change_tag: an owner is required for purgable blocks")
+      i_error("Error: z_change_tag: an owner is required for purgable blocks")
     end
 
     block.value.tag = tag

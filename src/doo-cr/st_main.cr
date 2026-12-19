@@ -67,7 +67,7 @@ module Doocr
     x = n.value.x - numdigits * w
 
     if n.value.y - CDoom::ST_Y < 0
-      CDoom.i_error("Error: stlib_draw_num: n.value.y - CDoom::ST_Y < 0")
+      i_error("Error: stlib_draw_num: n.value.y - CDoom::ST_Y < 0")
     end
 
     CDoom.v_copy_rect(x, n.value.y - CDoom::ST_Y, CDoom::STLIB_BG, w * numdigits, h, x, n.value.y, CDoom::STLIB_FG)
@@ -159,7 +159,7 @@ module Doocr
         h = mi.value.p[mi.value.oldinum].value.height
 
         if y - CDoom::ST_Y < 0
-          CDoom.i_error("Error: stlib_update_multi_icon: y - CDoom::ST_Y < 0")
+          i_error("Error: stlib_update_multi_icon: y - CDoom::ST_Y < 0")
         end
 
         CDoom.v_copy_rect(x, y - CDoom::ST_Y, CDoom::STLIB_BG, w, h, x, y, CDoom::STLIB_FG)
@@ -191,7 +191,7 @@ module Doocr
       h = bi.value.p.value.height
 
       if y - CDoom::ST_Y < 0
-        CDoom.i_error("Error: stlib_update_bin_icon: y - CDoom::ST_Y < 0")
+        i_error("Error: stlib_update_bin_icon: y - CDoom::ST_Y < 0")
       end
 
       if bi.value.val.value != 0

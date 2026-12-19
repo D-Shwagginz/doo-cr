@@ -19,6 +19,10 @@ require "crymble-ui"
 require "ini"
 require "json"
 
+lib LibCSFMLClipboard
+  fun sfClipboard_setString(text : LibC::Char*)
+end
+
 module CrymbleUI
   def self.run(app : CrymbleUI::App)
     {% if flag?(:darwin) %}
@@ -242,7 +246,7 @@ module Doocr
         read_files
       end
 
-      window("Doocr Launcher", 540, 665) do
+      window("DOO-CR Launcher", 540, 665) do
         vstack do
           image(LOGO, width: 540.0, height: 540.0/2.99576271)
           expanded do
@@ -563,7 +567,7 @@ module Doocr
                 text("DOO-CR v#{Doocr::VERSION_STR} - DEMO v#{Doocr::DEMOVERSION} | SAVE v#{Doocr::SAVEVERSION} | NET v#{Doocr::NETVERSION}\n" +
                      "Built #{BUILD_TIME}\n" +
                      "\n" +
-                     "doo-cr - Copyright (C) 2026 Devin Shwagginz\n" +
+                     "DOO-CR - Copyright (C) 2026 Devin Shwagginz\n" +
                      "This program comes with ABSOLUTELY NO WARRANTY\n" +
                      "This is free software, and you are welcome to redistribute it"
                 )
@@ -582,6 +586,39 @@ module Doocr
               button("Quit") { quit }
             end
             expanded(flex: 1) { spacer }
+          end
+        end
+      end
+    end
+  end
+
+  class CrashApp < CrymbleUI::App
+    state log : String = ""
+
+    def wrapped_text(text : String)
+      text.split("\n").each do |chunk|
+        flow(hspacing: 6.0, vspacing: 2.0) do
+          chunk.split(" ").each { |word| text(word) }
+        end
+      end
+    end
+
+     def initialize(log : String)
+        super()
+        
+        self.log = "DOO-CR encountered a fatal error!\n" +
+        "DOO-CR v#{Doocr::VERSION_STR} - #{BUILD_TIME} - DEMO v#{Doocr::DEMOVERSION} | SAVE v#{Doocr::SAVEVERSION} | NET v#{Doocr::NETVERSION}\n" +
+        "#{log}"
+      end
+
+    def build : CrymbleUI::Widget
+      window("DOO-CR Crash Log", 700, 500) do
+        button("Copy log to clipboard") do
+            LibCSFMLClipboard.sfClipboard_setString(self.log)
+          end
+        expanded do
+          scroll_view do
+            wrapped_text(log)
           end
         end
       end

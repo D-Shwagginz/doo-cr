@@ -92,7 +92,7 @@ module Doocr
         lowtic = Doocr.nettics[i] if Doocr.nodeingame[i] != 0 && Doocr.nettics[i] < lowtic
       end
 
-      CDoom.i_error("Error: try_run_tics: lowtic < Doocr.gametic") if lowtic < Doocr.gametic // Doocr.ticdup
+      i_error("Error: try_run_tics: lowtic < Doocr.gametic") if lowtic < Doocr.gametic // Doocr.ticdup
 
       # don't stay in here forever -- give the menu a chance to work
       if CDoom.i_get_time // Doocr.ticdup - entertic >= 20
@@ -104,7 +104,7 @@ module Doocr
     # run the count * ticdup dics
     while counts != 0
       Doocr.ticdup.times do |i|
-        CDoom.i_error("Error: gametic>lowtic") if Doocr.gametic // Doocr.ticdup > lowtic
+        i_error("Error: gametic>lowtic") if Doocr.gametic // Doocr.ticdup > lowtic
         CDoom.d_do_advance_demo if Doocr.advancedemo != 0
         CDoom.m_ticker
         CDoom.g_ticker
@@ -499,7 +499,7 @@ module Doocr
         if Doocr.netgame != 0 && Doocr.netdemo == 0 && (Doocr.gametic % Doocr.ticdup) == 0
           if Doocr.gametic > CDoom::BACKUPTICS &&
              Doocr.consistancy[i][buf] != cmd.value.consistancy
-            CDoom.i_error("Error: consistency failure (#{cmd.value.consistancy} should be #{Doocr.consistancy[i][buf]})")
+            i_error("Error: consistency failure (#{cmd.value.consistancy} should be #{Doocr.consistancy[i][buf]})")
           end
           if !@@players[i].mo.null?
             Doocr.consistancy[i][buf] = @@players[i].mo.value.x.to_i16!
@@ -653,7 +653,7 @@ module Doocr
   def self.g_deathmatch_spawn_player(playernum : Int32)
     selections = Doocr.deathmatch_p
     if selections < 4
-      CDoom.i_error("Error: Only #{selections} deathmatch spots, 4 required")
+      i_error("Error: Only #{selections} deathmatch spots, 4 required")
     end
 
     selections.times do |j|
@@ -913,7 +913,7 @@ module Doocr
       p_unarchive_thinkers(file)
       p_unarchive_specials(file)
 
-      CDoom.i_error("Error: Bad savegame") if file.read_bytes(UInt8) != 0x1d
+      i_error("Error: Bad savegame") if file.read_bytes(UInt8) != 0x1d
     end
 
     CDoom.r_execute_set_view_size if Doocr.setsizeneeded != 0
@@ -1260,8 +1260,7 @@ module Doocr
     if Doocr.timingdemo != 0
       endtime = CDoom.i_get_time
 
-      puts " Timed #{Doocr.gametic} gametics in #{endtime - Doocr.starttime} realtics"
-      i_quit
+      i_error("Phony Error: Timed #{Doocr.gametic} gametics in #{endtime - Doocr.starttime} realtics")
     end
 
     if Doocr.demoplayback != 0
@@ -1290,8 +1289,7 @@ module Doocr
       CDoom.z_free(Doocr.demobuffer)
       Doocr.demorecording = 0
 
-      puts " Demo #{Doocr.demoname} recorded"
-      i_quit
+      i_error("Phony Error: Demo #{Doocr.demoname} recorded")
     end
 
     return 0

@@ -66,9 +66,9 @@ The only C usage is bindings to [Raylib](https://github.com/sol-vin/raylib-cr) a
 This code is extremely [unsafe](https://crystal-lang.org/reference/1.21/syntax_and_semantics/unsafe.html) due to its current C-typed nature.
 
 ## AI Transparency
-The only thing AI has been used for in this project is mass converting the C variable declarations from C into Crystal. The file that contains this code can be found [here](https://github.com/D-Shwagginz/doo-cr/blob/master/src/doo-cr/lib_doocr.cr).
+The only things AI has been used for in this project is mass converting the C variable declarations from C into Crystal and mass converting basic CDoom.# method calls into basic # method calls inside the Doocr module.
 
-AI was not used for any other aspect of this project.
+AI was not used for any other aspect of this project. All C functions, structs, and variables were originally converted by hand.
 
 ## Plans
 - Hardware OpenGL rendering

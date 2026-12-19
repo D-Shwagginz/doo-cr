@@ -71,8 +71,8 @@ module Doocr
 
     # makes this wipe faster (in theory)
     # to have stuff in column-major format
-    CDoom.wipe_shitty_col_major_x_form(Doocr.wipe_scr_start.as(Int16*), width // 2, height)
-    CDoom.wipe_shitty_col_major_x_form(Doocr.wipe_scr_end.as(Int16*), width // 2, height)
+    wipe_shitty_col_major_x_form(Doocr.wipe_scr_start.as(Int16*), width // 2, height)
+    wipe_shitty_col_major_x_form(Doocr.wipe_scr_end.as(Int16*), width // 2, height)
 
     # setup initial column positions
     # (y<0 => not ready to scroll yet)
@@ -157,9 +157,9 @@ module Doocr
   end
 
   @@wipes : Array(Proc(Int32, Int32, Int32, Int32)) = [
-    ->CDoom.wipe_init_color_x_form(Int32, Int32, Int32), ->CDoom.wipe_do_color_x_form(Int32, Int32, Int32),
-    ->CDoom.wipe_exit_color_x_form(Int32, Int32, Int32), ->CDoom.wipe_init_melt(Int32, Int32, Int32),
-    ->CDoom.wipe_do_melt(Int32, Int32, Int32), ->CDoom.wipe_exit_melt(Int32, Int32, Int32),
+    ->wipe_init_color_x_form(Int32, Int32, Int32), ->wipe_do_color_x_form(Int32, Int32, Int32),
+    ->wipe_exit_color_x_form(Int32, Int32, Int32), ->wipe_init_melt(Int32, Int32, Int32),
+    ->wipe_do_melt(Int32, Int32, Int32), ->wipe_exit_melt(Int32, Int32, Int32),
   ]
 
   def self.wipe_screen_wipe(wipeno : Int32, x : Int32, y : Int32, width : Int32, height : Int32, ticks : Int32) : Int32

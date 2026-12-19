@@ -50,7 +50,7 @@ module Doocr
          desty + height > CDoom::SCREENHEIGHT ||
          srcscrn.to_u32! > 4 ||
          destscrn.to_u32! > 4
-        CDoom.i_error("Error: Bad v_copy_rect")
+        i_error("Error: Bad v_copy_rect")
       end
     {% end %}
     CDoom.v_mark_rect(destx, desty, width, height)
@@ -138,7 +138,7 @@ module Doocr
          y + patch.value.height > CDoom::SCREENHEIGHT ||
          scrn.to_u32! > 4
         puts "Patch origin #{x},#{y} exceeds LFB"
-        CDoom.i_error("Error: Bad v_draw_patch in v_draw_patch_flipped")
+        i_error("Error: Bad v_draw_patch in v_draw_patch_flipped")
       end
     {% end %}
 
@@ -249,7 +249,7 @@ module Doocr
          y < 0 ||
          y > CDoom::SCREENHEIGHT ||
          scrn.to_u32! > 4
-        CDoom.i_error("Error: Bad v_draw_block")
+        i_error("Error: Bad v_draw_block")
       end
     {% end %}
 
@@ -277,7 +277,7 @@ module Doocr
          y < 0 ||
          y > CDoom::SCREENHEIGHT ||
          scrn.to_u32! > 4
-        CDoom.i_error("Error: Bad v_get_block")
+        i_error("Error: Bad v_get_block")
       end
     {% end %}
 

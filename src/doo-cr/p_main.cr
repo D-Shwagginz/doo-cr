@@ -652,7 +652,7 @@ module Doocr
   def self.p_move(actor : CDoom::Mobj*) : CDoom::DoomBool
     return 0 if actor.value.movedir == CDoom::Dirtype::NoDir.value
 
-    CDoom.i_error("Error: Weird actor.value.movedir!") if actor.value.movedir.to_u32! >= 8
+    i_error("Error: Weird actor.value.movedir!") if actor.value.movedir.to_u32! >= 8
 
     tryx = actor.value.x + actor.value.info.value.speed * Doocr.xspeed[actor.value.movedir]
     tryy = actor.value.y + actor.value.info.value.speed * Doocr.yspeed[actor.value.movedir]
@@ -714,7 +714,7 @@ module Doocr
   def self.p_new_chase_dir(actor : CDoom::Mobj*)
     d = uninitialized StaticArray(CDoom::Dirtype, 3)
 
-    CDoom.i_error("Error: p_new_chase_dir: called with no target") if actor.value.target.null?
+    i_error("Error: p_new_chase_dir: called with no target") if actor.value.target.null?
 
     olddir = actor.value.movedir
     turnaround = Doocr.opposite[olddir]
@@ -2262,7 +2262,7 @@ module Doocr
     return 0 if ammo == CDoom::Ammotype::Noammo
 
     if ammo.value < 0 || ammo.value > CDoom::Ammotype::NUMAMMO.value
-      CDoom.i_error("Error: p_give_ammo: bad type #{ammo}")
+      i_error("Error: p_give_ammo: bad type #{ammo}")
     end
 
     return 0 if player.value.ammo[ammo.value] == player.value.maxammo[ammo.value]
@@ -2654,7 +2654,7 @@ module Doocr
       player.value.message = @@deh_gotshotgun2
       sound = CDoom::Sfxenum::SFX_wpnup
     else
-      CDoom.i_error("Error: p_special_thing: Unknown gettable thing")
+      i_error("Error: p_special_thing: Unknown gettable thing")
     end
 
     player.value.itemcount = player.value.itemcount + 1 if special.value.flags & CDoom::Mobjflag::MF_COUNTITEM.value != 0
@@ -3537,7 +3537,7 @@ module Doocr
 
   def self.ptr_slide_traverse(int : CDoom::Intercept*) : CDoom::DoomBool
     if int.value.isaline == 0
-      CDoom.i_error("Error: ptr_slide-traverse: not a line?")
+      i_error("Error: ptr_slide-traverse: not a line?")
     end
 
     li = int.value.d.line
@@ -5090,7 +5090,7 @@ module Doocr
     end
 
     if i == Doocr.mobjinfo.size
-      CDoom.i_error("Error: p_spawn_map_thing: Unknown type #{mthing.value.type} at (#{mthing.value.x},#{mthing.value.y})")
+      i_error("Error: p_spawn_map_thing: Unknown type #{mthing.value.type} at (#{mthing.value.x},#{mthing.value.y})")
     end
 
     # don't spawn keycards and players in deathmatch
@@ -5437,7 +5437,7 @@ module Doocr
         return
       end
     end
-    CDoom.i_error("Error: p_add_active_plat: no more plats!")
+    i_error("Error: p_add_active_plat: no more plats!")
   end
 
   def self.p_remove_active_plat(plat : CDoom::Plat*)
@@ -5450,7 +5450,7 @@ module Doocr
         return
       end
     end
-    CDoom.i_error("Error: p_remove_active_plat: can't find plat!")
+    i_error("Error: p_remove_active_plat: can't find plat!")
   end
 
   def self.p_set_psprite(player : CDoom::Player*, position : LibC::Int, stnum : CDoom::Statenum)
@@ -6154,7 +6154,7 @@ module Doocr
         pointerof(mobj.value.@thinker.@function).as(CDoom::ActionfP1*).value = CDoom::ActionfP1.new((->CDoom.p_mobj_thinker).pointer, Pointer(Void).null)
         CDoom.p_add_thinker(pointerof(mobj.value.@thinker))
       else
-        CDoom.i_error("Error: p_unarchive_thinkers: Unknown tclass #{tclass} in savegame")
+        i_error("Error: p_unarchive_thinkers: Unknown tclass #{tclass} in savegame")
       end
     end
   end
@@ -6340,7 +6340,7 @@ module Doocr
 
         CDoom.p_add_thinker(pointerof(glow.value.@thinker))
       else
-        CDoom.i_error("Error: p_unarchive_specials: Unknown tclass #{tclass} in savegame")
+        i_error("Error: p_unarchive_specials: Unknown tclass #{tclass} in savegame")
       end
     end
   end
@@ -6686,7 +6686,7 @@ module Doocr
         li += 1
       end
       if (linebuffer - sector.value.lines) != sector.value.linecount
-        CDoom.i_error("Error: p_group_lines: miscounted")
+        i_error("Error: p_group_lines: miscounted")
       end
 
       # set the degenmobj_t to the middle of the bounding box
@@ -6867,7 +6867,7 @@ module Doocr
   def self.p_cross_subsector(num : LibC::Int) : CDoom::DoomBool
     {% if flag?("RANGECHECK") %}
       if num >= Doocr.numsubsectors
-        CDoom.i_error("Error: p_cross_subsector: ss #{num} with numss = #{Doocr.numsubsectors}")
+        i_error("Error: p_cross_subsector: ss #{num} with numss = #{Doocr.numsubsectors}")
       end
     {% end %}
 
@@ -7079,7 +7079,7 @@ module Doocr
       anim.numpics = anim.picnum - anim.basepic + 1
 
       if anim.numpics < 2
-        CDoom.i_error("Error: p_init_pic_anims: bad cycle from #{@@animdefs[i].startname} to #{@@animdefs[i].endname}")
+        i_error("Error: p_init_pic_anims: bad cycle from #{@@animdefs[i].startname} to #{@@animdefs[i].endname}")
       end
 
       anim.speed = @@animdefs[i].speed
@@ -7679,7 +7679,7 @@ module Doocr
 
       CDoom.g_exit_level if player.value.health <= 10
     else
-      CDoom.i_error("Error: p_player_in_special_sector: unknown special #{sector.value.special}")
+      i_error("Error: p_player_in_special_sector: unknown special #{sector.value.special}")
     end
   end
 
@@ -7948,7 +7948,7 @@ module Doocr
       end
     end
 
-    CDoom.i_error("Error: p_start_button: no button slots left!")
+    i_error("Error: p_start_button: no button slots left!")
   end
 
   #

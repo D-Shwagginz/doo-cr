@@ -1249,7 +1249,7 @@ module Doocr
     begin
       data = File.read(String.new(name)).to_slice
     rescue
-      CDoom.i_error("Error: Couldn't read file #{name}")
+      i_error("Error: Couldn't read file #{name}")
     end
     buf = CDoom.z_malloc(data.size, CDoom::PU_STATIC, Pointer(Void).null).as(UInt8*)
     buf.copy_from(data.to_unsafe, data.size)
@@ -1398,7 +1398,7 @@ module Doocr
       end
       i += 1
     end
-    CDoom.i_error("Error: m_screenshot: Couldn't create a PCX") if i == 100
+    i_error("Error: m_screenshot: Couldn't create a PCX") if i == 100
 
     # save the pcs file
     Doocr.write_pcx_file(lbmname.to_unsafe, linear,

@@ -195,8 +195,8 @@ module Doocr
       rightvol = volume - ((volume * seperation * seperation) >> 16)
 
       # Sanity check, clamp volume.
-      CDoom.i_error("Error: rightvol out of bounds") if rightvol < 0 || rightvol > 127
-      CDoom.i_error("Error: leftvol out of bounds") if leftvol < 0 || leftvol > 127
+      i_error("Error: rightvol out of bounds") if rightvol < 0 || rightvol > 127
+      i_error("Error: leftvol out of bounds") if leftvol < 0 || leftvol > 127
 
       # Get the proper lookup table piece
       #  for this volume level???
@@ -297,7 +297,7 @@ module Doocr
 
     # check for bogus sound #
     if sfx_id < 1 || sfx_id > @@s_sfx.size
-      CDoom.i_error("Error: Bad sfx #: #{sfx_id}")
+      i_error("Error: Bad sfx #: #{sfx_id}")
     end
 
     sfx = @@s_sfx.to_unsafe + sfx_id
@@ -476,7 +476,7 @@ module Doocr
 
   def self.s_set_music_volume(volume : LibC::Int)
     if volume < 0 || volume > 127
-      CDoom.i_error("Error: Attempt to set music volume at #{volume}")
+      i_error("Error: Attempt to set music volume at #{volume}")
     end
 
     Doocr.snd_music_volume = volume
@@ -493,7 +493,7 @@ module Doocr
   def self.s_change_music(musicnum : LibC::Int, looping : LibC::Int)
     if musicnum <= CDoom::Musicenum::MUS_None.value ||
        musicnum >= CDoom::Musicenum::NUMMUSIC.value
-      CDoom.i_error("Error: Bad music number #{musicnum}")
+      i_error("Error: Bad music number #{musicnum}")
     end
 
     music = @@s_music[musicnum]

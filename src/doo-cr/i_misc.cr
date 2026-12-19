@@ -95,10 +95,15 @@ module Doocr
     CDoom.i_shutdown_music
     CDoom.i_shutdown_graphics
 
+    CrymbleUI.run(Doocr::CrashApp.new(error))
+
     exit(-1)
   end
 
   def self.i_shutdown_graphics
+    Raylib.enable_cursor()
+    Raylib.show_cursor()
+    
     @@screen_texture.try do |st|
       Raylib.unload_texture(st) if Raylib.texture_valid?(st)
     end

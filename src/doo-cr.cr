@@ -13,7 +13,7 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <https://www.gnu.org/licenses/>.
 #
-# ==> The entry point for Doo-cr
+# ==> The entry point for DOO-CR
 
 MAIN_THREAD = Thread.current
 
@@ -79,8 +79,6 @@ require "./crymble.cr"
 # TODO: Figure out why the game doesn't display on windows on older gpus
 # TODO: Add lobby system
 # TODO: Add custom player names
-# TODO: Add better crash/error handling (possible error gui)
-# TODO: Gui exit for timedemos or demos in general (stats page)
 module Doocr
   VERSION_STR = "2.0" # Used for displaying
   # Demo compatible version (Gameplay version)
@@ -177,4 +175,8 @@ until (ARGV.includes?("-headless") || ARGV.includes?("-nosound")) || (RAudio.aud
 end
 
 # Make it happen!
-Doocr.doom_init
+begin
+  Doocr.doom_init
+rescue exception
+  Doocr.i_error("Caught at top level!\n#{exception.message}")
+end

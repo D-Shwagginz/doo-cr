@@ -32,10 +32,7 @@ end
 #
 macro z_change_tag(p, t)
   if (({{p}}.as(CDoom::Byte*)) - sizeof(CDoom::Memblock)).as(CDoom::Memblock*).value.id != 0x1d4a11
-    buf = Pointer(UInt8).malloc(260)
-    CDoom.doom_strcpy(buf, "Error: Z_CT at #{__FILE__} :")
-    CDoom.doom_concat(buf, doom_itoa(__LINE__, 10))
-    CDoom.i_error(buf)
+    i_error("Error: Z_CT at #{__FILE__} : #{__LINE__}")
   end
   CDoom.z_change_tag2({{p}}, {{t}})
 end
@@ -681,10 +678,6 @@ lib CDoom
   # weird screen melt
   WIPE_MELT     = 1
   WIPE_NUMWIPES = 2
-
-  fun wipe_start_screen = wipe_StartScreen(x : LibC::Int, y : LibC::Int, width : LibC::Int, height : LibC::Int) : LibC::Int
-  fun wipe_end_screen = wipe_EndScreen(x : LibC::Int, y : LibC::Int, width : LibC::Int, height : LibC::Int) : LibC::Int
-  fun wipe_screen_wipe = wipe_ScreenWipe(wipeno : LibC::Int, x : LibC::Int, y : LibC::Int, width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
 
   # __G_GAME__
 
@@ -4791,7 +4784,6 @@ lib CDoom
   fun d_doom_loop = D_DoomLoop
   fun d_check_net_game = D_CheckNetGame
   fun d_process_events = D_ProcessEvents
-  fun g_build_ticcmd = G_BuildTiccmd(cmd : Ticcmd*)
   fun d_do_advance_demo = D_DoAdvanceDemo
 
   fun d_post_event = D_PostEvent(ev : Event*)
@@ -4825,7 +4817,6 @@ lib CDoom
   fun find_response_file = FindResponseFile
 
   fun d_process_events = D_ProcessEvents
-  fun g_build_ticcmd = G_BuildTiccmd(cmd : Ticcmd*)
   fun d_do_advance_demo = D_DoAdvanceDemo
 
   fun net_buffer_size = NetBufferSize : LibC::Int
@@ -4889,26 +4880,6 @@ lib CDoom
 
   fun f_drawer = F_Drawer
 
-  fun wipe_shitty_col_major_x_form = wipe_shittyColMajorXform(array : LibC::Short*, width : LibC::Int, height : LibC::Int)
-
-  fun wipe_init_color_x_form = wipe_initColorXForm(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-
-  fun wipe_do_color_x_form = wipe_doColorXForm(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-
-  fun wipe_exit_color_x_form = wipe_exitColorXForm(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-
-  fun wipe_init_melt = wipe_initMelt(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-
-  fun wipe_do_melt = wipe_doMelt(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-
-  fun wipe_exit_melt = wipe_exitMelt(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-
-  fun wipe_start_screen = wipe_StartScreen(x : LibC::Int, y : LibC::Int, width : LibC::Int, height : LibC::Int) : LibC::Int
-
-  fun wipe_end_screen = wipe_EndScreen(x : LibC::Int, y : LibC::Int, width : LibC::Int, height : LibC::Int) : LibC::Int
-
-  fun wipe_screen_wipe = wipe_ScreenWipe(wipeno : LibC::Int, x : LibC::Int, y : LibC::Int, width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-
   SAVEGAMESIZE   = 0x2c000
   SAVESTRINGSIZE =      24
   TURBOTHRESHOLD =    0x32
@@ -4943,9 +4914,7 @@ lib CDoom
 
   # DOOM Par Times
 
-  fun g_build_ticcmd = G_BuildTiccmd(cmd : Ticcmd*)
 
-  fun g_init_player = G_InitPlayer(player : LibC::Int)
 
   fun g_player_finish_level = G_PlayerFinishLevel(player : LibC::Int)
 

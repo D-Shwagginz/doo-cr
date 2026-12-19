@@ -40,7 +40,7 @@ module Doocr
       return (Doocr.maketic & ~0xff) + 256 + low
     end
 
-    CDoom.i_error("Error: expand_tics: strange value #{low} at maketic #{Doocr.maketic}")
+    i_error("Error: expand_tics: strange value #{low} at maketic #{Doocr.maketic}")
     return 0
   end
 
@@ -55,7 +55,7 @@ module Doocr
 
     return if Doocr.demoplayback != 0
 
-    CDoom.i_error("Error: Tried to transmit to another node") if Doocr.netgame == 0
+    i_error("Error: Tried to transmit to another node") if Doocr.netgame == 0
 
     Doocr.doomcom.value.command = CDoom::Command::SEND
     Doocr.doomcom.value.remotenode = node
@@ -190,7 +190,7 @@ module Doocr
       end
 
       # check for a remote game kill
-      CDoom.i_error("Error: Killed by network driver") if Doocr.netbuffer.value.checksum & NCMD_KILL != 0
+      i_error("Error: Killed by network driver") if Doocr.netbuffer.value.checksum & NCMD_KILL != 0
 
       Doocr.nodeforplayer[netconsole] = netnode
 
@@ -298,7 +298,7 @@ module Doocr
         i_start_tic(mouse_step)
         CDoom.d_process_events
 
-        CDoom.g_build_ticcmd(Doocr.localcmds.to_unsafe + Doocr.maketic % CDoom::BACKUPTICS)
+        g_build_ticcmd(Doocr.localcmds.to_unsafe + Doocr.maketic % CDoom::BACKUPTICS)
         Doocr.maketic += 1
       end
 
@@ -312,7 +312,7 @@ module Doocr
           realstart = Doocr.resendto[i]
           Doocr.netbuffer.value.numtics = Doocr.maketic - realstart
           if Doocr.netbuffer.value.numtics > CDoom::BACKUPTICS
-            CDoom.i_error("Error: net_update: netbuffer.value.numtics > BACKUPTICS")
+            i_error("Error: net_update: netbuffer.value.numtics > BACKUPTICS")
           end
 
           Doocr.resendto[i] = Doocr.maketic - Doocr.doomcom.value.extratics
@@ -349,7 +349,7 @@ module Doocr
     while Doocr.eventtail != Doocr.eventhead
       ev = Doocr.events.to_unsafe + Doocr.eventtail
       if ev.value.type == CDoom::Evtype::Keydown && ev.value.data1 == CDoom::KEY_ESCAPE
-        CDoom.i_error("Error: Network game synchronization aborted.")
+        i_error("Error: Network game synchronization aborted.")
       end
       Doocr.eventtail += 1
       Doocr.eventtail = (Doocr.eventtail) & (CDoom::MAXEVENTS - 1)
@@ -417,7 +417,7 @@ module Doocr
       # Setup packet from server
       if Doocr.netbuffer.value.checksum & NCMD_SETUP != 0
         if Doocr.netbuffer.value.player != NETVERSION
-          CDoom.i_error("Error: Different DOOM versions cannot play a net game!")
+          i_error("Error: Different DOOM versions cannot play a net game!")
         end
 
         # Collect game info from server
@@ -632,7 +632,7 @@ module Doocr
 
     # i_init_network sets doomcom and netgame
     CDoom.i_init_network
-    CDoom.i_error("Error: Doomcom buffer invalid!") if Doocr.doomcom.value.id != CDoom::DOOMCOM_ID
+    i_error("Error: Doomcom buffer invalid!") if Doocr.doomcom.value.id != CDoom::DOOMCOM_ID
 
     Doocr.netbuffer = pointerof(Doocr.doomcom.value.@data)
     Doocr.consoleplayer = Doocr.doomcom.value.consoleplayer
@@ -690,7 +690,6 @@ module Doocr
       UDPSocket.new(Socket::Family::INET)
     rescue ex
       i_error("Error: can't create socket: #{ex.message}")
-      raise ex
     end
   end
 
@@ -911,7 +910,7 @@ module Doocr
           hostentry = Socket::Addrinfo.resolve(arg, nil,
             family: Socket::Family::INET, type: Socket::Type::DGRAM).first?
 
-          CDoom.i_error("Error: i_init_network: couldn't find #{arg}") unless hostentry
+          i_error("Error: i_init_network: couldn't find #{arg}") unless hostentry
 
           Socket::IPAddress.new(hostentry.not_nil!.ip_address.address, @@doomport)
         end

@@ -161,7 +161,7 @@ module Doocr
   def self.fixed_div2(a : CDoom::Fixed, b : CDoom::Fixed) : CDoom::Fixed
     c = (a.to_f64 / b.to_f64) * FRACUNIT
 
-    CDoom.i_error("Error: fixed_div: divide by zero") if c >= 2147483648.0 || c < -2147483648.0
+    i_error("Error: fixed_div: divide by zero") if c >= 2147483648.0 || c < -2147483648.0
     return c.to_i32!
   end
 
@@ -189,7 +189,7 @@ module Doocr
     while src.value != 0 && src.value != '.'.ord
       length += 1
       if length == 9
-        CDoom.i_error("Error: Filename base of #{path} >8 chars")
+        i_error("Error: Filename base of #{path} >8 chars")
       end
 
       dest.value = CDoom.doom_toupper(src.value).to_u8!

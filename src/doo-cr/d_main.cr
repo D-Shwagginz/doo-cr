@@ -101,7 +101,7 @@ module Doocr
       wipe = true
       d_display_load
       i_finish_update
-      CDoom.wipe_start_screen(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
+      wipe_start_screen(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
     end
     Doocr.screens[0].fill(CDoom::SCREENHEIGHT * CDoom::SCREENWIDTH, 255) unless @@software_rendering
 
@@ -204,7 +204,7 @@ module Doocr
 
     d_display_clear_load if @@loading_disk_shown
 
-    CDoom.wipe_end_screen(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
+    wipe_end_screen(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
 
     wipestart = i_get_time - 1
     done = 0
@@ -218,7 +218,7 @@ module Doocr
         break if tics != 0
       end
       wipestart = nowtime
-      done = CDoom.wipe_screen_wipe(CDoom::WIPE_MELT, 0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT, 1)
+      done = wipe_screen_wipe(CDoom::WIPE_MELT, 0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT, 1)
 
       i_update_no_blit
       m_drawer        # menu is drawn even on top of wipes
@@ -238,7 +238,7 @@ module Doocr
       if Doocr.singletics != 0
         i_start_tic
         CDoom.d_process_events
-        CDoom.g_build_ticcmd((Doocr.netcmds.to_unsafe + Doocr.consoleplayer).value.to_unsafe + Doocr.maketic % CDoom::BACKUPTICS)
+        g_build_ticcmd((Doocr.netcmds.to_unsafe + Doocr.consoleplayer).value.to_unsafe + Doocr.maketic % CDoom::BACKUPTICS)
         CDoom.d_do_advance_demo if Doocr.advancedemo != 0
         CDoom.m_ticker
         CDoom.g_ticker
@@ -431,7 +431,7 @@ module Doocr
         # Wad not found, give them a chance
         customwad += ".wad" unless customwad[-4..] == ".wad"
         unless File.exists?(customwad)
-          CDoom.i_error("Error: identify_version: '-iwad #{customwad}' could not find file specified")
+          i_error("Error: identify_version: '-iwad #{customwad}' could not find file specified")
         end
       end
       # Wad is real. Check for IWAD unless forced
@@ -441,7 +441,7 @@ module Doocr
         File.open(customwad, "rb") { |file| file.read_fully(header_data) }
         header.read(header_data.to_unsafe)
         if !header.identification.starts_with?("IWAD")
-          CDoom.i_error("Error: identify_version: '-iwad #{customwad}' found, but is not an IWAD")
+          i_error("Error: identify_version: '-iwad #{customwad}' found, but is not an IWAD")
         end
       end
 
@@ -672,7 +672,7 @@ module Doocr
       puts "DOO-CR v#{VERSION_STR} - DEMO v#{DEMOVERSION} | SAVE v#{SAVEVERSION} | NET v#{NETVERSION}"
       puts "Built #{BUILD_TIME}"
       puts
-      puts "doo-cr - Copyright (C) 2026 Devin Shwagginz"
+      puts "DOO-CR - Copyright (C) 2026 Devin Shwagginz"
       puts "This program comes with ABSOLUTELY NO WARRANTY"
       puts "This is free software, and you are welcome to redistribute it"
       exit(0)
@@ -965,9 +965,9 @@ Other Args
 
     puts @@title.center(77)
     puts "".ljust(77, '=')
-    puts "Doo-cr is licensed under the GNU General Public License v3.0 license".center(77)
-    puts "Doo-cr comes with ABSOLUTELY NO WARRANTY".center(77)
-    puts "Doo-cr is free software, and you are welcome to redistribute it".center(77)
+    puts "DOO-CR is licensed under the GNU General Public License v3.0 license".center(77)
+    puts "DOO-CR comes with ABSOLUTELY NO WARRANTY".center(77)
+    puts "DOO-CR is free software, and you are welcome to redistribute it".center(77)
     puts "".ljust(77, '=')
 
     # Check for -file in shareware
@@ -981,7 +981,7 @@ Other Args
       ]
 
       if Doocr.gamemode == CDoom::GameMode::Shareware
-        # CDoom.i_error("Error: \nYou cannot -file with the shareware version. Register!")
+        # i_error("Error: \nYou cannot -file with the shareware version. Register!")
       end
 
       # Check for fake IWAD with right name,
@@ -989,7 +989,7 @@ Other Args
       if Doocr.gamemode == CDoom::GameMode::Registered
         23.times do |i|
           if CDoom.w_check_num_for_name(name[i]) < 0
-            CDoom.i_error("Error: \nThis is not the registered version.")
+            i_error("Error: \nThis is not the registered version.")
           end
         end
       end

@@ -252,50 +252,6 @@ fun f_drawer = F_Drawer
   Doocr.f_drawer
 end
 
-fun wipe_shitty_col_major_x_form = wipe_shittyColMajorXform(array : LibC::Short*, width : LibC::Int, height : LibC::Int)
-  Doocr.wipe_shitty_col_major_x_form(array, width, height)
-end
-
-fun wipe_init_color_x_form = wipe_initColorXForm(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-  Doocr.wipe_init_color_x_form(width, height, ticks)
-end
-
-fun wipe_do_color_x_form = wipe_doColorXForm(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-  Doocr.wipe_do_color_x_form(width, height, ticks)
-end
-
-fun wipe_exit_color_x_form = wipe_exitColorXForm(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-  Doocr.wipe_exit_color_x_form(width, height, ticks)
-end
-
-fun wipe_init_melt = wipe_initMelt(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-  Doocr.wipe_init_melt(width, height, ticks)
-end
-
-fun wipe_do_melt = wipe_doMelt(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-  Doocr.wipe_do_melt(width, height, ticks)
-end
-
-fun wipe_exit_melt = wipe_exitMelt(width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-  Doocr.wipe_exit_melt(width, height, ticks)
-end
-
-fun wipe_start_screen = wipe_StartScreen(x : LibC::Int, y : LibC::Int, width : LibC::Int, height : LibC::Int) : LibC::Int
-  Doocr.wipe_start_screen(x, y, width, height)
-end
-
-fun wipe_end_screen = wipe_EndScreen(x : LibC::Int, y : LibC::Int, width : LibC::Int, height : LibC::Int) : LibC::Int
-  Doocr.wipe_end_screen(x, y, width, height)
-end
-
-fun wipe_screen_wipe = wipe_ScreenWipe(wipeno : LibC::Int, x : LibC::Int, y : LibC::Int, width : LibC::Int, height : LibC::Int, ticks : LibC::Int) : LibC::Int
-  Doocr.wipe_screen_wipe(wipeno, x, y, width, height, ticks)
-end
-
-fun g_build_ticcmd = G_BuildTiccmd(cmd : CDoom::Ticcmd*)
-  Doocr.g_build_ticcmd(cmd)
-end
-
 fun g_do_load_level = G_DoLoadLevel
   Doocr.g_do_load_level
 end
@@ -308,9 +264,6 @@ fun g_ticker = G_Ticker
   Doocr.g_ticker
 end
 
-fun g_init_player = G_InitPlayer(player : LibC::Int)
-  Doocr.g_init_player(player)
-end
 
 fun g_player_finish_level = G_PlayerFinishLevel(player : LibC::Int)
   Doocr.g_player_finish_level(player)
@@ -685,10 +638,6 @@ end
 
 fun i_alloc_low = I_AllocLow(length : LibC::Int) : CDoom::Byte*
   Doocr.i_alloc_low(length)
-end
-
-fun i_error = I_Error(error : LibC::Char*)
-  Doocr.i_error(String.new(error))
 end
 
 fun i_shutdown_graphics = I_ShutdownGraphics

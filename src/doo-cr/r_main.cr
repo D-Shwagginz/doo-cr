@@ -334,7 +334,7 @@ module Doocr
   def self.r_subsector(num : LibC::Int)
     {% if flag?("RANGECHECK") %}
       if num >= Doocr.numsubsectors
-        CDoom.i_error("Error: r_subsector: ss #{num} with numss = #{Doocr.numsubsectors}")
+        i_error("Error: r_subsector: ss #{num} with numss = #{Doocr.numsubsectors}")
       end
     {% end %}
 
@@ -566,7 +566,7 @@ module Doocr
         colofs[x] = Doocr.texturecompositesize[texnum].to_u16!
 
         if Doocr.texturecompositesize[texnum] > 0x10000 - texture.value.height
-          CDoom.i_error("Error: r_generate_lookup: texture #{texnum} is >64k")
+          i_error("Error: r_generate_lookup: texture #{texnum} is >64k")
         end
 
         Doocr.texturecompositesize[texnum] = Doocr.texturecompositesize[texnum] + texture.value.height
@@ -659,7 +659,7 @@ module Doocr
 
       offset = directory.value
 
-      CDoom.i_error("Error: r_init_textures: bad texture directory") if offset > maxoff
+      i_error("Error: r_init_textures: bad texture directory") if offset > maxoff
 
       mtexture = (maptex.as(CDoom::Byte*) + offset).as(CDoom::Maptexture*)
 
@@ -681,7 +681,7 @@ module Doocr
         patch.value.originy = mpatch.value.originy
         patch.value.patch = patchlookup[mpatch.value.patch]
         if patch.value.patch == -1
-          CDoom.i_error("Error: r_init_textures: Missing patch in texture #{String.new(texture.value.name.to_unsafe, 8)}")
+          i_error("Error: r_init_textures: Missing patch in texture #{String.new(texture.value.name.to_unsafe, 8)}")
         end
 
         mpatch += 1
@@ -847,7 +847,7 @@ module Doocr
       namet[8] = 0
       CDoom.doom_memcpy(namet, name, 8)
 
-      CDoom.i_error("Error: r_flat_num_for_name #{String.new(namet.to_unsafe, 8)} not found")
+      i_error("Error: r_flat_num_for_name #{String.new(namet.to_unsafe, 8)} not found")
     end
     return i - Doocr.firstflat
   end
@@ -873,7 +873,7 @@ module Doocr
     i = CDoom.r_check_texture_num_for_name(name)
 
     if i == -1
-      CDoom.i_error("Error: r_texture_num_for_name: #{name} not found")
+      i_error("Error: r_texture_num_for_name: #{name} not found")
     end
 
     return i
@@ -992,7 +992,7 @@ module Doocr
     {% if flag?("RANGECHECK") %}
       if Doocr.dc_x.to_u32! >= CDoom::SCREENWIDTH ||
          Doocr.dc_yl < 0 || Doocr.dc_yh >= CDoom::SCREENHEIGHT
-        CDoom.i_error("Error: r_draw_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
+        i_error("Error: r_draw_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
       end
     {% end %}
 
@@ -1049,7 +1049,7 @@ module Doocr
     {% if flag?("RANGECHECK") %}
       if Doocr.dc_x.to_u32! >= CDoom::SCREENWIDTH ||
          Doocr.dc_yl < 0 || Doocr.dc_yh >= CDoom::SCREENHEIGHT
-        CDoom.i_error("Error: r_draw_fuzz_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
+        i_error("Error: r_draw_fuzz_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
       end
     {% end %}
 
@@ -1096,7 +1096,7 @@ module Doocr
     {% if flag?("RANGECHECK") %}
       if Doocr.dc_x.to_u32! >= CDoom::SCREENWIDTH ||
          Doocr.dc_yl < 0 || Doocr.dc_yh >= CDoom::SCREENHEIGHT
-        CDoom.i_error("Error: r_draw_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
+        i_error("Error: r_draw_column: #{Doocr.dc_yl} to #{Doocr.dc_yh} at #{Doocr.dc_x}")
       end
     {% end %}
 
@@ -1169,7 +1169,7 @@ module Doocr
          Doocr.ds_x1 < 0 ||
          Doocr.ds_x2 >= CDoom::SCREENWIDTH ||
          Doocr.ds_y.to_u32! > CDoom::SCREENHEIGHT
-        CDoom.i_error("Error: r_draw_span: #{Doocr.ds_x1} to #{Doocr.ds_x2} at #{Doocr.ds_y}")
+        i_error("Error: r_draw_span: #{Doocr.ds_x1} to #{Doocr.ds_x2} at #{Doocr.ds_y}")
       end
     {% end %}
 
@@ -1889,7 +1889,7 @@ module Doocr
          x1 < 0 ||
          x2 >= Doocr.viewwidth ||
          y.to_u32! > Doocr.viewheight.to_u32!
-        CDoom.i_error("Error: r_map_plane: #{x1} to #{x2} at #{y}")
+        i_error("Error: r_map_plane: #{x1} to #{x2} at #{y}")
       end
     {% end %}
 
@@ -2067,15 +2067,15 @@ module Doocr
   def self.r_draw_planes
     {% if flag?("RANGECHECK") %}
       if Doocr.ds_p - Doocr.drawsegs.to_unsafe > CDoom::MAXDRAWSEGS
-        CDoom.i_error("Error: r_draw_planes: drawsegs overflow (#{Doocr.ds_p - Doocr.drawsegs.to_unsafe})")
+        i_error("Error: r_draw_planes: drawsegs overflow (#{Doocr.ds_p - Doocr.drawsegs.to_unsafe})")
       end
 
       if @@lastvisplane > @@visplanes.size - 1
-        CDoom.i_error("Error: r_draw_planes: visplane overflow (#{@@lastvisplane})")
+        i_error("Error: r_draw_planes: visplane overflow (#{@@lastvisplane})")
       end
 
       if Doocr.lastopening - Doocr.openings.to_unsafe > CDoom::MAXOPENINGS
-        CDoom.i_error("Error: r_draw_planes: opening overflow (#{Doocr.lastopening - Doocr.openings.to_unsafe})")
+        i_error("Error: r_draw_planes: opening overflow (#{Doocr.lastopening - Doocr.openings.to_unsafe})")
       end
     {% end %}
 
@@ -2363,7 +2363,7 @@ module Doocr
 
     {% if flag?("RANGECHECK") %}
       if start >= Doocr.viewwidth || start > stop
-        CDoom.i_error("Error: bad r_render_wall_range: #{start} to #{stop}")
+        i_error("Error: bad r_render_wall_range: #{start} to #{stop}")
       end
     {% end %}
 
@@ -2669,7 +2669,7 @@ module Doocr
   #
   def self.r_install_sprite_lump(lump : LibC::Int, frame : LibC::UInt, rotation : LibC::UInt, flipped : CDoom::DoomBool)
     if frame >= 29 || rotation > 8
-      CDoom.i_error("Error: r_install_sprite_lump: Bad frame characters in lump #{lump}")
+      i_error("Error: r_install_sprite_lump: Bad frame characters in lump #{lump}")
     end
 
     Doocr.maxframe = frame.to_i32! if frame.to_i32! > Doocr.maxframe
@@ -2791,14 +2791,14 @@ module Doocr
       Doocr.maxframe.times do |frame|
         case (Doocr.sprtemp.to_unsafe + frame).value.rotate
         when -1
-          CDoom.i_error("Error: r_init_sprite_defs: No patches found for #{namelist[i]} frame #{'A' + frame}")
+          i_error("Error: r_init_sprite_defs: No patches found for #{namelist[i]} frame #{'A' + frame}")
         when 0
           # only the first rotation is needed
         when 1
           # must have all 8 frames
           8.times do |rotation|
             if (Doocr.sprtemp.to_unsafe + frame).value.lump[rotation] == -1
-              CDoom.i_error("Error: r_init_sprite_defs: Sprite #{namelist[i]} frame #{'A' + frame} is missing rotations")
+              i_error("Error: r_init_sprite_defs: Sprite #{namelist[i]} frame #{'A' + frame} is missing rotations")
             end
           end
         end
@@ -2904,7 +2904,7 @@ module Doocr
       texturecolumn = frac >> FRACBITS
       {% if flag?("RANGECHECK") %}
         if texturecolumn < 0 || texturecolumn >= patch.value.width
-          CDoom.i_error("Error: r_draw_vis_sprite: bad texturecolumn")
+          i_error("Error: r_draw_vis_sprite: bad texturecolumn")
         end
       {% end %}
       column = (patch.as(UInt8*) + (patch.value.columnofs.to_unsafe + texturecolumn).value).as(CDoom::Column*)
@@ -2948,13 +2948,13 @@ module Doocr
     # decide which patch to use for sprite relative to player
     {% if flag?("RANGECHECK") %}
       if thing.value.sprite.to_u32! >= @@sprnames.size.to_u32!
-        CDoom.i_error("Error: r_project_sprite: invalid sprite number #{thing.value.sprite.value} ")
+        i_error("Error: r_project_sprite: invalid sprite number #{thing.value.sprite.value} ")
       end
     {% end %}
     sprdef = Doocr.sprites + thing.value.sprite.value
     {% if flag?("RANGECHECK") %}
       if thing.value.frame & CDoom::FF_FRAMEMASK >= sprdef.value.numframes
-        CDoom.i_error("Error: r_project_sprite: invalid sprite frame #{thing.value.sprite.value} : #{thing.value.frame} ")
+        i_error("Error: r_project_sprite: invalid sprite frame #{thing.value.sprite.value} : #{thing.value.frame} ")
       end
     {% end %}
     sprframe = sprdef.value.spriteframes + (thing.value.frame & CDoom::FF_FRAMEMASK)
@@ -3067,13 +3067,13 @@ module Doocr
     # decide which patch to use
     {% if flag?("RANGECHECK") %}
       if psp.value.state.value.sprite.value >= @@sprnames.size
-        CDoom.i_error("Error: r_draw_psprite: invalid sprite number #{psp.value.state.value.sprite.value} ")
+        i_error("Error: r_draw_psprite: invalid sprite number #{psp.value.state.value.sprite.value} ")
       end
     {% end %}
     sprdef = Doocr.sprites + psp.value.state.value.sprite.value
     {% if flag?("RANGECHECK") %}
       if psp.value.state.value.frame & CDoom::FF_FRAMEMASK >= sprdef.value.numframes
-        CDoom.i_error("Error: r_draw_psprite: invalid sprite frame #{psp.value.state.value.sprite.value} : #{psp.value.state.value.frame} ")
+        i_error("Error: r_draw_psprite: invalid sprite frame #{psp.value.state.value.sprite.value} : #{psp.value.state.value.frame} ")
       end
     {% end %}
     sprframe = sprdef.value.spriteframes + (psp.value.state.value.frame & CDoom::FF_FRAMEMASK)

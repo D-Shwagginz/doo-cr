@@ -200,8 +200,8 @@ module Doocr
           sep = sep - 257
           rightvol = vol - ((vol * sep * sep) >> 16)
 
-          CDoom.i_error("Error: rightvol out of bounds") if rightvol < 0 || rightvol > 127
-          CDoom.i_error("Error: leftvol out of bounds") if leftvol < 0 || leftvol > 127
+          i_error("Error: rightvol out of bounds") if rightvol < 0 || rightvol > 127
+          i_error("Error: leftvol out of bounds") if leftvol < 0 || leftvol > 127
 
           Doocr.channelleftvol_lookup[chan] = Doocr.vol_lookup.to_unsafe + leftvol*256
           Doocr.channelrightvol_lookup[chan] = Doocr.vol_lookup.to_unsafe + rightvol*256
