@@ -13,11 +13,11 @@ endif
 ifeq ($(OS),Windows_NT)
     DETECTED_OS := Windows
 		CURRENT_DIR := $(shell cygpath -m "$(CURDIR)")
-		CRYSTAL_LIBRARY_PATH := shell crystal env CRYSTAL_EXEC_PATH
+		CRYSTAL_LIBRARY_PATH = crystal env CRYSTAL_EXEC_PATH
 else
     UNAME_S := $(shell uname -s)
 		CURRENT_DIR := $(CURDIR)
-		CRYSTAL_LIBRARY_PATH := shell crystal env CRYSTAL_LIBRARY_PATH
+		CRYSTAL_LIBRARY_PATH = crystal env CRYSTAL_LIBRARY_PATH
     ifeq ($(UNAME_S),Linux)
         DETECTED_OS := Linux
     endif
@@ -39,7 +39,7 @@ ifeq ($(DETECTED_OS),Windows)
 	./rsrc/crymble/csfml3/lib/win32/csfml-system-3.dll \
 	./rsrc/crymble/csfml3/lib/win32/csfml-window-3.dll
 	CHANGE_LIB_NAMES := 
-	CRYSTAL_LIBS := libiconv-2.dll libgc-1.dll libwinpthread-1.dll libpcre2-8-0.dll libpcre-2-8-0.dll libstdc++-6.dll libgcc_s_seh-1.dll
+	CRYSTAL_LIBS := libiconv-2.dll libgc-1.dll libwinpthread-1.dll libpcre2-8-0.dll libstdc++-6.dll libgcc_s_seh-1.dll libcrypto-4-x64.dll
 	PREREQS := pacman -S --noconfirm mingw-w64-ucrt-x86_64-gcc \
             mingw-w64-ucrt-x86_64-crystal \
             mingw-w64-ucrt-x86_64-pkg-config \
@@ -48,6 +48,7 @@ ifeq ($(DETECTED_OS),Windows)
             mingw-w64-ucrt-x86_64-openssl \
             mingw-w64-ucrt-x86_64-cmake \
             mingw-w64-ucrt-x86_64-shards \
+						mingw-w64-ucrt-x86_64-rcedit \
             git
 	CRYMBLE := -L$(CURRENT_DIR)/rsrc/crymble/sfml3/lib/win32 -L$(CURRENT_DIR)/rsrc/crymble/csfml3/lib/win32
 else ifeq ($(DETECTED_OS),Linux)
@@ -149,6 +150,8 @@ else ifeq ($(DETECTED_OS),Linux)
 else ifeq ($(DETECTED_OS),Windows)
 	cp -f ./DOOM1.WAD $(OUTDIR)
 	cp -f $(CRYMBLE_LIBS) $(OUTDIR)
+	rcedit $(OUTDIR)/$(EXEC).exe --set-icon ./logo/doo-cr.ico
+	./rsrc/signtool sign //a //fd SHA256 //tr http://timestamp.digicert.com //td SHA256 $(OUTDIR)/$(EXEC).exe
 endif
 
 clean:
@@ -171,9 +174,9 @@ quick: $(addprefix $(OUTDIR)/,$(CRYSTAL_LIBS))
 	$(MAKE) package
 
 define COPY_LIB
-$(OUTDIR)/$(1): $(CRYSTAL_LIBRARY_PATH)/$(2)
+$(OUTDIR)/$(1): $$(shell $(CRYSTAL_LIBRARY_PATH))/$(2)
 	test -d $(OUTDIR) || mkdir -p $(OUTDIR)
-	-cp -f "$(CRYSTAL_LIBRARY_PATH)/$(1)" "$(OUTDIR)/$(1)"
+	-cp -f "$$(shell $(CRYSTAL_LIBRARY_PATH))/$(1)" "$(OUTDIR)/$(1)"
 endef
 
 $(foreach lib,$(CRYSTAL_LIBS),$(eval $(call COPY_LIB,$(lib)))) 
