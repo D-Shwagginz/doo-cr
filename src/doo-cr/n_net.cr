@@ -532,51 +532,42 @@ module Doocr
         CDoom.h_send_packet(i, NCMD_SETUP)
       end
 
-      packet_received = h_get_packet == 1
+      # Handle every packet queued since the last frame, not just one
+      while h_get_packet == 1
+        # Client connection request
+        if Doocr.netbuffer.value.checksum & NCMD_CONNECT != 0 &&
+           Doocr.doomcom.value.remotenode == Doocr.doomcom.value.numplayers
+          Doocr.doomcom.value.numnodes = Doocr.doomcom.value.numnodes + 1
+          Doocr.doomcom.value.numplayers = Doocr.doomcom.value.numplayers + 1
+        end
 
-      # Client connection request
-      if packet_received &&
-         Doocr.netbuffer.value.checksum & NCMD_CONNECT != 0 &&
-         Doocr.doomcom.value.remotenode == Doocr.doomcom.value.numplayers
-        Doocr.doomcom.value.numnodes = Doocr.doomcom.value.numnodes + 1
-        Doocr.doomcom.value.numplayers = Doocr.doomcom.value.numplayers + 1
-      end
-
-      clients_ready = true
-
-      # Client ready check
-      Doocr.doomcom.value.numnodes.times do |i|
-        case @@server_ready_clients[i]
-        when ClientReadyStatus::NoClient
-          # No more clients
-          break
-        when ClientReadyStatus::Ready
-          # Client already ready
-          next
-        when ClientReadyStatus::NotReady
-          # Client is not ready
-          clients_ready = false
-
-          # Check if client is ready
-          if packet_received &&
-             Doocr.netbuffer.value.checksum & NCMD_READY_CLIENT != 0 &&
-             Doocr.doomcom.value.remotenode == i &&
-             Doocr.netbuffer.value.retransmitfrom == 19 &&
-             Doocr.netbuffer.value.starttic == 69 &&
-             Doocr.netbuffer.value.numtics == 0
-            @@server_ready_clients[i] = ClientReadyStatus::Ready
-          end
+        # Client ready
+        node = Doocr.doomcom.value.remotenode
+        if Doocr.netbuffer.value.checksum & NCMD_READY_CLIENT != 0 &&
+           node > 0 && node < CDoom::MAXNETNODES &&
+           @@server_ready_clients[node] == ClientReadyStatus::NotReady &&
+           Doocr.netbuffer.value.retransmitfrom == 19 &&
+           Doocr.netbuffer.value.starttic == 69 &&
+           Doocr.netbuffer.value.numtics == 0
+          @@server_ready_clients[node] = ClientReadyStatus::Ready
         end
       end
 
-      # NEED BREAK
+      clients_ready = true
+      Doocr.doomcom.value.numnodes.times do |i|
+        clients_ready = false if @@server_ready_clients[i] == ClientReadyStatus::NotReady
+      end
 
-      next unless clients_ready
-
-      # Space to start game and end waiting for connections
-      net_frame("Press space to start or Escape to exit", "#{Doocr.doomcom.value.numnodes - 1} player#{
+      # Runs every iteration. check_abort inside net_frame is the pacing (~29 ms)
+      if clients_ready
+        net_frame("Press space to start or Escape to exit", "#{Doocr.doomcom.value.numnodes - 1} player#{
   Doocr.doomcom.value.numnodes != 2 ? "s" : ""
 } connected")
+      else
+        net_frame("Press Escape to exit", "Waiting for clients")
+      end
+
+      next unless clients_ready
       if Raylib::KeyboardKey::Space.down? ||
          Doocr.doomcom.value.numnodes >= CDoom::MAXPLAYERS
         # Distribute ips
@@ -745,7 +736,8 @@ module Doocr
     begin
       c = sock.send(bytes, to: dest)
     rescue ex
-      i_error("Error: packet_send: Failed to send packet to #{dest.address}:#{dest.port}")
+      # i_error("Error: packet_send: Failed to send packet to #{dest.address}:#{dest.port}")
+      STDERR.puts "packet_send: #{dest.address}:#{dest.port}: #{ex.message}"
     end
   end
 
