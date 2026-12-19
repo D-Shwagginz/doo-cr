@@ -176,37 +176,5 @@ end
 until (ARGV.includes?("-headless") || ARGV.includes?("-nosound")) || (RAudio.audio_device_ready? && Doocr.adlmidi_initialized)
 end
 
-Doocr.make_mod do |mod|
-  mod.add_weapon Doocr::Mod::Weapon::WeaponSlot::Pistol do |weapon|
-    weapon.ammo_type = Doocr::Mod::Weapon::AmmoType::Clip
-    weapon.states do |up, down, ready, atk, flash|
-      ready.add "PISG", 'A', 1, (->CDoom.a_weapon_ready).pointer
-      ready.loop
-
-      down.add "PISG", 'A', 1, (->CDoom.a_lower).pointer
-      down.loop
-
-      up.add "PISG", 'A', 1, (->CDoom.a_raise).pointer
-      up.loop
-
-      atk.add "PISG", 'A', 4
-      atk.add "PISG", 'B', 6 do
-        player = mod.get_player
-        unless player.value.mo.null?
-          mo = player.value.mo
-
-          mo.value.momz = Doocr::FRACUNIT * 20
-        end
-      end
-      atk.add "PISG", 'C', 4
-      atk.add "PISG", 'B', 5, (->CDoom.a_refire).pointer
-      atk.goto ready
-
-      flash.add_lit "PISF", 'A', 7, (->CDoom.a_light1).pointer
-      flash.goto 1
-    end
-  end
-end
-
 # Make it happen!
 Doocr.doom_init
