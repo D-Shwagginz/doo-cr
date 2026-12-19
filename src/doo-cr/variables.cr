@@ -115,6 +115,9 @@ module Doocr
   NCMD_INVALID_DIGEST = 0x01000000
   NCMD_CHECKSUM       = 0x00ffffff
 
+  HANDSHAKE_FLAGS = NCMD_SETUP | NCMD_CONNECT | NCMD_DISTRIBUTE |
+                  NCMD_READY_CLIENT | NCMD_INVALID_DIGEST
+
   RESENDCOUNT =   10
   PL_DRONE    = 0x80        # bit flag in doomdata->player
   @@doomport : Int32 = 5029 # CDoom::IPPORT_USERRESERVED + 0x1d

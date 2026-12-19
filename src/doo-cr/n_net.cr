@@ -160,11 +160,14 @@ module Doocr
   #
   def self.get_packets
     while CDoom.h_get_packet != 0
-      next if Doocr.netbuffer.value.checksum & NCMD_SETUP != 0 # extra setup packet
+      next if Doocr.netbuffer.value.checksum & HANDSHAKE_FLAGS != 0
       # puts "get_packets: Got packet with checksum #{Doocr.netbuffer.value.checksum}"
 
-      netconsole = Doocr.netbuffer.value.player & ~PL_DRONE
+      netconsole = (Doocr.netbuffer.value.player & ~PL_DRONE).to_i32
       netnode = Doocr.doomcom.value.remotenode
+
+      next if netconsole >= CDoom::MAXPLAYERS
+      next if netnode < 0 || netnode >= CDoom::MAXNETNODES
 
       # to save bytes, only the low byte of tic numbers are sent
       # Figure out what the rest of the bytes are
