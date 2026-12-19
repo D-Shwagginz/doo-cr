@@ -1260,7 +1260,7 @@ module Doocr
     if Doocr.timingdemo != 0
       endtime = i_get_time
 
-      i_error("Phony Error: Timed #{Doocr.gametic} gametics in #{endtime - Doocr.starttime} realtics")
+      i_error("Phony Error: Timed #{Doocr.gametic} gametics in #{endtime - Doocr.starttime} realtics", 0)
     end
 
     if Doocr.demoplayback != 0
@@ -1289,7 +1289,7 @@ module Doocr
       CDoom.z_free(Doocr.demobuffer)
       Doocr.demorecording = 0
 
-      i_error("Phony Error: Demo #{Doocr.demoname} recorded")
+      i_error("Phony Error: Demo #{Doocr.demoname} recorded", 0)
     end
 
     return 0

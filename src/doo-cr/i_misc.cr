@@ -82,7 +82,7 @@ module Doocr
   #
   # i_error
   #
-  def self.i_error(error : String)
+  def self.i_error(error : String, code : Int32 = -1)
     @@closing = true
     # Message first.
     STDERR.puts error
@@ -97,7 +97,7 @@ module Doocr
 
     CrymbleUI.run(Doocr::CrashApp.new(error)) unless ARGV.includes?("-nogui")
 
-    exit(-1)
+    exit(code)
   end
 
   def self.i_shutdown_graphics
