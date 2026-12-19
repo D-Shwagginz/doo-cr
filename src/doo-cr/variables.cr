@@ -5770,8 +5770,8 @@ module Doocr
   @@save_old_string = ""
 
   @@defaults = [CDoom::Default.new(name: "mouse_sensitivity", location: pointerof(@@mouse_sensitivity), defaultvalue: 5),
-                CDoom::Default.new(name: "sfx_volume", location: pointerof(@@snd_sfx_volume), defaultvalue: 8),
-                CDoom::Default.new(name: "music_volume", location: Doocr.snd_music_volume_ptr, defaultvalue: 8),
+                CDoom::Default.new(name: "sfx_volume", location: pointerof(@@snd_sfx_volume), defaultvalue: 5),
+                CDoom::Default.new(name: "music_volume", location: Doocr.snd_music_volume_ptr, defaultvalue: 5),
                 CDoom::Default.new(name: "show_messages", location: Doocr.show_messages_ptr, defaultvalue: 1),
 
                 CDoom::Default.new(name: "key_right", location: pointerof(@@key_right), defaultvalue: CDoom::KEY_RIGHTARROW),
@@ -5798,7 +5798,7 @@ module Doocr
                 CDoom::Default.new(name: "joyb_use", location: pointerof(@@joybuse), defaultvalue: 3),
                 CDoom::Default.new(name: "joyb_speed", location: pointerof(@@joybspeed), defaultvalue: 2),
 
-                CDoom::Default.new(name: "screenblocks", location: pointerof(@@screenblocks), defaultvalue: 9),
+                CDoom::Default.new(name: "screenblocks", location: pointerof(@@screenblocks), defaultvalue: 10),
                 CDoom::Default.new(name: "detaillevel", location: pointerof(@@detail_level), defaultvalue: 0),
                 CDoom::Default.new(name: "crosshair", location: pointerof(@@crosshair), defaultvalue: 0),
                 CDoom::Default.new(name: "always_run", location: pointerof(@@always_run), defaultvalue: 0),
