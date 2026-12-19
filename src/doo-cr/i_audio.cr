@@ -66,7 +66,7 @@ module Doocr
   def self.i_start_sound(id : Int32, vol : Int32, sep : Int32, pitch : Int32, priority : Int32) : Int32
     # Returns a handle (not used).
     pitch = CDoom::NORM_PITCH if @@randompitch == 0
-    id = CDoom.addsfx(id, vol, Doocr.steptable[pitch], sep)
+    id = addsfx(id, vol, Doocr.steptable[pitch], sep)
     return id
   end
 
@@ -412,7 +412,7 @@ module Doocr
   end
 
   def self.i_unregister_song(handle : LibC::Int)
-    CDoom.i_stop_song(handle)
+    i_stop_song(handle)
   end
 
   def self.i_register_song(data : Void*) : LibC::Int

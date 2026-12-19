@@ -70,7 +70,7 @@ module Doocr
       i_error("Error: stlib_draw_num: n.value.y - CDoom::ST_Y < 0")
     end
 
-    CDoom.v_copy_rect(x, n.value.y - CDoom::ST_Y, CDoom::STLIB_BG, w * numdigits, h, x, n.value.y, CDoom::STLIB_FG)
+    v_copy_rect(x, n.value.y - CDoom::ST_Y, CDoom::STLIB_BG, w * numdigits, h, x, n.value.y, CDoom::STLIB_FG)
 
     # if non-number, do not draw it
     return if num == 1994
@@ -162,7 +162,7 @@ module Doocr
           i_error("Error: stlib_update_multi_icon: y - CDoom::ST_Y < 0")
         end
 
-        CDoom.v_copy_rect(x, y - CDoom::ST_Y, CDoom::STLIB_BG, w, h, x, y, CDoom::STLIB_FG)
+        v_copy_rect(x, y - CDoom::ST_Y, CDoom::STLIB_BG, w, h, x, y, CDoom::STLIB_FG)
       end
       CDoom.v_draw_patch(mi.value.x, mi.value.y, CDoom::STLIB_FG, mi.value.p[mi.value.inum.value])
       mi.value.oldinum = mi.value.inum.value
@@ -197,7 +197,7 @@ module Doocr
       if bi.value.val.value != 0
         CDoom.v_draw_patch(bi.value.x, bi.value.y, CDoom::STLIB_FG, bi.value.p)
       else
-        CDoom.v_copy_rect(x, y - CDoom::ST_Y, CDoom::STLIB_BG, w, h, x, y, CDoom::STLIB_FG)
+        v_copy_rect(x, y - CDoom::ST_Y, CDoom::STLIB_BG, w, h, x, y, CDoom::STLIB_FG)
       end
 
       bi.value.oldval = bi.value.val.value
@@ -214,7 +214,7 @@ module Doocr
 
       CDoom.v_draw_patch(CDoom::ST_FX, 0, CDoom::STLIB_BG, Doocr.faceback) if Doocr.netgame != 0
 
-      CDoom.v_copy_rect(CDoom::ST_X, 0, CDoom::STLIB_BG, CDoom::ST_WIDTH, CDoom::ST_HEIGHT, CDoom::ST_X, CDoom::ST_Y, CDoom::STLIB_FG)
+      v_copy_rect(CDoom::ST_X, 0, CDoom::STLIB_BG, CDoom::ST_WIDTH, CDoom::ST_HEIGHT, CDoom::ST_X, CDoom::ST_Y, CDoom::STLIB_FG)
     end
   end
 
@@ -483,7 +483,7 @@ module Doocr
           Doocr.st_facecount = CDoom::ST_TURNCOUNT
           Doocr.st_faceindex = st_calc_pain_offset + CDoom::ST_OUCHOFFSET
         else
-          badguyangle = CDoom.r_point_to_angle2(Doocr.plyr.value.mo.value.x,
+          badguyangle = r_point_to_angle2(Doocr.plyr.value.mo.value.x,
             Doocr.plyr.value.mo.value.y,
             Doocr.plyr.value.attacker.value.x,
             Doocr.plyr.value.attacker.value.y)
@@ -648,7 +648,7 @@ module Doocr
 
     if palette != Doocr.st_palette
       Doocr.st_palette = palette
-      pal = CDoom.w_cache_lump_num(Doocr.lu_palette, CDoom::PU_CACHE).as(CDoom::Byte*) + palette * 768
+      pal = w_cache_lump_num(Doocr.lu_palette, CDoom::PU_CACHE).as(CDoom::Byte*) + palette * 768
       CDoom.i_set_palette(pal)
     end
   end
@@ -1032,7 +1032,7 @@ module Doocr
   def self.st_stop
     return if Doocr.st_stopped != 0
 
-    CDoom.i_set_palette(CDoom.w_cache_lump_num(Doocr.lu_palette, CDoom::PU_CACHE).as(CDoom::Byte*))
+    CDoom.i_set_palette(w_cache_lump_num(Doocr.lu_palette, CDoom::PU_CACHE).as(CDoom::Byte*))
 
     Doocr.st_stopped = 1
   end

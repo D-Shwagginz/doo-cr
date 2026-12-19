@@ -155,7 +155,7 @@ module Doocr
 
   def self.fixed_div(a : CDoom::Fixed, b : CDoom::Fixed) : CDoom::Fixed
     return (a ^ b) < 0 ? Int32::MIN : Int32::MAX if (doom_abs(a) >> 14) >= doom_abs(b)
-    return CDoom.fixed_div2(a, b)
+    return fixed_div2(a, b)
   end
 
   def self.fixed_div2(a : CDoom::Fixed, b : CDoom::Fixed) : CDoom::Fixed
@@ -167,7 +167,7 @@ module Doocr
 
   def self.doom_strupr(s : LibC::Char*)
     while s.value != 0
-      s.value = CDoom.doom_toupper(s.value).to_u8!
+      s.value = doom_toupper(s.value).to_u8!
       s += 1
     end
   end
@@ -192,7 +192,7 @@ module Doocr
         i_error("Error: Filename base of #{path} >8 chars")
       end
 
-      dest.value = CDoom.doom_toupper(src.value).to_u8!
+      dest.value = doom_toupper(src.value).to_u8!
       dest += 1
       src += 1
     end

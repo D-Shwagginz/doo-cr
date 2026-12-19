@@ -99,7 +99,7 @@ module Doocr
   class_property should_boot : Bool = false
 
   # Launch gui if needed
-  if ARGV.includes?("-nolaunch")
+  if ARGV.includes?("-nogui")
     @@should_boot = true
   else
     CrymbleUI.run(Doocr::LaunchApp.new)

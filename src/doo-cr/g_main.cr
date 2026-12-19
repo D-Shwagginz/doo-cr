@@ -328,7 +328,7 @@ module Doocr
       CDoom.doom_memset(@@players[i].frags, 0, sizeof(typeof(@@players[i].frags)))
     end
 
-    CDoom.p_setup_level(Doocr.gameepisode, Doocr.gamemap, 0, Doocr.gameskill)
+    p_setup_level(Doocr.gameepisode, Doocr.gamemap, 0, Doocr.gameskill)
     Doocr.displayplayer = Doocr.consoleplayer # view the guy you are playing
     Doocr.starttime = i_get_time
     Doocr.gameaction = CDoom::Gameaction::Nothing
@@ -390,7 +390,7 @@ module Doocr
     if Doocr.gamestate == CDoom::Gamestate::Level
       {% if false %}
         if Doocr.devparm != 0 && ev.value.type == CDoom::Evtype::Keydown && ev.value.data1 == ';'.ord
-          CDoom.g_deathmatch_spawn_player(0)
+          g_deathmatch_spawn_player(0)
           return 1
         end
       {% end %}
@@ -446,7 +446,7 @@ module Doocr
   def self.g_ticker
     # do player reborns if needed
     CDoom::MAXPLAYERS.times do |i|
-      CDoom.g_do_reborn(i) if Doocr.playeringame[i] != 0 && @@players[i].playerstate == CDoom::Playerstate::PST_REBORN
+      g_do_reborn(i) if Doocr.playeringame[i] != 0 && @@players[i].playerstate == CDoom::Playerstate::PST_REBORN
     end
 
     # do things to change the game state
@@ -561,7 +561,7 @@ module Doocr
     p = @@players.to_unsafe + player
 
     # clear everything else to defaults
-    CDoom.g_player_reborn(player)
+    g_player_reborn(player)
   end
 
   #
@@ -639,10 +639,10 @@ module Doocr
     Doocr.bodyqueslot += 1
 
     # spawn a teleport fog
-    ss = CDoom.r_point_in_subsector(x, y)
+    ss = r_point_in_subsector(x, y)
     an = (ANG45 &* (mthing.value.angle.tdiv(45))) >> CDoom::ANGLETOFINESHIFT
 
-    mo = CDoom.p_spawn_mobj(x + 20 * @@finecosine[an], y + 20 * @@finesine[an],
+    mo = p_spawn_mobj(x + 20 * @@finecosine[an], y + 20 * @@finesine[an],
       ss.value.sector.value.floorheight, CDoom::Mobjtype::MT_TFOG)
 
     CDoom.s_start_sound(mo, CDoom::Sfxenum::SFX_telept) if @@players[Doocr.consoleplayer].viewz != 1 # don't start sound on first frame
@@ -676,10 +676,10 @@ module Doocr
     y = pmo.value.y.to_i32!
 
     # spawn a teleport fog
-    ss = CDoom.r_point_in_subsector(x, y)
+    ss = r_point_in_subsector(x, y)
     an = (ANG45 &* (pmo.value.angle.tdiv(45))) >> CDoom::ANGLETOFINESHIFT
 
-    mo = CDoom.p_spawn_mobj(x + 20 * @@finecosine[an], y + 20 * @@finesine[an],
+    mo = p_spawn_mobj(x + 20 * @@finecosine[an], y + 20 * @@finesine[an],
       ss.value.sector.value.floorheight, CDoom::Mobjtype::MT_TFOG)
 
     CDoom.s_start_sound(mo, CDoom::Sfxenum::SFX_telept) if @@players[Doocr.consoleplayer].viewz != 1 # don't start sound on first frame
@@ -704,7 +704,7 @@ module Doocr
 
       # spawn at random spot if in death match
       if Doocr.deathmatch != 0
-        CDoom.g_deathmatch_spawn_player(playernum)
+        g_deathmatch_spawn_player(playernum)
         return
       end
 
@@ -751,7 +751,7 @@ module Doocr
     Doocr.gameaction = CDoom::Gameaction::Nothing
 
     CDoom::MAXPLAYERS.times do |i|
-      CDoom.g_player_finish_level(i) if Doocr.playeringame[i] != 0 # take away cards and stuff
+      g_player_finish_level(i) if Doocr.playeringame[i] != 0 # take away cards and stuff
     end
 
     Doocr.am_stop if Doocr.automapactive != 0
@@ -899,7 +899,7 @@ module Doocr
       end
 
       # load a base level
-      CDoom.g_init_new(Doocr.gameskill, Doocr.gameepisode, Doocr.gamemap)
+      g_init_new(Doocr.gameskill, Doocr.gameepisode, Doocr.gamemap)
 
       # get the times
       a = file.read_bytes(UInt8).to_u32
@@ -997,7 +997,7 @@ module Doocr
     Doocr.fastparm = 0
     Doocr.nomonsters = 0
     Doocr.consoleplayer = 0
-    CDoom.g_init_new(Doocr.d_skill, Doocr.d_episode, Doocr.d_map)
+    g_init_new(Doocr.d_skill, Doocr.d_episode, Doocr.d_map)
     Doocr.gameaction = CDoom::Gameaction::Nothing
   end
 
@@ -1229,7 +1229,7 @@ module Doocr
 
     # don't spend a lot of time in loadlevel
     Doocr.precache = 0
-    CDoom.g_init_new(skill, episode, map)
+    g_init_new(skill, episode, map)
     Doocr.precache = 1
 
     Doocr.usergame = 0

@@ -19,7 +19,7 @@ module Doocr
   # Copies the intermission screen framebuffer to the main buffer
   def self.wi_slam_background
     CDoom.doom_memcpy(Doocr.screens[0], Doocr.screens[1], CDoom::SCREENWIDTH * CDoom::SCREENHEIGHT)
-    CDoom.v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
+    v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
   end
 
   # Draws "<Levelname> Finished!"
@@ -208,7 +208,7 @@ module Doocr
     return if p < 0
 
     CDoom.v_draw_patch(x, y, CDoom::FB, Doocr.percent)
-    CDoom.wi_draw_num(x, y, p, -1)
+    wi_draw_num(x, y, p, -1)
   end
 
   # Display level completion time and par,
@@ -221,7 +221,7 @@ module Doocr
 
       loop do
         n = (t // div) % 60
-        x = CDoom.wi_draw_num(x, y, n, 2) - Doocr.colon.value.width
+        x = wi_draw_num(x, y, n, 2) - Doocr.colon.value.width
         div *= 60
 
         # draw
@@ -368,7 +368,7 @@ module Doocr
             Doocr.dm_frags[i][j] = @@plrs[i].frags[j] if Doocr.playeringame[j] != 0
           end
 
-          Doocr.dm_totals[i] = CDoom.wi_frag_sum(i)
+          Doocr.dm_totals[i] = wi_frag_sum(i)
         end
       end
 
@@ -402,7 +402,7 @@ module Doocr
               stillticking = true
             end
           end
-          Doocr.dm_totals[i] = CDoom.wi_frag_sum(i)
+          Doocr.dm_totals[i] = wi_frag_sum(i)
 
           Doocr.dm_totals[i] = 99 if Doocr.dm_totals[i] > 99
           Doocr.dm_totals[i] = -99 if Doocr.dm_totals[i] < -99
@@ -485,11 +485,11 @@ module Doocr
 
       if Doocr.playeringame[i] != 0
         CDoom::MAXPLAYERS.times do |j|
-          CDoom.wi_draw_num(x + w, y, Doocr.dm_frags[i][j], 2) if Doocr.playeringame[j] != 0
+          wi_draw_num(x + w, y, Doocr.dm_frags[i][j], 2) if Doocr.playeringame[j] != 0
 
           x += CDoom::DM_SPACINGX
         end
-        CDoom.wi_draw_num(CDoom::DM_TOTALSX + w, y, Doocr.dm_totals[i], 2)
+        wi_draw_num(CDoom::DM_TOTALSX + w, y, Doocr.dm_totals[i], 2)
       end
       y += CDoom::WI_SPACINGY
     end
@@ -511,7 +511,7 @@ module Doocr
       Doocr.cnt_secret[i] = 0
       Doocr.cnt_frags[i] = 0
 
-      Doocr.dofrags += CDoom.wi_frag_sum(i)
+      Doocr.dofrags += wi_frag_sum(i)
     end
 
     Doocr.dofrags = ((Doocr.dofrags == 0).to_unsafe == 0).to_unsafe
@@ -533,7 +533,7 @@ module Doocr
         Doocr.cnt_items[i] = (@@plrs[i].sitems * 100) // @@wbs.maxitems
         Doocr.cnt_secret[i] = (@@plrs[i].ssecret * 100) // @@wbs.maxsecret
 
-        Doocr.cnt_frags[i] = CDoom.wi_frag_sum(i) if Doocr.dofrags != 0
+        Doocr.cnt_frags[i] = wi_frag_sum(i) if Doocr.dofrags != 0
       end
       CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_barexp.value)
       Doocr.ng_state = 10
@@ -612,7 +612,7 @@ module Doocr
 
         Doocr.cnt_frags[i] = Doocr.cnt_frags[i] + 1
 
-        if Doocr.cnt_frags[i] >= (fsum = CDoom.wi_frag_sum(i))
+        if Doocr.cnt_frags[i] >= (fsum = wi_frag_sum(i))
           Doocr.cnt_frags[i] = fsum
         else
           stillticking = true
@@ -678,15 +678,15 @@ module Doocr
       CDoom.v_draw_patch(x - Doocr.p[i].value.width, y, CDoom::FB, Doocr.star) if i == Doocr.me
 
       x += CDoom::NG_SPACINGX
-      CDoom.wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_kills[i])
+      wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_kills[i])
       x += CDoom::NG_SPACINGX
-      CDoom.wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_items[i])
+      wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_items[i])
       x += CDoom::NG_SPACINGX
-      CDoom.wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_secret[i])
+      wi_draw_percent(x - pwidth, y + 10, Doocr.cnt_secret[i])
       x += CDoom::NG_SPACINGX
 
       if Doocr.dofrags != 0
-        CDoom.wi_draw_num(x, y + 10, Doocr.cnt_frags[i], -1)
+        wi_draw_num(x, y + 10, Doocr.cnt_frags[i], -1)
       end
 
       y += CDoom::WI_SPACINGY
@@ -802,19 +802,19 @@ module Doocr
     wi_draw_lf
 
     CDoom.v_draw_patch(CDoom::SP_STATSX, CDoom::SP_STATSY, CDoom::FB, Doocr.kills)
-    CDoom.wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY, Doocr.cnt_kills[0])
+    wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY, Doocr.cnt_kills[0])
 
     CDoom.v_draw_patch(CDoom::SP_STATSX, CDoom::SP_STATSY + lh, CDoom::FB, Doocr.items)
-    CDoom.wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY + lh, Doocr.cnt_items[0])
+    wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY + lh, Doocr.cnt_items[0])
 
     CDoom.v_draw_patch(CDoom::SP_STATSX, CDoom::SP_STATSY + 2 * lh, CDoom::FB, Doocr.sp_secret)
-    CDoom.wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY + 2 * lh, Doocr.cnt_secret[0])
+    wi_draw_percent(CDoom::SCREENWIDTH - CDoom::SP_STATSX, CDoom::SP_STATSY + 2 * lh, Doocr.cnt_secret[0])
 
     CDoom.v_draw_patch(CDoom::SP_TIMEX, CDoom::SP_TIMEY, CDoom::FB, Doocr.time_patch)
-    CDoom.wi_draw_time(CDoom::SCREENWIDTH // 2 - CDoom::SP_TIMEX, CDoom::SP_TIMEY, Doocr.cnt_time)
+    wi_draw_time(CDoom::SCREENWIDTH // 2 - CDoom::SP_TIMEX, CDoom::SP_TIMEY, Doocr.cnt_time)
 
     CDoom.v_draw_patch(CDoom::SCREENWIDTH // 2 + CDoom::SP_TIMEX, CDoom::SP_TIMEY, CDoom::FB, Doocr.par)
-    CDoom.wi_draw_time(CDoom::SCREENWIDTH - CDoom::SP_TIMEX, CDoom::SP_TIMEY, Doocr.cnt_par)
+    wi_draw_time(CDoom::SCREENWIDTH - CDoom::SP_TIMEX, CDoom::SP_TIMEY, Doocr.cnt_par)
   end
 
   # Checks to see if the intermission should accelerate (skip)

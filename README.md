@@ -33,7 +33,7 @@ Running doo-cr will boot up a gui to help you configure doo-cr to your liking.
 By default it will use an autodetected .wad file and will place the config file in the current directory.
 On MacOS, it will use `~/Library/Application Support/doo-cr`.
 
-You can also use command line arguments paired with `-nolaunch` to skip the gui launcher
+You can also use command line arguments paired with `-nogui` to skip the gui launcher and crash log
 
 To specify a wad file use `-iwad`, or if wanting to load a patch wad file as an iwad, like Chex Quest for example, use `-fwad` (force wad)
 

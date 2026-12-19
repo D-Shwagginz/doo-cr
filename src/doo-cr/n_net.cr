@@ -64,11 +64,11 @@ module Doocr
     if Doocr.debugfile
       realretrans = -1
       if Doocr.netbuffer.value.checksum & NCMD_RETRANSMIT != 0
-        realretrans = CDoom.expand_tics(Doocr.netbuffer.value.retransmitfrom)
+        realretrans = expand_tics(Doocr.netbuffer.value.retransmitfrom)
       end
 
       Doocr.debug_fprint("send (")
-      Doocr.debug_fprint(CDoom.doom_itoa(CDoom.expand_tics(Doocr.netbuffer.value.starttic), 10))
+      Doocr.debug_fprint(CDoom.doom_itoa(expand_tics(Doocr.netbuffer.value.starttic), 10))
       Doocr.debug_fprint(" + ")
       Doocr.debug_fprint(CDoom.doom_itoa(Doocr.netbuffer.value.numtics, 10))
       Doocr.debug_fprint(", R ")
@@ -130,13 +130,13 @@ module Doocr
       else
         realretrans = -1
         if Doocr.netbuffer.value.checksum & NCMD_RETRANSMIT != 0
-          realretrans = CDoom.expand_tics(Doocr.netbuffer.value.retransmitfrom)
+          realretrans = expand_tics(Doocr.netbuffer.value.retransmitfrom)
         end
 
         Doocr.debug_fprint("get ")
         Doocr.debug_fprint(CDoom.doom_itoa(Doocr.doomcom.value.remotenode, 10))
         Doocr.debug_fprint(" = (")
-        Doocr.debug_fprint(CDoom.doom_itoa(CDoom.expand_tics(Doocr.netbuffer.value.starttic), 10))
+        Doocr.debug_fprint(CDoom.doom_itoa(expand_tics(Doocr.netbuffer.value.starttic), 10))
         Doocr.debug_fprint(" + ")
         Doocr.debug_fprint(CDoom.doom_itoa(Doocr.netbuffer.value.numtics, 10))
         Doocr.debug_fprint(", R ")
@@ -171,7 +171,7 @@ module Doocr
 
       # to save bytes, only the low byte of tic numbers are sent
       # Figure out what the rest of the bytes are
-      realstart = CDoom.expand_tics(Doocr.netbuffer.value.starttic)
+      realstart = expand_tics(Doocr.netbuffer.value.starttic)
       realend = realstart + Doocr.netbuffer.value.numtics
 
       # check for exiting the game
@@ -197,7 +197,7 @@ module Doocr
       # check for retransmit request
       if Doocr.resendcount[netnode] <= 0 &&
          (Doocr.netbuffer.value.checksum & NCMD_RETRANSMIT) != 0
-        Doocr.resendto[netnode] = CDoom.expand_tics(Doocr.netbuffer.value.retransmitfrom)
+        Doocr.resendto[netnode] = expand_tics(Doocr.netbuffer.value.retransmitfrom)
         if Doocr.debugfile
           Doocr.debug_fprint("retransmit from ")
           Doocr.debug_fprint(CDoom.doom_itoa(Doocr.resendto[netnode], 10))
@@ -672,7 +672,7 @@ module Doocr
       (Doocr.doomcom.value.numnodes - 1).times do |j|
         j += 1
         CDoom.h_send_packet(j, NCMD_EXIT) if Doocr.nodeingame[j] != 0
-        CDoom.i_wait_vbl(1)
+        i_wait_vbl(1)
       end
     end
   end

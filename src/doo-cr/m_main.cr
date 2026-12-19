@@ -168,7 +168,7 @@ module Doocr
   #
   def self.m_quicksave_response(ch : Int32)
     if ch == 'y'.ord
-      CDoom.m_do_save(Doocr.quick_save_slot)
+      m_do_save(Doocr.quick_save_slot)
       CDoom.s_start_sound(Pointer(Void).null, CDoom::Sfxenum::SFX_swtchx)
     end
   end
@@ -189,7 +189,7 @@ module Doocr
       return
     end
     m_start_message(@@deh_qsprompt_1 + @@savegamestrings[Doocr.quick_save_slot] + @@deh_qsprompt_2,
-      ->CDoom.m_quicksave_response(Int32), 1)
+      ->m_quicksave_response(Int32), 1)
   end
 
   #
@@ -213,7 +213,7 @@ module Doocr
       return
     end
     m_start_message(@@deh_qlprompt_1 + @@savegamestrings[Doocr.quick_save_slot] + @@deh_qlprompt_2,
-      ->CDoom.m_quickload_response(Int32), 1)
+      ->m_quickload_response(Int32), 1)
   end
 
   #
@@ -272,7 +272,7 @@ module Doocr
       Doocr.snd_music_volume += 1 if Doocr.snd_music_volume < 15
     end
 
-    CDoom.s_set_music_volume(Doocr.snd_music_volume)
+    s_set_music_volume(Doocr.snd_music_volume)
   end
 
   #
@@ -319,7 +319,7 @@ module Doocr
 
   def self.m_choose_skill(choice : Int32)
     if choice == CDoom::Skill::Nightmare.value
-      m_start_message(@@deh_nightmare, ->CDoom.m_verify_nightmare(Int32), 1)
+      m_start_message(@@deh_nightmare, ->m_verify_nightmare(Int32), 1)
       return
     end
 
@@ -601,7 +601,7 @@ module Doocr
       return
     end
 
-    m_start_message(@@deh_endgame, ->CDoom.m_endgame_response(Int32), 1)
+    m_start_message(@@deh_endgame, ->m_endgame_response(Int32), 1)
   end
 
   #
@@ -633,7 +633,7 @@ module Doocr
       else
         CDoom.s_start_sound(Pointer(Void).null, Doocr.quitsounds[(Doocr.gametic >> 2) & 7])
       end
-      CDoom.i_wait_vbl(105)
+      i_wait_vbl(105)
     end
     i_quit
   end
@@ -653,7 +653,7 @@ module Doocr
     end
     string += "\n\n(press y to quit)"
 
-    m_start_message(string, ->CDoom.m_quit_response(Int32), 1)
+    m_start_message(string, ->m_quit_response(Int32), 1)
   end
 
   def self.m_change_sensitivity(choice : Int32)
@@ -684,7 +684,7 @@ module Doocr
       end
     end
 
-    CDoom.r_set_view_size(Doocr.screenblocks, Doocr.detail_level)
+    r_set_view_size(Doocr.screenblocks, Doocr.detail_level)
   end
 
   #
@@ -891,9 +891,9 @@ module Doocr
         @@savegamestrings[Doocr.save_slot] = @@save_old_string
       when CDoom::KEY_ENTER
         Doocr.save_string_enter = 0
-        CDoom.m_do_save(Doocr.save_slot) # if CDoom.savegamestrings[Doocr.save_slot][0] != 0 allows empty saves
+        m_do_save(Doocr.save_slot) # if CDoom.savegamestrings[Doocr.save_slot][0] != 0 allows empty saves
       else
-        ch = CDoom.doom_toupper(ch)
+        ch = doom_toupper(ch)
         unless ch != 32 && (ch - CDoom::HU_FONTSTART < 0 || ch - CDoom::HU_FONTSTART >= CDoom::HU_FONTSIZE)
           if ch >= 32 && ch <= 127 &&
              @@savegamestrings[Doocr.save_slot].size < CDoom::SAVESTRINGSIZE - 1 &&
@@ -1214,7 +1214,7 @@ module Doocr
 
   def self.m_draw_text(x : Int32, y : Int32, direct : CDoom::DoomBool, string : LibC::Char*) : LibC::Int
     while string.value != 0
-      c = CDoom.doom_toupper(string.value) - CDoom::HU_FONTSTART
+      c = doom_toupper(string.value) - CDoom::HU_FONTSTART
       string += 1
       if c < 0 || c > CDoom::HU_FONTSIZE
         x += 4

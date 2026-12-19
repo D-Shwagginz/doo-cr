@@ -171,7 +171,7 @@ module Doocr
     end
 
     # do a piece of wipe-in
-    CDoom.v_mark_rect(0, 0, width, height)
+    v_mark_rect(0, 0, width, height)
     rc = @@wipes[wipeno * 3 + 1].call(width, height, ticks)
 
     # final stuff

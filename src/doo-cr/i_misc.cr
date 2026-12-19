@@ -95,7 +95,7 @@ module Doocr
     i_shutdown_music
     i_shutdown_graphics
 
-    CrymbleUI.run(Doocr::CrashApp.new(error))
+    CrymbleUI.run(Doocr::CrashApp.new(error)) unless ARGV.includes?("-nogui")
 
     exit(-1)
   end

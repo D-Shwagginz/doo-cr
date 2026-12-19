@@ -48,10 +48,6 @@ fun doom_strncmp(str1 : UInt8*, str2 : UInt8*, n : Int32) : Int32
   Doocr.doom_strncmp(str1, str2, n)
 end
 
-fun doom_toupper(c : Int32) : Int32
-  Doocr.doom_toupper(c)
-end
-
 fun doom_strcasecmp(str1 : UInt8*, str2 : UInt8*) : Int32
   Doocr.doom_strcasecmp(str1, str2)
 end
@@ -84,36 +80,12 @@ fun doom_fprint(handle : Void*, str : UInt8*) : Int32
   Doocr.doom_fprint(handle, str)
 end
 
-fun doom_key_down(key : CDoom::DoomKey)
-  Doocr.doom_key_down(key)
-end
-
-fun doom_key_up(key : CDoom::DoomKey)
-  Doocr.doom_key_up(key)
-end
-
-fun doom_button_down(button : CDoom::DoomButton)
-  Doocr.doom_button_down(button)
-end
-
-fun doom_button_up(button : CDoom::DoomButton)
-  Doocr.doom_button_up(button)
-end
-
-fun doom_mouse_move(delta_x : Int32, delta_y : Int32)
-  Doocr.doom_mouse_move(delta_x, delta_y)
-end
-
 fun d_post_event = D_PostEvent(ev : CDoom::Event*)
   Doocr.d_post_event(ev)
 end
 
 fun d_add_file = D_AddFile(file : LibC::Char*)
   Doocr.d_add_file(String.new(file))
-end
-
-fun expand_tics = ExpandTics(low : LibC::Int) : LibC::Int
-  Doocr.expand_tics(low)
 end
 
 fun h_send_packet = HSendPacket(node : LibC::Int, flags : LibC::Int)
@@ -141,24 +113,8 @@ fun g_responder = G_Responder(ev : CDoom::Event*) : CDoom::DoomBool
 end
 
 
-fun g_player_finish_level = G_PlayerFinishLevel(player : LibC::Int)
-  Doocr.g_player_finish_level(player)
-end
-
-fun g_player_reborn = G_PlayerReborn(player : LibC::Int)
-  Doocr.g_player_reborn(player)
-end
-
 fun g_check_spot = G_CheckSpot(playernum : LibC::Int, mthing : CDoom::Mapthing*) : CDoom::DoomBool
   Doocr.g_check_spot(playernum, mthing)
-end
-
-fun g_deathmatch_spawn_player = G_DeathMatchSpawnPlayer(playernum : LibC::Int)
-  Doocr.g_deathmatch_spawn_player(playernum)
-end
-
-fun g_do_reborn = G_DoReborn(playernum : LibC::Int)
-  Doocr.g_do_reborn(playernum)
 end
 
 fun g_load_game = G_LoadGame(name : LibC::Char*)
@@ -171,10 +127,6 @@ end
 
 fun g_defered_init_new = G_DeferedInitNew(skill : CDoom::Skill, episode : LibC::Int, map : LibC::Int)
   Doocr.g_defered_init_new(skill, episode, map)
-end
-
-fun g_init_new = G_InitNew(skill : CDoom::Skill, episode : LibC::Int, map : LibC::Int)
-  Doocr.g_init_new(skill, episode, map)
 end
 
 fun g_read_demo_ticcmd = G_ReadDemoTiccmd(cmd : CDoom::Ticcmd*)
@@ -304,76 +256,16 @@ fun getsfx(sfxname : LibC::Char*, len : LibC::Int*) : Void*
   Doocr.getsfx(sfxname, len)
 end
 
-fun addsfx(sfxid : LibC::Int, volume : LibC::Int, step : LibC::Int, seperation : LibC::Int) : LibC::Int
-  Doocr.addsfx(sfxid, volume, step, seperation)
-end
-
-fun i_set_music_volume = I_SetMusicVolume(volume : LibC::Int)
-  Doocr.i_set_music_volume(volume)
-end
-
 fun i_get_sfx_lump_num = I_GetSfxLumpNum(sfx : CDoom::Sfxinfo*) : LibC::Int
   Doocr.i_get_sfx_lump_num(sfx)
-end
-
-fun i_start_sound = I_StartSound(id : LibC::Int, vol : LibC::Int, sep : LibC::Int, pitch : LibC::Int, priority : LibC::Int) : LibC::Int
-  Doocr.i_start_sound(id, vol, sep, pitch, priority)
-end
-
-fun i_stop_sound = I_StopSound(handle : LibC::Int)
-  Doocr.i_stop_sound(handle)
-end
-
-fun i_sound_is_playing = I_SoundIsPlaying(handle : LibC::Int) : LibC::Int
-  Doocr.i_sound_is_playing(handle)
-end
-
-fun i_update_sound_params = I_UpdateSoundParams(handle : LibC::Int, vol : LibC::Int, sep : LibC::Int, pitch : LibC::Int)
-  Doocr.i_update_sound_params(handle, vol, sep, pitch)
-end
-
-fun i_play_song = I_PlaySong(handle : LibC::Int, looping : LibC::Int)
-  Doocr.i_play_song(handle, looping)
-end
-
-fun i_pause_song = I_PauseSong(handle : LibC::Int)
-  Doocr.i_pause_song(handle)
-end
-
-fun i_resume_song = I_ResumeSong(handle : LibC::Int)
-  Doocr.i_resume_song(handle)
-end
-
-fun i_stop_song = I_StopSong(handle : LibC::Int)
-  Doocr.i_stop_song(handle)
-end
-
-fun i_unregister_song = I_UnRegisterSong(handle : LibC::Int)
-  Doocr.i_unregister_song(handle)
 end
 
 fun i_register_song = I_RegisterSong(data : Void*) : LibC::Int
   Doocr.i_register_song(data)
 end
 
-fun i_qry_song_playing = I_QrySongPlaying(handle : LibC::Int) : LibC::Int
-  Doocr.i_qry_song_playing(handle)
-end
-
-fun i_tactile = I_Tactile(on : LibC::Int, off : LibC::Int, total : LibC::Int)
-  Doocr.i_tactile(on, off, total)
-end
-
 fun i_zone_base = I_ZoneBase(size : LibC::Int*) : CDoom::Byte*
   Doocr.i_zone_base(size)
-end
-
-fun i_wait_vbl = I_WaitVBL(count : LibC::Int)
-  Doocr.i_wait_vbl(count)
-end
-
-fun i_alloc_low = I_AllocLow(length : LibC::Int) : CDoom::Byte*
-  Doocr.i_alloc_low(length)
 end
 
 fun i_read_screen = I_ReadScreen(scr : CDoom::Byte*)
@@ -398,134 +290,6 @@ end
 
 fun cht_get_param = cht_GetParam(cht : CDoom::Cheatseq*, buffer : LibC::Char*)
   Doocr.cht_get_param(Doocr.cheat_me, buffer)
-end
-
-fun fixed_mul = FixedMul(a : CDoom::Fixed, b : CDoom::Fixed) : CDoom::Fixed
-  Doocr.fixed_mul(a, b)
-end
-
-fun fixed_div = FixedDiv(a : CDoom::Fixed, b : CDoom::Fixed) : CDoom::Fixed
-  Doocr.fixed_div(a, b)
-end
-
-fun fixed_div2 = FixedDiv2(a : CDoom::Fixed, b : CDoom::Fixed) : CDoom::Fixed
-  Doocr.fixed_div2(a, b)
-end
-
-fun m_draw_save_load_border = M_DrawSaveLoadBorder(x : LibC::Int, y : LibC::Int)
-  Doocr.m_draw_save_load_border(x, y)
-end
-
-fun m_load_select = M_LoadSelect(choice : LibC::Int)
-  Doocr.m_load_select(choice)
-end
-
-fun m_load_game = M_LoadGame(choice : LibC::Int)
-  Doocr.m_load_game(choice)
-end
-
-fun m_do_save = M_DoSave(slot : LibC::Int)
-  Doocr.m_do_save(slot)
-end
-
-fun m_save_select = M_SaveSelect(choice : LibC::Int)
-  Doocr.m_save_select(choice)
-end
-
-fun m_save_game = M_SaveGame(choice : LibC::Int)
-  Doocr.m_save_game(choice)
-end
-
-fun m_quicksave_response = M_QuickSaveResponse(ch : LibC::Int)
-  Doocr.m_quicksave_response(ch)
-end
-
-fun m_quickload_response = M_QuickLoadResponse(ch : LibC::Int)
-  Doocr.m_quickload_response(ch)
-end
-
-fun m_sound = M_Sound(choice : LibC::Int)
-  Doocr.m_sound(choice)
-end
-
-fun m_sfxvol = M_SfxVol(choice : LibC::Int)
-  Doocr.m_sfxvol(choice)
-end
-
-fun m_musicvol = M_MusicVol(choice : LibC::Int)
-  Doocr.m_musicvol(choice)
-end
-
-fun m_new_game = M_NewGame(choice : LibC::Int)
-  Doocr.m_new_game(choice)
-end
-
-fun m_verify_nightmare = M_VerifyNightmare(ch : LibC::Int)
-  Doocr.m_verify_nightmare(ch)
-end
-
-fun m_choose_skill = M_ChooseSkill(choice : LibC::Int)
-  Doocr.m_choose_skill(choice)
-end
-
-fun m_episode = M_Episode(choice : LibC::Int)
-  Doocr.m_episode(choice)
-end
-
-fun m_options = M_Options(choice : LibC::Int)
-  Doocr.m_options(choice)
-end
-
-fun m_change_messages = M_ChangeMessages(choice : LibC::Int)
-  Doocr.m_change_messages(choice)
-end
-
-fun m_change_crosshair = M_ChangeCrosshair(choice : LibC::Int)
-  Doocr.m_change_crosshair(choice)
-end
-
-fun m_change_alwaysrun = M_ChangeAlwaysRun(choice : LibC::Int)
-  Doocr.m_change_alwaysrun(choice)
-end
-
-fun m_endgame_response = M_EndGameResponse(ch : Int32)
-  Doocr.m_endgame_response(ch)
-end
-
-fun m_endgame = M_EndGame(choice : LibC::Int)
-  Doocr.m_endgame(choice)
-end
-
-fun m_readthis = M_ReadThis(choice : LibC::Int)
-  Doocr.m_readthis(choice)
-end
-
-fun m_readthis2 = M_ReadThis2(choice : LibC::Int)
-  Doocr.m_readthis2(choice)
-end
-
-fun m_finish_readthis = M_FinishReadThis(choice : LibC::Int)
-  Doocr.m_finish_readthis(choice)
-end
-
-fun m_quit_response = M_QuitResponse(ch : LibC::Int)
-  Doocr.m_quit_response(ch)
-end
-
-fun m_change_sensitivity = M_ChangeSensitivity(choice : LibC::Int)
-  Doocr.m_change_sensitivity(choice)
-end
-
-fun m_mouse_move = M_MouseMove(choice : LibC::Int)
-  Doocr.m_mouse_move(choice)
-end
-
-fun m_size_display = M_SizeDisplay(choice : LibC::Int)
-  Doocr.m_size_display(choice)
-end
-
-fun m_draw_thermo = M_DrawThermo(x : LibC::Int, y : LibC::Int, therm_width : LibC::Int, therm_dot : LibC::Int)
-  Doocr.m_draw_thermo(x, y, therm_width, therm_dot)
 end
 
 fun m_string_height = M_StringHeight(string : LibC::Char*) : LibC::Int
@@ -1016,10 +780,6 @@ fun p_change_sector = P_ChangeSector(sector : CDoom::Sector*, crunch : CDoom::Do
   Doocr.p_change_sector(sector, crunch)
 end
 
-fun p_aprox_distance = P_AproxDistance(dx : CDoom::Fixed, dy : CDoom::Fixed) : CDoom::Fixed
-  Doocr.p_aprox_distance(dx, dy)
-end
-
 fun p_point_on_line_side = P_PointOnLineSide(x : CDoom::Fixed, y : CDoom::Fixed, line : CDoom::Line*) : LibC::Int
   Doocr.p_point_on_line_side(x, y, line)
 end
@@ -1100,10 +860,6 @@ fun p_mobj_thinker = P_MobjThinker(mobj : CDoom::Mobj*)
   Doocr.p_mobj_thinker(mobj)
 end
 
-fun p_spawn_mobj = P_SpawnMobj(x : CDoom::Fixed, y : CDoom::Fixed, z : CDoom::Fixed, type : CDoom::Mobjtype) : CDoom::Mobj*
-  Doocr.p_spawn_mobj(x, y, z, type)
-end
-
 fun p_remove_mobj = P_RemoveMobj(mobj : CDoom::Mobj*)
   Doocr.p_remove_mobj(mobj)
 end
@@ -1114,14 +870,6 @@ end
 
 fun p_spawn_map_thing = P_SpawnMapThing(mthing : CDoom::Mapthing*)
   Doocr.p_spawn_map_thing(mthing)
-end
-
-fun p_spawn_puff = P_SpawnPuff(x : CDoom::Fixed, y : CDoom::Fixed, z : CDoom::Fixed)
-  Doocr.p_spawn_puff(x, y, z)
-end
-
-fun p_spawn_blood = P_SpawnBlood(x : CDoom::Fixed, y : CDoom::Fixed, z : CDoom::Fixed, damage : LibC::Int)
-  Doocr.p_spawn_blood(x, y, z, damage)
 end
 
 fun p_check_missile_spawn = P_CheckMissileSpawn(th : CDoom::Mobj*)
@@ -1142,10 +890,6 @@ end
 
 fun ev_do_plat = EV_DoPlat(line : CDoom::Line*, type : CDoom::Plattype, amount : LibC::Int) : LibC::Int
   Doocr.ev_do_plat(line, type, amount)
-end
-
-fun p_activate_in_stasis = P_ActivateInStasis(tag : LibC::Int)
-  Doocr.p_activate_in_stasis(tag)
 end
 
 fun ev_stop_plat = EV_StopPlat(line : CDoom::Line*)
@@ -1276,42 +1020,6 @@ fun p_move_psprites = P_MovePsprites(curplayer : CDoom::Player*)
   Doocr.p_move_psprites(curplayer)
 end
 
-fun p_load_vertexes = P_LoadVertexes(lump : LibC::Int)
-  Doocr.p_load_vertexes(lump)
-end
-
-fun p_load_segs = P_LoadSegs(lump : LibC::Int)
-  Doocr.p_load_segs(lump)
-end
-
-fun p_load_subsectors = P_LoadSubsectors(lump : LibC::Int)
-  Doocr.p_load_subsectors(lump)
-end
-
-fun p_load_sectors = P_LoadSectors(lump : LibC::Int)
-  Doocr.p_load_sectors(lump)
-end
-
-fun p_load_nodes = P_LoadNodes(lump : LibC::Int)
-  Doocr.p_load_nodes(lump)
-end
-
-fun p_load_things = P_LoadThings(lump : LibC::Int)
-  Doocr.p_load_things(lump)
-end
-
-fun p_load_linedefs = P_LoadLineDefs(lump : LibC::Int)
-  Doocr.p_load_linedefs(lump)
-end
-
-fun p_load_sidedefs = P_LoadSideDefs(lump : LibC::Int)
-  Doocr.p_load_sidedefs(lump)
-end
-
-fun p_setup_level = P_SetupLevel(episode : LibC::Int, map : LibC::Int, playermask : LibC::Int, skill : CDoom::Skill)
-  Doocr.p_setup_level(episode, map, playermask, skill)
-end
-
 fun p_divline_side = P_DivlineSide(x : CDoom::Fixed, y : CDoom::Fixed, node : CDoom::Divline*) : LibC::Int
   Doocr.p_divline_side(x, y, node)
 end
@@ -1320,28 +1028,8 @@ fun p_intercept_vector2 = P_InterceptVector2(v2 : CDoom::Divline*, v1 : CDoom::D
   Doocr.p_intercept_vector2(v2, v1)
 end
 
-fun p_cross_subsector = P_CrossSubsector(num : LibC::Int) : CDoom::DoomBool
-  Doocr.p_cross_subsector(num)
-end
-
-fun p_cross_bsp_node = P_CrossBSPNode(bspnum : LibC::Int) : CDoom::DoomBool
-  Doocr.p_cross_bsp_node(bspnum)
-end
-
 fun p_check_sight = P_CheckSight(t1 : CDoom::Mobj*, t2 : CDoom::Mobj*) : CDoom::DoomBool
   Doocr.p_check_sight(t1, t2)
-end
-
-fun get_side = getSide(current_sector : LibC::Int, line : LibC::Int, side : LibC::Int) : CDoom::Side*
-  Doocr.get_side(current_sector, line, side)
-end
-
-fun get_sector = getSector(current_sector : LibC::Int, line : LibC::Int, side : LibC::Int) : CDoom::Sector*
-  Doocr.get_sector(current_sector, line, side)
-end
-
-fun two_sided = twoSided(sector : LibC::Int, line : LibC::Int) : LibC::Int
-  Doocr.two_sided(sector, line)
 end
 
 fun get_next_sector = getNextSector(line : CDoom::Line*, sec : CDoom::Sector*) : CDoom::Sector*
@@ -1432,14 +1120,6 @@ fun p_player_think = P_PlayerThink(player : CDoom::Player*)
   Doocr.p_player_think(player)
 end
 
-fun r_clip_solid_wall_segment = R_ClipSolidWallSegment(first : LibC::Int, last : LibC::Int)
-  Doocr.r_clip_solid_wall_segment(first, last)
-end
-
-fun r_clip_pass_wall_segment = R_ClipPassWallSegment(first : LibC::Int, last : LibC::Int)
-  Doocr.r_clip_pass_wall_segment(first, last)
-end
-
 fun r_addline = R_AddLine(line : CDoom::Seg*)
   Doocr.r_addline(line)
 end
@@ -1448,24 +1128,8 @@ fun r_check_bbox = R_CheckBBox(bspcoord : CDoom::Fixed*) : CDoom::DoomBool
   Doocr.r_check_bbox(bspcoord)
 end
 
-fun r_subsector = R_Subsector(num : LibC::Int)
-  Doocr.r_subsector(num)
-end
-
-fun r_render_bsp_node = R_RenderBSPNode(bspnum : LibC::Int)
-  Doocr.r_render_bsp_node(bspnum)
-end
-
 fun r_draw_column_in_cache = R_DrawColumnInCache(patch : CDoom::Column*, cache : CDoom::Byte*, originy : LibC::Int, cacheheight : LibC::Int)
   Doocr.r_draw_column_in_cache(patch, cache, originy, cacheheight)
-end
-
-fun r_generate_composite = R_GenerateComposite(texnum : LibC::Int)
-  Doocr.r_generate_composite(texnum)
-end
-
-fun r_generate_lookup = R_GenerateLookup(texnum : LibC::Int)
-  Doocr.r_generate_lookup(texnum)
 end
 
 fun r_get_column = R_GetColumn(tex : LibC::Int, col : LibC::Int) : CDoom::Byte*
@@ -1484,10 +1148,6 @@ fun r_texture_num_for_name = R_TextureNumForName(name : LibC::Char*) : LibC::Int
   Doocr.r_texture_num_for_name(name)
 end
 
-fun r_init_buffer = R_InitBuffer(width : LibC::Int, height : LibC::Int)
-  Doocr.r_init_buffer(width, height)
-end
-
 fun r_video_erase = R_VideoErase(ofs : LibC::UInt, count : LibC::Int)
   Doocr.r_video_erase(ofs, count)
 end
@@ -1504,30 +1164,6 @@ fun r_point_on_seg_side = R_PointOnSegSide(x : CDoom::Fixed, y : CDoom::Fixed, l
   Doocr.r_point_on_seg_side(x, y, line)
 end
 
-fun r_point_to_angle = R_PointToAngle(x : CDoom::Fixed, y : CDoom::Fixed) : CDoom::Angle
-  Doocr.r_point_to_angle(x, y)
-end
-
-fun r_point_to_angle2 = R_PointToAngle2(x1 : CDoom::Fixed, y1 : CDoom::Fixed, x2 : CDoom::Fixed, y2 : CDoom::Fixed) : CDoom::Angle
-  Doocr.r_point_to_angle2(x1, y1, x2, y2)
-end
-
-fun r_point_to_dist = R_PointToDist(x : CDoom::Fixed, y : CDoom::Fixed) : CDoom::Fixed
-  Doocr.r_point_to_dist(x, y)
-end
-
-fun r_scale_from_global_angle = R_ScaleFromGlobalAngle(visangle : CDoom::Angle) : CDoom::Fixed
-  Doocr.r_scale_from_global_angle(visangle)
-end
-
-fun r_set_view_size = R_SetViewSize(blocks : LibC::Int, detail : LibC::Int)
-  Doocr.r_set_view_size(blocks, detail)
-end
-
-fun r_point_in_subsector = R_PointInSubsector(x : CDoom::Fixed, y : CDoom::Fixed) : CDoom::Subsector*
-  Doocr.r_point_in_subsector(x, y)
-end
-
 fun r_setup_frame = R_SetupFrame(player : CDoom::Player*)
   Doocr.r_setup_frame(player)
 end
@@ -1536,24 +1172,8 @@ fun r_render_player_view = R_RenderPlayerView(player : CDoom::Player*)
   Doocr.r_render_player_view(player)
 end
 
-fun r_map_plane = R_MapPlane(y : LibC::Int, x1 : LibC::Int, x2 : LibC::Int)
-  Doocr.r_map_plane(y, x1, x2)
-end
-
-fun r_make_spans = R_MakeSpans(x : LibC::Int, t1 : LibC::Int, b1 : LibC::Int, t2 : LibC::Int, b2 : LibC::Int)
-  Doocr.r_make_spans(x, t1, b1, t2, b2)
-end
-
 fun r_render_masked_seg_range = R_RenderMaskedSegRange(ds : CDoom::Drawseg*, x1 : LibC::Int, x2 : LibC::Int)
   Doocr.r_render_masked_seg_range(ds, x1, x2)
-end
-
-fun r_store_wall_range = R_StoreWallRange(start : LibC::Int, stop : LibC::Int)
-  Doocr.r_store_wall_range(start, stop)
-end
-
-fun r_install_sprite_lump = R_InstallSpriteLump(lump : LibC::Int, frame : LibC::UInt, rotation : LibC::UInt, flipped : CDoom::DoomBool)
-  Doocr.r_install_sprite_lump(lump, frame, rotation, flipped)
 end
 
 fun r_draw_masked_column = R_DrawMaskedColumn(column : CDoom::Column*)
@@ -1580,10 +1200,6 @@ fun r_draw_sprite = R_DrawSprite(spr : CDoom::Vissprite*)
   Doocr.r_draw_sprite(spr)
 end
 
-fun s_init = S_Init(sfx_volume : LibC::Int, music_volume : LibC::Int)
-  Doocr.s_init(sfx_volume, music_volume)
-end
-
 fun s_start_sound_at_volume = S_StartSoundAtVolume(origin_p : Void*, sfx_id : LibC::Int, volume : LibC::Int)
   Doocr.s_start_sound_at_volume(origin_p, sfx_id, volume)
 end
@@ -1600,20 +1216,12 @@ fun s_update_sounds = S_UpdateSounds(listener_p : Void*)
   Doocr.s_update_sounds(listener_p)
 end
 
-fun s_set_music_volume = S_SetMusicVolume(volume : LibC::Int)
-  Doocr.s_set_music_volume(volume)
-end
-
 fun s_start_music = S_StartMusic(music_id : LibC::Int)
   Doocr.s_start_music(music_id)
 end
 
 fun s_change_music = S_ChangeMusic(music_id : LibC::Int, looping : LibC::Int)
   Doocr.s_change_music(music_id, looping)
-end
-
-fun s_stop_channel = S_StopChannel(cnum : LibC::Int)
-  Doocr.s_stop_channel(cnum)
 end
 
 fun s_adjust_sound_params = S_AdjustSoundParams(listener : CDoom::Mobj*, source : CDoom::Mobj*, vol : LibC::Int*, sep : LibC::Int*, pitch : LibC::Int*) : LibC::Int
@@ -1696,30 +1304,8 @@ fun st_draw_widgets = ST_drawWidgets(refresh : CDoom::DoomBool)
   Doocr.st_draw_widgets(refresh)
 end
 
-fun st_drawer = ST_Drawer(fullscreen : CDoom::DoomBool, refresh : CDoom::DoomBool)
-  Doocr.st_drawer(fullscreen, refresh)
-end
-
 fun slope_div = SlopeDiv(num : LibC::UInt, den : LibC::UInt) : LibC::Int
   Doocr.slope_div(num, den)
-end
-
-fun v_mark_rect = V_MarkRect(x : LibC::Int,
-                             y : LibC::Int,
-                             width : LibC::Int,
-                             height : LibC::Int)
-  Doocr.v_mark_rect(x, y, width, height)
-end
-
-fun v_copy_rect = V_CopyRect(srcx : LibC::Int,
-                             srcy : LibC::Int,
-                             srcscrn : LibC::Int,
-                             width : LibC::Int,
-                             height : LibC::Int,
-                             destx : LibC::Int,
-                             desty : LibC::Int,
-                             destscrn : LibC::Int)
-  Doocr.v_copy_rect(srcx, srcy, srcscrn, width, height, destx, desty, destscrn)
 end
 
 fun v_draw_patch = V_DrawPatch(x : LibC::Int,
@@ -1790,16 +1376,8 @@ fun w_get_num_for_name = W_GetNumForName(name : LibC::Char*) : LibC::Int
   Doocr.w_get_num_for_name(name)
 end
 
-fun w_lump_length = W_LumpLength(lump : LibC::Int) : LibC::Int
-  Doocr.w_lump_length(lump)
-end
-
 fun w_read_lump = W_ReadLump(lump : LibC::Int, dest : Void*)
   Doocr.w_read_lump(lump, dest)
-end
-
-fun w_cache_lump_num = W_CacheLumpNum(lump : LibC::Int, tag : LibC::Int) : Void*
-  Doocr.w_cache_lump_num(lump, tag)
 end
 
 fun w_cache_lump_name = W_CacheLumpName(name : LibC::Char*, tag : LibC::Int) : Void*
@@ -1810,32 +1388,12 @@ fun wi_draw_on_lnode = WI_drawOnLnode(n : LibC::Int, c : CDoom::Patch**)
   Doocr.wi_draw_on_lnode(n, c)
 end
 
-fun wi_draw_num = WI_drawNum(x : LibC::Int, y : LibC::Int, n : LibC::Int, digits : LibC::Int) : LibC::Int
-  Doocr.wi_draw_num(x, y, n, digits)
-end
-
-fun wi_draw_percent = WI_drawPercent(x : LibC::Int, y : LibC::Int, p : LibC::Int)
-  Doocr.wi_draw_percent(x, y, p)
-end
-
-fun wi_draw_time = WI_drawTime(x : LibC::Int, y : LibC::Int, t : LibC::Int)
-  Doocr.wi_draw_time(x, y, t)
-end
-
-fun wi_frag_sum = WI_fragSum(playernum : LibC::Int) : LibC::Int
-  Doocr.wi_frag_sum(playernum)
-end
-
 fun z_free = Z_Free(ptr : Void*)
   Doocr.z_free(ptr)
 end
 
 fun z_malloc = Z_Malloc(size : LibC::Int, tag : LibC::Int, ptr : Void*) : Void*
   Doocr.z_malloc(size, tag, ptr)
-end
-
-fun z_free_tags = Z_FreeTags(lowtag : LibC::Int, hightag : LibC::Int)
-  Doocr.z_free_tags(lowtag, hightag)
 end
 
 fun z_change_tag2 = Z_ChangeTag2(ptr : Void*, tag : LibC::Int)

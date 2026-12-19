@@ -57,7 +57,7 @@ module Doocr
     # draw the new stuff
     x = l.value.x
     l.value.len.times do |i|
-      c = CDoom.doom_toupper(l.value.l[i])
+      c = doom_toupper(l.value.l[i])
       if c != ' '.ord &&
          c >= l.value.sc &&
          c <= '_'.ord

@@ -418,7 +418,7 @@ module Doocr
       # read the lump in
       @@do_loading_disk = true
 
-      ptr = CDoom.z_malloc(CDoom.w_lump_length(lump), tag, Doocr.lumpcache.to_unsafe + lump).as(CDoom::Byte*)
+      ptr = CDoom.z_malloc(w_lump_length(lump), tag, Doocr.lumpcache.to_unsafe + lump).as(CDoom::Byte*)
       CDoom.w_read_lump(lump, Doocr.lumpcache[lump])
     else
       z_change_tag(Doocr.lumpcache[lump], tag)
@@ -429,6 +429,6 @@ module Doocr
 
   # Same as `w_cache_lump_num` but uses a name
   def self.w_cache_lump_name(name : LibC::Char*, tag : LibC::Int) : Void*
-    return CDoom.w_cache_lump_num(CDoom.w_get_num_for_name(name), tag)
+    return w_cache_lump_num(CDoom.w_get_num_for_name(name), tag)
   end
 end

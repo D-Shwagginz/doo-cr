@@ -116,7 +116,7 @@ module Doocr
         Doocr.am_drawer if Doocr.automapactive != 0 && @@amactivedraw == 0
         redrawsbar = true if wipe || (Doocr.viewheight != 200 && @@fullscreen)
         redrawsbar = true if @@inhelpscreenstate && Doocr.inhelpscreens == 0 # just put away the help screen
-        CDoom.st_drawer((Doocr.viewheight == 200).to_unsafe, redrawsbar.to_unsafe)
+        st_drawer((Doocr.viewheight == 200).to_unsafe, redrawsbar.to_unsafe)
         @@fullscreen = Doocr.viewheight == 200
       end
     when CDoom::Gamestate::Intermission
@@ -680,7 +680,7 @@ module Doocr
       puts "Usage: doo-cr -arg <parms>
  -v[ersion]                   | Displays the build info
  -dbcfg                       | Generates a Doom Builder Configuration file containing all Mod info
- -nolaunch                    | Starts Doo-cr without its gui launcher
+ -nogui                    | Starts Doo-cr without its gui launcher
 
 Net Args
  -net                         | Hosts a netgame
@@ -1008,7 +1008,7 @@ Other Args
     i_init
 
     puts "s_init: Setting up sound."
-    CDoom.s_init(@@snd_sfx_volume, Doocr.snd_music_volume)
+    s_init(@@snd_sfx_volume, Doocr.snd_music_volume)
 
     puts "hu_init: Setting up heads up display."
     hu_init
@@ -1061,7 +1061,7 @@ Other Args
 
     if Doocr.gameaction != CDoom::Gameaction::Loadgame && !demo_deferred
       if Doocr.autostart != 0 || Doocr.netgame != 0
-        CDoom.g_init_new(Doocr.startskill, Doocr.startepisode, Doocr.startmap)
+        g_init_new(Doocr.startskill, Doocr.startepisode, Doocr.startmap)
       else
         d_start_title # start up intro loop
       end

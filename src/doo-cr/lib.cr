@@ -39,12 +39,12 @@ end
 
 # translates between frame-buffer and map distances
 macro ftom(x)
-  (CDoom.fixed_mul(({{x}}<<16), Doocr.scale_ftom))
+  (Doocr.fixed_mul(({{x}}<<16), Doocr.scale_ftom))
 end
 
 # define MTOF(x) (FixedMul((x),scale_mtof)>>16)
 macro mtof(x)
-  (CDoom.fixed_mul({{x}}, Doocr.scale_mtof)>>16)
+  (Doocr.fixed_mul({{x}}, Doocr.scale_mtof)>>16)
 end
 
 # translates between frame-buffer and map coordinates
@@ -234,7 +234,6 @@ lib CDoom
   fun doom_strncasecmp(str1 : LibC::Char*, str2 : LibC::Char*, n : LibC::Int) : LibC::Int
   fun doom_atoi(str : LibC::Char*) : LibC::Int
   fun doom_atox(str : LibC::Char*) : LibC::Int
-  fun doom_toupper(c : LibC::Int) : LibC::Int
 
   # __DOOMDEF__
 
@@ -677,9 +676,7 @@ lib CDoom
   #
   # GAME
   #
-  fun g_deathmatch_spawn_player = G_DeathMatchSpawnPlayer(playernum : LibC::Int)
 
-  fun g_init_new = G_InitNew(skill : Skill, episode : LibC::Int, map : LibC::Int)
 
   # Can be called by the startup code or M_Responder.
   # A normal game starts at map 1,
@@ -776,9 +773,7 @@ lib CDoom
 
   # Allocates from low memory under dos,
   # just mallocs under unix
-  fun i_alloc_low = I_AllocLow(length : LibC::Int) : Byte*
 
-  fun i_tactile = I_Tactile(on : LibC::Int, off : LibC::Int, total : LibC::Int)
 
   fun i_error = I_Error(error : LibC::Char*)
 
@@ -794,7 +789,6 @@ lib CDoom
 
 
   # Wait for vertical retrace or pause a bit.
-  fun i_wait_vbl = I_WaitVBL(count : LibC::Int)
 
   fun i_read_screen = I_ReadScreen(scr : Byte*)
 
@@ -2117,9 +2111,6 @@ lib CDoom
 
   alias Fixed = LibC::Int
 
-  fun fixed_mul = FixedMul(a : Fixed, b : Fixed) : Fixed
-  fun fixed_div = FixedDiv(a : Fixed, b : Fixed) : Fixed
-  fun fixed_div2 = FixedDiv2(a : Fixed, b : Fixed) : Fixed
 
   # __M_BBOX__
 
@@ -2175,7 +2166,6 @@ lib CDoom
   # __P_SETUP__
 
   # NOT called by W_Ticker. Fixme.
-  fun p_setup_level = P_SetupLevel(episode : LibC::Int, map : LibC::Int, playermask : LibC::Int, skill : Skill)
 
   # Called by startup code.
 
@@ -2202,7 +2192,6 @@ lib CDoom
   # Sets channels, SFX and music volume,
   # allocates channel buffer, sets S_sfx lookup.
   #
-  fun s_init = S_Init(sfx_volume : LibC::Int, music_volume : LibC::Int)
 
   #
   # Per level startup code.
@@ -2238,7 +2227,6 @@ lib CDoom
   #
   fun s_update_sounds = S_UpdateSounds(listener_p : Void*)
 
-  fun s_set_music_volume = S_SetMusicVolume(volume : LibC::Int)
 
   # __SOUNDS__
 
@@ -2467,7 +2455,6 @@ lib CDoom
   # Called by main loop.
 
   # Called by main loop.
-  fun st_drawer = ST_Drawer(fullscreen : DoomBool, refresh : DoomBool)
 
   # Called when the console player is spawned on each level.
 
@@ -3108,30 +3095,23 @@ lib CDoom
   fun i_get_sfx_lump_num = I_GetSfxLumpNum(sfx : Sfxinfo*) : LibC::Int
 
   # Starts a sound in a particular sound channel.
-  fun i_start_sound = I_StartSound(id : LibC::Int, vol : LibC::Int, sep : LibC::Int, pitch : LibC::Int, priority : LibC::Int) : LibC::Int
 
   # Stops a sound channel.
-  fun i_stop_sound = I_StopSound(handle : LibC::Int)
 
   # Called by S_*() functions
   #  to see if a channel is still playing.
   # Returns 0 if no longer playing, 1 if playing.
-  fun i_sound_is_playing = I_SoundIsPlaying(handle : LibC::Int) : LibC::Int
 
   # Updates the volume, separation,
   #  and pitch of a sound channel.
-  fun i_update_sound_params = I_UpdateSoundParams(handle : LibC::Int, vol : LibC::Int, sep : LibC::Int, pitch : LibC::Int)
 
   #
   #  MUSIC I/O
   #
 
   # Volume.
-  fun i_set_music_volume = I_SetMusicVolume(volume : LibC::Int)
 
   # PAUSE game handling.
-  fun i_pause_song = I_PauseSong(handle : LibC::Int)
-  fun i_resume_song = I_ResumeSong(handle : LibC::Int)
 
   # Registers a song handle to song data.
   fun i_register_song = I_RegisterSong(data : Void*) : LibC::Int
@@ -3140,13 +3120,10 @@ lib CDoom
   #  plays a song, and when the song is done,
   #  starts playing it again in an endless loop.
   # Horrible thing to do, considering.
-  fun i_play_song = I_PlaySong(handle : LibC::Int, looping : LibC::Int)
 
   # Stops a song over 3 seconds.
-  fun i_stop_song = I_StopSong(handle : LibC::Int)
 
   # See above (register), then think backwards
-  fun i_unregister_song = I_UnRegisterSong(handle : LibC::Int)
 
   # __P_INTER__
 
@@ -3667,9 +3644,6 @@ lib CDoom
   fun p_shoot_special_line = P_ShootSpecialLine(thing : Mobj*, line : Line*)
   fun p_cross_special_line = P_CrossSpecialLine(linenum : LibC::Int, side : LibC::Int, thing : Mobj*)
   fun p_player_in_special_sector = P_PlayerInSpecialSector(player : Player*)
-  fun two_sided = twoSided(sector : LibC::Int, line : LibC::Int) : LibC::Int
-  fun get_sector = getSector(current_sector : LibC::Int, line : LibC::Int, side : LibC::Int) : Sector*
-  fun get_side = getSide(current_sector : LibC::Int, line : LibC::Int, side : LibC::Int) : Side*
   fun p_find_lowest_floor_surrounding = P_FindLowestFloorSurrounding(sec : Sector*) : Fixed
   fun p_find_highest_floor_surrounding = P_FindHighestFloorSurrounding(sec : Sector*) : Fixed
   fun p_find_next_highest_floor = P_FindNextHighestFloor(sec : Sector*, currentheight : LibC::Int) : Fixed
@@ -3804,7 +3778,6 @@ lib CDoom
   fun p_add_active_plat = P_AddActivePlat(plat : Plat*)
   fun p_remove_active_plat = P_RemoveActivePlat(plat : Plat*)
   fun ev_stop_plat = EV_StopPlat(line : Line*)
-  fun p_activate_in_stasis = P_ActivateInStasis(tag : LibC::Int)
 
   #
   # P_DOORS
@@ -3966,7 +3939,6 @@ lib CDoom
   alias Drawfunc = Proc(LibC::Int, LibC::Int, Nil)
 
   # BSP?
-  fun r_render_bsp_node = R_RenderBSPNode(bspnum : LibC::Int)
 
   # __R_DRAW__
 
@@ -3991,7 +3963,6 @@ lib CDoom
 
   # Low resolution mode, 160x200?
 
-  fun r_init_buffer = R_InitBuffer(width : LibC::Int, height : LibC::Int)
 
   # Initialize color translation tables,
   #  for player rendering etc.
@@ -4092,11 +4063,6 @@ lib CDoom
   # Utility functions.
   fun r_point_on_side = R_PointOnSide(x : Fixed, y : Fixed, node : Node*) : LibC::Int
   fun r_point_on_seg_side = R_PointOnSegSide(x : Fixed, y : Fixed, line : Seg*) : LibC::Int
-  fun r_point_to_angle = R_PointToAngle(x : Fixed, y : Fixed) : Angle
-  fun r_point_to_angle2 = R_PointToAngle2(x1 : Fixed, y1 : Fixed, x2 : Fixed, y2 : Fixed) : Angle
-  fun r_point_to_dist = R_PointToDist(x : Fixed, y : Fixed) : Fixed
-  fun r_scale_from_global_angle = R_ScaleFromGlobalAngle(visangle : Angle) : Fixed
-  fun r_point_in_subsector = R_PointInSubsector(x : Fixed, y : Fixed) : Subsector*
   fun r_add_point_to_box = R_AddPointToBox(x : LibC::Int, y : LibC::Int, box : Fixed*)
 
   #
@@ -4109,14 +4075,11 @@ lib CDoom
   # Called by startup code.
 
   # Called by M_Responder.
-  fun r_set_view_size = R_SetViewSize(blocks : LibC::Int, detail : LibC::Int)
 
   # __R_PLANE__
 
   # Visplane related.
 
-  fun r_map_plane = R_MapPlane(y : LibC::Int, x1 : LibC::Int, x2 : LibC::Int)
-  fun r_make_spans = R_MakeSpans(x : LibC::Int, t1 : LibC::Int, b1 : LibC::Int, t2 : LibC::Int, b2 : LibC::Int)
 
   # __R_THINGS__
 
@@ -4193,12 +4156,9 @@ lib CDoom
   # Time interval for item respawning.
   ITEMQUESIZE = 128
 
-  fun p_spawn_mobj = P_SpawnMobj(x : Fixed, y : Fixed, z : Fixed, type : Mobjtype) : Mobj*
   fun p_remove_mobj = P_RemoveMobj(mobj : Mobj*)
   fun p_set_mobj_state = P_SetMobjState(mobj : Mobj*, state : Statenum) : DoomBool
   fun p_mobj_thinker = P_MobjThinker(mobj : Mobj*)
-  fun p_spawn_puff = P_SpawnPuff(x : Fixed, y : Fixed, z : Fixed)
-  fun p_spawn_blood = P_SpawnBlood(x : Fixed, y : Fixed, z : Fixed, damage : LibC::Int)
   fun p_spawn_missile = P_SpawnMissile(source : Mobj*, dest : Mobj*, type : Mobjtype) : Mobj*
   fun p_spawn_player_missile = P_SpawnPlayerMissile(source : Mobj*, type : Mobjtype)
 
@@ -4232,7 +4192,6 @@ lib CDoom
 
   alias Traverser = Proc(Intercept*, DoomBool)
 
-  fun p_aprox_distance = P_AproxDistance(dx : Fixed, dy : Fixed) : Fixed
   fun p_point_on_line_side = P_PointOnLineSide(x : Fixed, y : Fixed, line : Line*) : LibC::Int
   fun p_point_on_divline_side = P_PointOnDivlineSide(x : Fixed, y : Fixed, line : Divline*) : LibC::Int
   fun p_make_divline = P_MakeDivline(li : Line*, dl : Divline*)
@@ -4441,14 +4400,6 @@ lib CDoom
 
   # Allocates buffer screens, call before R_Init.
 
-  fun v_copy_rect = V_CopyRect(srcx : LibC::Int,
-                               srcy : LibC::Int,
-                               srcscrn : LibC::Int,
-                               width : LibC::Int,
-                               height : LibC::Int,
-                               destx : LibC::Int,
-                               desty : LibC::Int,
-                               destscrn : LibC::Int,)
 
   fun v_draw_patch = V_DrawPatch(x : LibC::Int,
                                  y : LibC::Int,
@@ -4478,10 +4429,6 @@ lib CDoom
                                height : LibC::Int,
                                dest : Byte*)
 
-  fun v_mark_rect = V_MarkRect(x : LibC::Int,
-                               y : LibC::Int,
-                               width : LibC::Int,
-                               height : LibC::Int)
 
   # __W_WAD__
 
@@ -4503,10 +4450,8 @@ lib CDoom
   fun w_check_num_for_name = W_CheckNumForName(name : LibC::Char*) : LibC::Int
   fun w_get_num_for_name = W_GetNumForName(name : LibC::Char*) : LibC::Int
 
-  fun w_lump_length = W_LumpLength(lump : LibC::Int) : LibC::Int
   fun w_read_lump = W_ReadLump(lump : LibC::Int, dest : Void*)
 
-  fun w_cache_lump_num = W_CacheLumpNum(lump : LibC::Int, tag : LibC::Int) : Void*
   fun w_cache_lump_name = W_CacheLumpName(name : LibC::Char*, tag : LibC::Int) : Void*
 
   # __WI_STUFF__
@@ -4542,7 +4487,6 @@ lib CDoom
 
   fun z_malloc = Z_Malloc(size : LibC::Int, tag : LibC::Int, ptr : Void*) : Void*
   fun z_free = Z_Free(ptr : Void*)
-  fun z_free_tags = Z_FreeTags(lowtag : LibC::Int, hightag : LibC::Int)
   fun z_change_tag2 = Z_ChangeTag2(ptr : Void*, tag : LibC::Int)
 
   struct Memblock
@@ -4696,7 +4640,6 @@ lib CDoom
 
 
 
-  fun expand_tics = ExpandTics(low : LibC::Int) : LibC::Int
 
   fun h_send_packet = HSendPacket(node : LibC::Int, flags : LibC::Int)
 
@@ -4746,9 +4689,6 @@ lib CDoom
   # Prototypes
   fun g_read_demo_ticcmd = G_ReadDemoTiccmd(cmd : Ticcmd*)
   fun g_write_demo_ticcmd = G_WriteDemoTiccmd(cmd : Ticcmd*)
-  fun g_player_reborn = G_PlayerReborn(player : LibC::Int)
-  fun g_init_new = G_InitNew(skill : Skill, episode : LibC::Int, map : LibC::Int)
-  fun g_do_reborn = G_DoReborn(playernum : LibC::Int)
   fun p_spawn_player = P_SpawnPlayer(mthing : Mapthing*)
 
   #
@@ -4761,13 +4701,10 @@ lib CDoom
 
 
 
-  fun g_player_finish_level = G_PlayerFinishLevel(player : LibC::Int)
 
-  fun g_player_reborn = G_PlayerReborn(player : LibC::Int)
 
   fun g_check_spot = G_CheckSpot(playernum : LibC::Int, mthing : Mapthing*) : DoomBool
 
-  fun g_deathmatch_spawn_player = G_DeathMatchSpawnPlayer(playernum : LibC::Int)
 
   NOTERASED = CDoom.viewwindowx
 
@@ -4867,12 +4804,9 @@ lib CDoom
 
 
   fun getsfx(sfxname : LibC::Char*, len : LibC::Int*) : Void*
-  fun addsfx(sfxid : LibC::Int, volume : LibC::Int, step : LibC::Int, seperation : LibC::Int) : LibC::Int
-
-  fun i_set_music_volume = I_SetMusicVolume(volume : LibC::Int)
 
 
-  fun i_qry_song_playing = I_QrySongPlaying(handle : LibC::Int) : LibC::Int
+
 
 
   fun a_light0 = A_Light0(player : Player*, psp : Pspdef*)
@@ -5077,17 +5011,11 @@ lib CDoom
     LoadEnd
   end
 
-  fun m_do_save = M_DoSave(slot : LibC::Int)
 
-  fun m_quicksave_response = M_QuickSaveResponse(ch : LibC::Int)
 
-  fun m_quickload_response = M_QuickLoadResponse(ch : LibC::Int)
 
-  fun m_verify_nightmare = M_VerifyNightmare(ch : LibC::Int)
 
-  fun m_endgame_response = M_EndGameResponse(ch : LibC::Int)
 
-  fun m_quit_response = M_QuitResponse(ch : LibC::Int)
 
   STRING_VALUE = 0xffff
 
@@ -5218,19 +5146,9 @@ lib CDoom
 
   MAX_DEATHMATCH_STARTS = 10
 
-  fun p_load_vertexes = P_LoadVertexes(lump : LibC::Int)
-  fun p_load_segs = P_LoadSegs(lump : LibC::Int)
-  fun p_load_subsectors = P_LoadSubsectors(lump : LibC::Int)
-  fun p_load_sectors = P_LoadSectors(lump : LibC::Int)
-  fun p_load_nodes = P_LoadNodes(lump : LibC::Int)
-  fun p_load_things = P_LoadThings(lump : LibC::Int)
-  fun p_load_linedefs = P_LoadLineDefs(lump : LibC::Int)
-  fun p_load_sidedefs = P_LoadSideDefs(lump : LibC::Int)
 
   fun p_divline_side = P_DivlineSide(x : Fixed, y : Fixed, node : Divline*) : LibC::Int
   fun p_intercept_vector2 = P_InterceptVector2(v2 : Divline*, v1 : Divline*) : Fixed
-  fun p_cross_subsector = P_CrossSubsector(num : LibC::Int) : DoomBool
-  fun p_cross_bsp_node = P_CrossBSPNode(bspnum : LibC::Int) : DoomBool
 
   MAXANIMS     = 32
   MAXLINEANIMS = 64
@@ -5263,12 +5181,8 @@ lib CDoom
   # Clips the given range of columns
   # and includes it in the new clip list.
   #
-  fun r_store_wall_range = R_StoreWallRange(start : LibC::Int, stop : LibC::Int)
-  fun r_clip_solid_wall_segment = R_ClipSolidWallSegment(first : LibC::Int, last : LibC::Int)
-  fun r_clip_pass_wall_segment = R_ClipPassWallSegment(first : LibC::Int, last : LibC::Int)
   fun r_addline = R_AddLine(line : Seg*)
   fun r_check_bbox = R_CheckBBox(bspcoord : Fixed*) : DoomBool
-  fun r_subsector = R_Subsector(num : LibC::Int)
 
   #
   # Texture definition.
@@ -5329,8 +5243,6 @@ lib CDoom
   end
 
   fun r_draw_column_in_cache = R_DrawColumnInCache(patch : Column*, cache : Byte*, originy : LibC::Int, cacheheight : LibC::Int)
-  fun r_generate_composite = R_GenerateComposite(texnum : LibC::Int)
-  fun r_generate_lookup = R_GenerateLookup(texnum : LibC::Int)
 
   MAXWIDTH  = 1120
   MAXHEIGHT =  832
@@ -5397,7 +5309,6 @@ lib CDoom
   # There was a lot of stuff grabbed wrong, so I changed it...
   #
 
-  fun r_install_sprite_lump = R_InstallSpriteLump(lump : LibC::Int, frame : LibC::UInt, rotation : LibC::UInt, flipped : DoomBool)
 
   fun r_draw_vis_sprite = R_DrawVisSprite(vis : Vissprite*, x1 : LibC::Int, x2 : LibC::Int)
   fun r_project_sprite = R_ProjectSprite(thing : Mobj*)
@@ -5450,7 +5361,6 @@ lib CDoom
 
   fun s_get_channel = S_getChannel(origin : Void*, sfxinfo : Sfxinfo*) : LibC::Int
   fun s_adjust_sound_params = S_AdjustSoundParams(listener : Mobj*, source : Mobj*, vol : LibC::Int*, sep : LibC::Int*, pitch : LibC::Int*) : LibC::Int
-  fun s_stop_channel = S_StopChannel(cnum : LibC::Int)
 
   #
   # Hack display negative frags.
@@ -5720,11 +5630,7 @@ lib CDoom
 
   fun wi_draw_on_lnode = WI_drawOnLnode(n : LibC::Int, c : Patch**)
 
-  fun wi_draw_num = WI_drawNum(x : LibC::Int, y : LibC::Int, n : LibC::Int, digits : LibC::Int) : LibC::Int
-  fun wi_draw_percent = WI_drawPercent(x : LibC::Int, y : LibC::Int, p : LibC::Int)
-  fun wi_draw_time = WI_drawTime(x : LibC::Int, y : LibC::Int, t : LibC::Int)
 
-  fun wi_frag_sum = WI_fragSum(playernum : LibC::Int) : LibC::Int
   ZONEID      = 0x1d4a11
   MINFRAGMENT =       64
   MEM_ALIGN   = sizeof(Void*)

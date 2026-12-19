@@ -154,7 +154,7 @@ module Doocr
       end
     end
 
-    CDoom.v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
+    v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
 
     # draw some of the text onto the screen
     cx = 10
@@ -173,7 +173,7 @@ module Doocr
         next
       end
 
-      c = CDoom.doom_toupper(c) - CDoom::HU_FONTSTART
+      c = doom_toupper(c) - CDoom::HU_FONTSTART
       if c < 0 || c > CDoom::HU_FONTSIZE
         cx += 4
         next
@@ -341,7 +341,7 @@ module Doocr
       c = ch.value
       ch += 1
       break if c == '\0'.ord
-      c = CDoom.doom_toupper(c) - CDoom::HU_FONTSTART
+      c = doom_toupper(c) - CDoom::HU_FONTSTART
       if c < 0 || c > CDoom::HU_FONTSIZE
         width += 4
         next
@@ -358,7 +358,7 @@ module Doocr
       c = ch.value
       ch += 1
       break if c == '\0'.ord
-      c = CDoom.doom_toupper(c) - CDoom::HU_FONTSTART
+      c = doom_toupper(c) - CDoom::HU_FONTSTART
       if c < 0 || c > CDoom::HU_FONTSIZE
         cx += 4
         next
@@ -385,7 +385,7 @@ module Doocr
     lump = sprframe.value.lump[0]
     flip = sprframe.value.flip[0]
 
-    patch = CDoom.w_cache_lump_num(lump + Doocr.firstspritelump, CDoom::PU_CACHE).as(CDoom::Patch*)
+    patch = w_cache_lump_num(lump + Doocr.firstspritelump, CDoom::PU_CACHE).as(CDoom::Patch*)
     if flip != 0
       CDoom.v_draw_patch_flipped(160, 170, 0, patch)
     else
@@ -425,7 +425,7 @@ module Doocr
     p1 = CDoom.w_cache_lump_name("PFUB2", CDoom::PU_LEVEL).as(CDoom::Patch*)
     p2 = CDoom.w_cache_lump_name("PFUB1", CDoom::PU_LEVEL).as(CDoom::Patch*)
 
-    CDoom.v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
+    v_mark_rect(0, 0, CDoom::SCREENWIDTH, CDoom::SCREENHEIGHT)
 
     scrolled = 320 - (Doocr.finalecount - 230) // 2
     scrolled = 320 if scrolled > 320
