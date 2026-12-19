@@ -144,7 +144,7 @@ module Doocr
   end
 
   def self.doom_init
-    Doocr.last_update_time = CDoom.i_get_time
+    Doocr.last_update_time = i_get_time
 
     d_doom_main
   end

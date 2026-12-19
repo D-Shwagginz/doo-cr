@@ -219,7 +219,7 @@ module Doocr
   #
   def self.s_init(sfx_volume : LibC::Int, music_volume : LibC::Int)
     # Whatever these did with DMX, these are rather dummies now. [ds] or are they...
-    CDoom.i_set_channels
+    i_set_channels
 
     @@snd_sfx_volume = sfx_volume
     # No music with Linux - another dummy. [ds] this didn't age well.
@@ -337,7 +337,7 @@ module Doocr
     # hacks to vary the sfx pitches
     if sfx_id >= CDoom::Sfxenum::SFX_sawup.value &&
        sfx_id <= CDoom::Sfxenum::SFX_sawhit.value
-      pitch += 8 - (CDoom.m_random & 15)
+      pitch += 8 - (m_random & 15)
 
       if pitch < 0
         pitch = 0
@@ -346,7 +346,7 @@ module Doocr
       end
     elsif sfx_id != CDoom::Sfxenum::SFX_itemup.value &&
           sfx_id != CDoom::Sfxenum::SFX_tink.value
-      pitch += 16 - (CDoom.m_random & 31)
+      pitch += 16 - (m_random & 31)
 
       if pitch < 0
         pitch = 0
@@ -500,7 +500,7 @@ module Doocr
     return if @@mus_playing_s_sound == music
 
     # shutdown old music
-    CDoom.s_stop_music
+    s_stop_music
 
     # get lumpnum if neccessary
     if music.lumpnum == 0

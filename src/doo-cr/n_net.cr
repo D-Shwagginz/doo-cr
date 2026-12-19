@@ -45,7 +45,7 @@ module Doocr
   end
 
   def self.h_send_packet(node : Int32, flags : Int32)
-    Doocr.netbuffer.value.checksum = CDoom.net_buffer_checksum | flags.to_u32!
+    Doocr.netbuffer.value.checksum = net_buffer_checksum | flags.to_u32!
 
     if node == 0
       Doocr.netbuffer.copy_to(Doocr.reboundstore.to_unsafe, 1)
@@ -59,7 +59,7 @@ module Doocr
 
     Doocr.doomcom.value.command = CDoom::Command::SEND
     Doocr.doomcom.value.remotenode = node
-    Doocr.doomcom.value.datalength = CDoom.net_buffer_size
+    Doocr.doomcom.value.datalength = net_buffer_size
 
     if Doocr.debugfile
       realretrans = -1
@@ -85,7 +85,7 @@ module Doocr
       Doocr.debug_fprint("\n")
     end
 
-    CDoom.i_net_cmd
+    i_net_cmd
   end
 
   #
@@ -105,10 +105,10 @@ module Doocr
     return 0 if Doocr.demoplayback != 0
 
     Doocr.doomcom.value.command = CDoom::Command::GET
-    CDoom.i_net_cmd
+    i_net_cmd
 
     return 0 if Doocr.doomcom.value.remotenode == -1
-    if Doocr.doomcom.value.datalength != CDoom.net_buffer_size
+    if Doocr.doomcom.value.datalength != net_buffer_size
       if Doocr.debugfile
         Doocr.debug_fprint("bad packet length ")
         Doocr.debug_fprint(CDoom.doom_itoa(Doocr.doomcom.value.datalength, 10))
@@ -117,7 +117,7 @@ module Doocr
       return 0
     end
 
-    if CDoom.net_buffer_checksum != Doocr.netbuffer.value.checksum & NCMD_CHECKSUM
+    if net_buffer_checksum != Doocr.netbuffer.value.checksum & NCMD_CHECKSUM
       if Doocr.debugfile
         Doocr.debug_fprint("bad packet checksum\n")
       end
@@ -159,7 +159,7 @@ module Doocr
   # get_packets
   #
   def self.get_packets
-    while CDoom.h_get_packet != 0
+    while h_get_packet != 0
       next if Doocr.netbuffer.value.checksum & HANDSHAKE_FLAGS != 0
       # puts "get_packets: Got packet with checksum #{Doocr.netbuffer.value.checksum}"
 
@@ -185,7 +185,7 @@ module Doocr
           # Despawn the player
           g_despawn_player(netconsole)
         end
-        CDoom.g_check_demo_status if Doocr.demorecording != 0
+        g_check_demo_status if Doocr.demorecording != 0
         next
       end
 
@@ -267,7 +267,7 @@ module Doocr
     end
 
     # check time
-    nowtime = CDoom.i_get_time // Doocr.ticdup
+    nowtime = i_get_time // Doocr.ticdup
     newtics = nowtime - Doocr.gametime
     Doocr.gametime = nowtime
 
@@ -296,7 +296,7 @@ module Doocr
           y: @@mouse_queued.y - mouse_step.y)
 
         i_start_tic(mouse_step)
-        CDoom.d_process_events
+        d_process_events
 
         g_build_ticcmd(Doocr.localcmds.to_unsafe + Doocr.maketic % CDoom::BACKUPTICS)
         Doocr.maketic += 1
@@ -333,15 +333,15 @@ module Doocr
       end
     end
     # listen for other packets
-    CDoom.get_packets
+    get_packets
   end
 
   #
   # check_abort
   #
   def self.check_abort
-    stoptic = CDoom.i_get_time + 2
-    while CDoom.i_get_time < stoptic
+    stoptic = i_get_time + 2
+    while i_get_time < stoptic
       i_start_tic
     end
 
@@ -412,7 +412,7 @@ module Doocr
       Doocr.netbuffer.value.starttic = 19
       Doocr.netbuffer.value.numtics = 0
       h_send_packet(1, NCMD_CONNECT) # Assume second node is host
-      next if CDoom.h_get_packet == 0
+      next if h_get_packet == 0
 
       # Setup packet from server
       if Doocr.netbuffer.value.checksum & NCMD_SETUP != 0
@@ -462,7 +462,7 @@ module Doocr
           Doocr.netbuffer.value.numtics = 0
           h_send_packet(1, NCMD_READY_CLIENT)
 
-          while CDoom.h_get_packet != 0
+          while h_get_packet != 0
             # Host is sending ips
             if Doocr.netbuffer.value.checksum & NCMD_DISTRIBUTE != 0
               net_frame("Press Escape to exit", "Gathering IPs")
@@ -631,13 +631,13 @@ module Doocr
     end
 
     # i_init_network sets doomcom and netgame
-    CDoom.i_init_network
+    i_init_network
     i_error("Error: Doomcom buffer invalid!") if Doocr.doomcom.value.id != CDoom::DOOMCOM_ID
 
     Doocr.netbuffer = pointerof(Doocr.doomcom.value.@data)
     Doocr.consoleplayer = Doocr.doomcom.value.consoleplayer
     Doocr.displayplayer = Doocr.consoleplayer
-    CDoom.d_arbitrate_net_start if Doocr.netgame != 0
+    d_arbitrate_net_start if Doocr.netgame != 0
     puts "startskill: #{Doocr.startskill} | deathmatch: #{Doocr.deathmatch}" +
          " | startmap: #{Doocr.startmap} | startepisode: #{Doocr.startepisode}"
     print "ticdup: #{Doocr.doomcom.value.ticdup} | extratic: #{Doocr.doomcom.value.extratics} | "

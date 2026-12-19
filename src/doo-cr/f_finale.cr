@@ -108,7 +108,7 @@ module Doocr
 
       if i < CDoom::MAXPLAYERS
         if Doocr.gamemap == 30
-          CDoom.f_start_cast
+          f_start_cast
         else
           Doocr.gameaction = CDoom::Gameaction::Worlddone
         end
@@ -119,7 +119,7 @@ module Doocr
     Doocr.finalecount += 1
 
     if Doocr.finalestage == 2
-      CDoom.f_cast_ticker
+      f_cast_ticker
       return
     end
 
@@ -463,12 +463,12 @@ module Doocr
 
   def self.f_drawer
     if Doocr.finalestage == 2
-      CDoom.f_cast_drawer
+      f_cast_drawer
       return
     end
 
     if Doocr.finalestage == 0
-      CDoom.f_text_write
+      f_text_write
     else
       case Doocr.gameepisode
       when 1
@@ -483,7 +483,7 @@ module Doocr
         CDoom.v_draw_patch(0, 0, 0,
           CDoom.w_cache_lump_name("VICTORY2", CDoom::PU_CACHE).as(CDoom::Patch*))
       when 3
-        CDoom.f_bunny_scroll
+        f_bunny_scroll
       when 4
         CDoom.v_draw_patch(0, 0, 0,
           CDoom.w_cache_lump_name("ENDPIC", CDoom::PU_CACHE).as(CDoom::Patch*))

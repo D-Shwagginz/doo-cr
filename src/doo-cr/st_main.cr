@@ -467,7 +467,7 @@ module Doocr
           # evil grin if just picked up weapon
           @@priority = 8
           Doocr.st_facecount = CDoom::ST_EVILGRINCOUNT
-          Doocr.st_faceindex = CDoom.st_calc_pain_offset + CDoom::ST_EVILGRINOFFSET
+          Doocr.st_faceindex = st_calc_pain_offset + CDoom::ST_EVILGRINOFFSET
         end
       end
     end
@@ -481,7 +481,7 @@ module Doocr
 
         if Doocr.plyr.value.health - Doocr.st_oldhealth > CDoom::ST_MUCHPAIN
           Doocr.st_facecount = CDoom::ST_TURNCOUNT
-          Doocr.st_faceindex = CDoom.st_calc_pain_offset + CDoom::ST_OUCHOFFSET
+          Doocr.st_faceindex = st_calc_pain_offset + CDoom::ST_OUCHOFFSET
         else
           badguyangle = CDoom.r_point_to_angle2(Doocr.plyr.value.mo.value.x,
             Doocr.plyr.value.mo.value.y,
@@ -499,7 +499,7 @@ module Doocr
           end # confusing, aint it?
 
           Doocr.st_facecount = CDoom::ST_TURNCOUNT
-          Doocr.st_faceindex = CDoom.st_calc_pain_offset
+          Doocr.st_faceindex = st_calc_pain_offset
 
           if diffang < ANG45
             # head-on
@@ -521,11 +521,11 @@ module Doocr
         if Doocr.plyr.value.health - Doocr.st_oldhealth > CDoom::ST_MUCHPAIN
           @@priority = 7
           Doocr.st_facecount = CDoom::ST_TURNCOUNT
-          Doocr.st_faceindex = CDoom.st_calc_pain_offset + CDoom::ST_OUCHOFFSET
+          Doocr.st_faceindex = st_calc_pain_offset + CDoom::ST_OUCHOFFSET
         else
           @@priority = 6
           Doocr.st_facecount = CDoom::ST_TURNCOUNT
-          Doocr.st_faceindex = CDoom.st_calc_pain_offset + CDoom::ST_RAMPAGEOFFSET
+          Doocr.st_faceindex = st_calc_pain_offset + CDoom::ST_RAMPAGEOFFSET
         end
       end
     end
@@ -537,7 +537,7 @@ module Doocr
           @@lastattackdown = CDoom::ST_RAMPAGEDELAY
         elsif (@@lastattackdown -= 1) == 0
           @@priority = 5
-          Doocr.st_faceindex = CDoom.st_calc_pain_offset + CDoom::ST_RAMPAGEOFFSET
+          Doocr.st_faceindex = st_calc_pain_offset + CDoom::ST_RAMPAGEOFFSET
           Doocr.st_facecount = 1
           @@lastattackdown = 1
         end
@@ -559,7 +559,7 @@ module Doocr
 
     # look left or look right if the facecount has timed out
     if Doocr.st_facecount == 0
-      Doocr.st_faceindex = CDoom.st_calc_pain_offset + (Doocr.st_randomnumber % 3)
+      Doocr.st_faceindex = st_calc_pain_offset + (Doocr.st_randomnumber % 3)
       Doocr.st_facecount = CDoom::ST_STRAIGHTFACECOUNT.to_i32!
       @@priority = 0
     end
@@ -586,7 +586,7 @@ module Doocr
     end
 
     # refresh everything if this is him coming back to life
-    CDoom.st_update_face_widget
+    st_update_face_widget
 
     # used by the w_armsbg widget
     Doocr.st_notdeathmatch = (Doocr.deathmatch == 0).to_unsafe
@@ -612,8 +612,8 @@ module Doocr
 
   def self.st_ticker
     Doocr.st_clock += 1
-    Doocr.st_randomnumber = CDoom.m_random
-    CDoom.st_update_widgets
+    Doocr.st_randomnumber = m_random
+    st_update_widgets
     Doocr.st_oldhealth = Doocr.plyr.value.health
   end
 
@@ -685,7 +685,7 @@ module Doocr
     Doocr.st_firsttime = 0
 
     # draw status bar background to off-screen buff
-    CDoom.st_refresh_background
+    st_refresh_background
 
     # and refresh all widgets
     CDoom.st_draw_widgets(true)
@@ -701,14 +701,14 @@ module Doocr
     Doocr.st_firsttime = (Doocr.st_firsttime != 0 || refresh != 0).to_unsafe
 
     # Do red-/gold-shifts from damage/items
-    CDoom.st_do_palette_stuff
+    st_do_palette_stuff
 
     # If just after st_start(), refresh all
     if Doocr.st_firsttime != 0
-      CDoom.st_do_refresh
+      st_do_refresh
       # Otherwise, update as little as possible
     else
-      CDoom.st_diff_draw
+      st_diff_draw
     end
   end
 
@@ -805,7 +805,7 @@ module Doocr
 
   def self.st_load_data
     Doocr.lu_palette = CDoom.w_get_num_for_name("PLAYPAL")
-    CDoom.st_load_graphics
+    st_load_graphics
   end
 
   def self.st_unload_graphics
@@ -836,7 +836,7 @@ module Doocr
   end
 
   def self.st_unload_data
-    CDoom.st_unload_graphics
+    st_unload_graphics
   end
 
   def self.st_init_data
@@ -863,7 +863,7 @@ module Doocr
 
     3.times { |i| Doocr.keyboxes[i] = -1 }
 
-    CDoom.stlib_init
+    stlib_init
   end
 
   def self.st_create_widgets
@@ -1022,10 +1022,10 @@ module Doocr
   end
 
   def self.st_start
-    CDoom.st_stop if Doocr.st_stopped == 0
+    st_stop if Doocr.st_stopped == 0
 
-    CDoom.st_init_data
-    CDoom.st_create_widgets
+    st_init_data
+    st_create_widgets
     Doocr.st_stopped = 0
   end
 
@@ -1039,7 +1039,7 @@ module Doocr
 
   def self.st_init
     Doocr.veryfirsttime = 0
-    CDoom.st_load_data
+    st_load_data
     Doocr.screens[4] = CDoom.z_malloc(CDoom::SCREENWIDTH * CDoom::SCREENHEIGHT, CDoom::PU_STATIC, Pointer(Void).null).as(CDoom::Byte*)
   end
 end

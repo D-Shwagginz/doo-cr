@@ -23,12 +23,12 @@ module Doocr
   #
   def self.try_run_tics
     # get real tics
-    entertic = CDoom.i_get_time // Doocr.ticdup
+    entertic = i_get_time // Doocr.ticdup
     realtics = entertic - @@oldentertics
     @@oldentertics = entertic
 
     # get available tics
-    CDoom.net_update
+    net_update
 
     lowtic = Int32::MAX
     numplaying = 0
@@ -85,7 +85,7 @@ module Doocr
     # wait for new tics if needed
     while lowtic < Doocr.gametic // Doocr.ticdup + counts
       i_poll_mouse
-      CDoom.net_update
+      net_update
       lowtic = Int32::MAX
 
       Doocr.doomcom.value.numnodes.times do |i|
@@ -95,8 +95,8 @@ module Doocr
       i_error("Error: try_run_tics: lowtic < Doocr.gametic") if lowtic < Doocr.gametic // Doocr.ticdup
 
       # don't stay in here forever -- give the menu a chance to work
-      if CDoom.i_get_time // Doocr.ticdup - entertic >= 20
-        CDoom.m_ticker
+      if i_get_time // Doocr.ticdup - entertic >= 20
+        m_ticker
         return
       end
     end
@@ -105,9 +105,9 @@ module Doocr
     while counts != 0
       Doocr.ticdup.times do |i|
         i_error("Error: gametic>lowtic") if Doocr.gametic // Doocr.ticdup > lowtic
-        CDoom.d_do_advance_demo if Doocr.advancedemo != 0
-        CDoom.m_ticker
-        CDoom.g_ticker
+        d_do_advance_demo if Doocr.advancedemo != 0
+        m_ticker
+        g_ticker
         Doocr.gametic &+= 1
 
         # modify command for duplicated tics
@@ -120,7 +120,7 @@ module Doocr
           end
         end
       end
-      CDoom.net_update # check for new console commands
+      net_update # check for new console commands
 
       counts -= 1
     end
@@ -133,7 +133,7 @@ module Doocr
   # If recording a demo, write it out
   #
   def self.g_build_ticcmd(cmd : CDoom::Ticcmd*)
-    base = CDoom.i_base_ticcmd # empty, or external driver
+    base = i_base_ticcmd # empty, or external driver
     CDoom.doom_memcpy(cmd, base, sizeof(typeof(cmd.value)))
 
     cmd.value.consistancy =
@@ -185,7 +185,7 @@ module Doocr
       side -= Doocr.sidemove[speed] if Doocr.gamekeydown[Doocr.key_strafeleft] != 0
 
       # buttons
-      cmd.value.chatchar = CDoom.hu_dequeue_chat_char
+      cmd.value.chatchar = hu_dequeue_chat_char
 
       if Doocr.gamekeydown[Doocr.key_fire] != 0 || Doocr.mousebuttons[Doocr.mousebfire] != 0 ||
          Doocr.joybuttons[Doocr.joybfire] != 0
@@ -330,9 +330,9 @@ module Doocr
 
     CDoom.p_setup_level(Doocr.gameepisode, Doocr.gamemap, 0, Doocr.gameskill)
     Doocr.displayplayer = Doocr.consoleplayer # view the guy you are playing
-    Doocr.starttime = CDoom.i_get_time
+    Doocr.starttime = i_get_time
     Doocr.gameaction = CDoom::Gameaction::Nothing
-    CDoom.z_check_heap
+    z_check_heap
 
     # clear cmd building stuff
     Doocr.gamekeydown.fill(0)
@@ -381,7 +381,7 @@ module Doocr
       if ev.value.type == CDoom::Evtype::Keydown ||
          (ev.value.type == CDoom::Evtype::Mouse && ev.value.data1 != 0) ||
          (ev.value.type == CDoom::Evtype::Joystick && ev.value.data1 != 0)
-        CDoom.m_start_control_panel
+        m_start_control_panel
         return 1
       end
       return 0
@@ -453,23 +453,23 @@ module Doocr
     while Doocr.gameaction != CDoom::Gameaction::Nothing
       case Doocr.gameaction
       when CDoom::Gameaction::Loadlevel
-        CDoom.g_do_load_level
+        g_do_load_level
       when CDoom::Gameaction::Newgame
-        CDoom.g_do_new_game
+        g_do_new_game
       when CDoom::Gameaction::Loadgame
-        CDoom.g_do_load_game
+        g_do_load_game
       when CDoom::Gameaction::Savegame
-        CDoom.g_do_save_game
+        g_do_save_game
       when CDoom::Gameaction::Playdemo
-        CDoom.g_do_play_demo
+        g_do_play_demo
       when CDoom::Gameaction::Completed
-        CDoom.g_do_completed
+        g_do_completed
       when CDoom::Gameaction::Victory
-        CDoom.f_start_finale
+        f_start_finale
       when CDoom::Gameaction::Worlddone
-        CDoom.g_do_world_done
+        g_do_world_done
       when CDoom::Gameaction::Screenshot
-        CDoom.m_screenshot
+        m_screenshot
         Doocr.gameaction = CDoom::Gameaction::Nothing
       when CDoom::Gameaction::Nothing
       end
@@ -518,9 +518,9 @@ module Doocr
           when CDoom::Buttoncode::BTS_PAUSE
             Doocr.paused ^= 1
             if Doocr.paused != 0
-              CDoom.s_pause_sound
+              s_pause_sound
             else
-              CDoom.s_resume_sound
+              s_resume_sound
             end
           when CDoom::Buttoncode::BTS_SAVEGAME
             if Doocr.savedescription.empty? && Doocr.netgame != 0
@@ -538,16 +538,16 @@ module Doocr
     # do main actions
     case Doocr.gamestate
     when CDoom::Gamestate::Level
-      CDoom.p_ticker
-      CDoom.st_ticker
+      p_ticker
+      st_ticker
       Doocr.am_ticker
-      CDoom.hu_ticker
+      hu_ticker
     when CDoom::Gamestate::Intermission
-      CDoom.wi_ticker
+      wi_ticker
     when CDoom::Gamestate::Finale
-      CDoom.f_ticker
+      f_ticker
     when CDoom::Gamestate::Demoscreen
-      CDoom.d_page_ticker
+      d_page_ticker
     end
   end
 
@@ -657,7 +657,7 @@ module Doocr
     end
 
     selections.times do |j|
-      i = CDoom.p_random % selections
+      i = p_random % selections
       if CDoom.g_check_spot(playernum, Doocr.deathmatchstarts.to_unsafe + i) != 0
         (Doocr.deathmatchstarts.to_unsafe + i).value.type = playernum + 1
         CDoom.p_spawn_player(Doocr.deathmatchstarts.to_unsafe + i)
@@ -848,9 +848,9 @@ module Doocr
     if Doocr.gamemode == CDoom::GameMode::Commercial
       case Doocr.gamemap
       when 15, 31
-        CDoom.f_start_finale if Doocr.secretexit == 0
+        f_start_finale if Doocr.secretexit == 0
       when 6, 11, 20, 30
-        CDoom.f_start_finale
+        f_start_finale
       end
     end
   end
@@ -861,7 +861,7 @@ module Doocr
   def self.g_do_world_done
     Doocr.gamestate = CDoom::Gamestate::Level
     Doocr.gamemap = @@wminfo.next + 1
-    CDoom.g_do_load_level
+    g_do_load_level
     Doocr.gameaction = CDoom::Gameaction::Nothing
     Doocr.viewactive = 1
   end
@@ -916,10 +916,10 @@ module Doocr
       i_error("Error: Bad savegame") if file.read_bytes(UInt8) != 0x1d
     end
 
-    CDoom.r_execute_set_view_size if Doocr.setsizeneeded != 0
+    r_execute_set_view_size if Doocr.setsizeneeded != 0
 
     # draw the pattern into the back screen
-    CDoom.r_fill_back_screen
+    r_fill_back_screen
   end
 
   #
@@ -970,7 +970,7 @@ module Doocr
     (@@players.to_unsafe + Doocr.consoleplayer).value.message = @@deh_ggsaved
 
     # draw the pattern into the back screen
-    CDoom.r_fill_back_screen
+    r_fill_back_screen
   end
 
   #
@@ -1004,7 +1004,7 @@ module Doocr
   def self.g_init_new(skill : CDoom::Skill, episode : Int32, map : Int32)
     if Doocr.paused != 0
       Doocr.paused = 0
-      CDoom.s_resume_sound
+      s_resume_sound
     end
 
     skill = CDoom::Skill::Nightmare if skill > CDoom::Skill::Nightmare
@@ -1026,7 +1026,7 @@ module Doocr
 
     map = 9 if map > 9 && Doocr.gamemode != CDoom::GameMode::Commercial
 
-    CDoom.m_clear_random
+    m_clear_random
 
     if skill == CDoom::Skill::Nightmare || Doocr.respawnparm != 0
       Doocr.respawnmonsters = 1
@@ -1087,7 +1087,7 @@ module Doocr
       end
     end
 
-    CDoom.g_do_load_level
+    g_do_load_level
   end
 
   #
@@ -1096,7 +1096,7 @@ module Doocr
   def self.g_read_demo_ticcmd(cmd : CDoom::Ticcmd*)
     if Doocr.demo_p.value == CDoom::DEMOMARKER
       # end of demo data stream
-      CDoom.g_check_demo_status
+      g_check_demo_status
       return
     end
     cmd.value.forwardmove = Doocr.demo_p.value.to_i8!
@@ -1113,7 +1113,7 @@ module Doocr
 
   def self.g_write_demo_ticcmd(cmd : CDoom::Ticcmd*)
     pstate = @@players[Doocr.consoleplayer].playerstate
-    CDoom.g_check_demo_status if Doocr.gamekeydown['q'.ord] != 0 # ||                                                         # press q to end demo recording
+    g_check_demo_status if Doocr.gamekeydown['q'.ord] != 0 # ||                                                         # press q to end demo recording
     # (@@prevstate == CDoom::Playerstate::PST_DEAD && pstate == CDoom::Playerstate::PST_LIVE) || # or if player is respawning
     # Doocr.gamestate != CDoom::Gamestate::Level                                                 # or if we are no longer on a level
     @@prevstate = pstate
@@ -1128,7 +1128,7 @@ module Doocr
     Doocr.demo_p -= 4
     if Doocr.demo_p > Doocr.demoend - 16
       # no more space
-      CDoom.g_check_demo_status
+      g_check_demo_status
       return
     end
 
@@ -1258,13 +1258,13 @@ module Doocr
   # ===================
   def self.g_check_demo_status : CDoom::DoomBool
     if Doocr.timingdemo != 0
-      endtime = CDoom.i_get_time
+      endtime = i_get_time
 
       i_error("Phony Error: Timed #{Doocr.gametic} gametics in #{endtime - Doocr.starttime} realtics")
     end
 
     if Doocr.demoplayback != 0
-      CDoom.i_quit if Doocr.singledemo != 0
+      i_quit if Doocr.singledemo != 0
 
       z_change_tag(Doocr.demobuffer, CDoom::PU_CACHE)
       Doocr.demoplayback = 0
@@ -1278,7 +1278,7 @@ module Doocr
       Doocr.fastparm = 0
       Doocr.nomonsters = 0
       Doocr.consoleplayer = 0
-      CDoom.d_advance_demo
+      d_advance_demo
       return 1
     end
 

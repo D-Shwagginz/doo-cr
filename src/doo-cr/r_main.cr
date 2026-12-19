@@ -828,10 +828,10 @@ module Doocr
     print "]"
     (nums + 1).times { |i| print "\b" }
 
-    CDoom.r_init_textures
-    CDoom.r_init_flats
-    CDoom.r_init_sprite_lumps
-    CDoom.r_init_colormaps
+    r_init_textures
+    r_init_flats
+    r_init_sprite_lumps
+    r_init_colormaps
     puts "]"
   end
 
@@ -1739,11 +1739,11 @@ module Doocr
     Doocr.centeryfrac = Doocr.centery << FRACBITS
     Doocr.projection = Doocr.centerxfrac
 
-    Doocr.colfunc = ->CDoom.r_draw_column
+    Doocr.colfunc = ->r_draw_column
 
     CDoom.r_init_buffer(Doocr.scaledviewwidth, Doocr.viewheight)
 
-    CDoom.r_init_texture_mapping
+    r_init_texture_mapping
 
     # psprite scales
     Doocr.pspritescale = FRACUNIT * Doocr.viewwidth // CDoom::SCREENWIDTH
@@ -1782,17 +1782,17 @@ module Doocr
 
   def self.r_init
     # print "\nr_init_data"
-    CDoom.r_init_data
+    r_init_data
 
     # viewwidth / viewheight / detailLevel are set by the defaults
     print "        Tables"
-    CDoom.r_init_tables
+    r_init_tables
 
     CDoom.r_set_view_size(Doocr.screenblocks, Doocr.detail_level)
 
-    CDoom.r_init_light_tables
-    CDoom.r_init_sky_map
-    CDoom.r_init_translation_tables
+    r_init_light_tables
+    r_init_sky_map
+    r_init_translation_tables
 
     Doocr.framecount = 0
   end
@@ -1847,29 +1847,29 @@ module Doocr
     CDoom.r_setup_frame(player)
 
     # Clear buffers.
-    CDoom.r_clear_clip_segs
-    CDoom.r_clear_draw_segs
-    CDoom.r_clear_planes
-    CDoom.r_clear_sprites
+    r_clear_clip_segs
+    r_clear_draw_segs
+    r_clear_planes
+    r_clear_sprites
 
     # check for new console commands.
-    CDoom.net_update
+    net_update
 
     # The head node is the last node output.
     CDoom.r_render_bsp_node(Doocr.numnodes - 1)
 
     # Check for console commands.
-    CDoom.net_update
+    net_update
 
-    CDoom.r_draw_planes
-
-    # Check for new console commands.
-    CDoom.net_update
-
-    CDoom.r_draw_masked
+    r_draw_planes
 
     # Check for new console commands.
-    CDoom.net_update
+    net_update
+
+    r_draw_masked
+
+    # Check for new console commands.
+    net_update
   end
 
   #
@@ -1926,7 +1926,7 @@ module Doocr
     Doocr.ds_x1 = x1
     Doocr.ds_x2 = x2
 
-    CDoom.r_draw_span
+    r_draw_span
   end
 
   #
@@ -2625,7 +2625,7 @@ module Doocr
 
     @@floorplane = r_check_plane(@@floorplane, Doocr.rw_x, Doocr.rw_stopx - 1) if Doocr.markfloor != 0
 
-    CDoom.r_render_seg_loop
+    r_render_seg_loop
 
     # save sprite clipping info
     if ((Doocr.ds_p.value.silhouette & CDoom::SIL_TOP != 0) || Doocr.maskedtexture != 0) &&
@@ -2886,9 +2886,9 @@ module Doocr
 
     if Doocr.dc_colormap.null?
       # 0 colormap = shadow draw
-      Doocr.colfunc = ->CDoom.r_draw_fuzz_column
+      Doocr.colfunc = ->r_draw_fuzz_column
     elsif vis.value.mobjflags & CDoom::Mobjflag::MF_TRANSLATION.value != 0
-      Doocr.colfunc = ->CDoom.r_draw_translated_column
+      Doocr.colfunc = ->r_draw_translated_column
       Doocr.dc_translation = Doocr.translationtables.to_unsafe - 256 +
                              ((vis.value.mobjflags & CDoom::Mobjflag::MF_TRANSLATION.value) >> (CDoom::Mobjflag::MF_TRANSSHIFT.value - 8))
     end
@@ -2914,7 +2914,7 @@ module Doocr
       frac += vis.value.xiscale
     end
 
-    Doocr.colfunc = ->CDoom.r_draw_column
+    Doocr.colfunc = ->r_draw_column
   end
 
   #
@@ -2985,7 +2985,7 @@ module Doocr
     return if x2 < 0
 
     # store information in a vissprite
-    vis = CDoom.r_new_vis_sprite
+    vis = r_new_vis_sprite
     vis.value.mobjflags = thing.value.flags
     vis.value.scale = xscale
     vis.value.gx = thing.value.x
@@ -3304,7 +3304,7 @@ module Doocr
   end
 
   def self.r_draw_masked
-    CDoom.r_sort_vis_sprites
+    r_sort_vis_sprites
 
     if Doocr.vissprite_count > 0
       # draw all vissprites back to front
@@ -3326,6 +3326,6 @@ module Doocr
 
     # draw the psprites on top of everything
     #  but does not draw on side views
-    CDoom.r_draw_player_sprites if Doocr.viewangleoffset == 0
+    r_draw_player_sprites if Doocr.viewangleoffset == 0
   end
 end

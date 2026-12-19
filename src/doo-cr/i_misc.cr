@@ -44,9 +44,9 @@ module Doocr
   # i_init
   #
   def self.i_init
-    CDoom.i_init_graphics
-    CDoom.i_init_sound
-    CDoom.i_init_music
+    i_init_graphics
+    i_init_sound
+    i_init_music
   end
 
   #
@@ -55,12 +55,12 @@ module Doocr
   def self.i_quit
     @@closing = true
     d_endoom
-    CDoom.d_quit_net_game
-    CDoom.s_stop_music
-    CDoom.i_shutdown_sound
-    CDoom.i_shutdown_music
-    CDoom.m_save_defaults
-    CDoom.i_shutdown_graphics
+    d_quit_net_game
+    s_stop_music
+    i_shutdown_sound
+    i_shutdown_music
+    m_save_defaults
+    i_shutdown_graphics
     sleep 2.millisecond # give audio time to shutdown
     exit(0)
   end
@@ -88,12 +88,12 @@ module Doocr
     STDERR.puts error
 
     # Shutdown. Here might be other errors.
-    CDoom.g_check_demo_status if Doocr.demorecording != 0
+    g_check_demo_status if Doocr.demorecording != 0
 
-    CDoom.d_quit_net_game
-    CDoom.i_shutdown_sound
-    CDoom.i_shutdown_music
-    CDoom.i_shutdown_graphics
+    d_quit_net_game
+    i_shutdown_sound
+    i_shutdown_music
+    i_shutdown_graphics
 
     CrymbleUI.run(Doocr::CrashApp.new(error))
 
@@ -214,7 +214,7 @@ module Doocr
   def self.i_finish_update
     # draws little dots on the bottom of the screen
     if Doocr.devparm != 0
-      i = CDoom.i_get_time
+      i = i_get_time
       tics = i - @@lasttic
       @@lasttic = i
       tics = 20 if tics > 20

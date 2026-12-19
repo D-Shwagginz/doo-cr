@@ -408,7 +408,7 @@ module Doocr
     when timeout(MIDI_TIMOUT)
     end
 
-    CDoom.reset_all_channels
+    reset_all_channels
   end
 
   def self.i_unregister_song(handle : LibC::Int)

@@ -78,10 +78,10 @@ module Doocr
     # (y<0 => not ready to scroll yet)
     Doocr.wipe_y.clear
     width.times { Doocr.wipe_y << 0 }
-    Doocr.wipe_y[0] = -(CDoom.m_random % 16)
+    Doocr.wipe_y[0] = -(m_random % 16)
     i = 1
     while i < width
-      r = (CDoom.m_random % 3) - 1
+      r = (m_random % 3) - 1
       Doocr.wipe_y[i] = Doocr.wipe_y[i - 1] + r
       if (Doocr.wipe_y[i] > 0)
         Doocr.wipe_y[i] = 0

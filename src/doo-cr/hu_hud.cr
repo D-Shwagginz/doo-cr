@@ -274,7 +274,7 @@ module Doocr
   end
 
   def self.hu_start
-    CDoom.hu_stop if Doocr.headsupactive != 0
+    hu_stop if Doocr.headsupactive != 0
 
     Doocr.plr = @@players.to_unsafe + Doocr.consoleplayer
     Doocr.message_on = 0

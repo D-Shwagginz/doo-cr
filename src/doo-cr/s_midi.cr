@@ -22,7 +22,7 @@ module Doocr
   MIDI_TICK_TIME   = 1.0 / 140.0
 
   def self.doom_get_sound_buffer : Int16*
-    CDoom.i_update_sound
+    i_update_sound
     return Doocr.mixbuffer.to_unsafe
   end
 end

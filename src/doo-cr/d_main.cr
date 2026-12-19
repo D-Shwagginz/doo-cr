@@ -90,7 +90,7 @@ module Doocr
 
     # change the view size if needed
     if Doocr.setsizeneeded != 0
-      CDoom.r_execute_set_view_size
+      r_execute_set_view_size
       @@oldgamestate = -1 # force background redraw
       @@borderdrawcount = 3
     end
@@ -107,7 +107,7 @@ module Doocr
 
     d_display_clear_load if @@loading_disk_shown
 
-    CDoom.hu_erase if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.gametic != 0
+    hu_erase if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.gametic != 0
 
     # do buffered drawing
     case Doocr.gamestate
@@ -120,15 +120,15 @@ module Doocr
         @@fullscreen = Doocr.viewheight == 200
       end
     when CDoom::Gamestate::Intermission
-      CDoom.wi_drawer
+      wi_drawer
     when CDoom::Gamestate::Finale
-      CDoom.f_drawer
+      f_drawer
     when CDoom::Gamestate::Demoscreen
-      CDoom.d_page_drawer
+      d_page_drawer
     end
 
     # draw buffered stuff to screen
-    CDoom.i_update_no_blit
+    i_update_no_blit
 
     # draw the view directly
     if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.gametic != 0
@@ -142,7 +142,7 @@ module Doocr
       end
     end
 
-    CDoom.hu_drawer if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.gametic != 0
+    hu_drawer if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.gametic != 0
 
     # clean up border stuff
     if Doocr.gamestate.value != @@oldgamestate && Doocr.gamestate != CDoom::Gamestate::Level
@@ -152,15 +152,15 @@ module Doocr
     # see if the border needs to be initially drawn
     if Doocr.gamestate == CDoom::Gamestate::Level && @@oldgamestate != CDoom::Gamestate::Level.value
       @@viewactivestate = false # view was not active
-      CDoom.r_fill_back_screen  # draw the pattern into the back screen
+      r_fill_back_screen  # draw the pattern into the back screen
     end
 
     # see if the border needs to be updated to the screen
     if Doocr.gamestate == CDoom::Gamestate::Level && Doocr.automapactive == 0 && Doocr.scaledviewwidth != 320
-      CDoom.r_draw_view_border unless @@software_rendering
+      r_draw_view_border unless @@software_rendering
       @@borderdrawcount = 3 if Doocr.menuactive != 0 || @@menuactivestate || !@@viewactivestate
       if @@borderdrawcount != 0
-        CDoom.r_draw_view_border # erase old menu stuff
+        r_draw_view_border # erase old menu stuff
         @@borderdrawcount -= 1
       end
     end
@@ -184,14 +184,14 @@ module Doocr
     end
 
     # menus go directly to the screen
-    CDoom.m_drawer   # menu is drawn even on top of everything
-    CDoom.net_update # send out any new accumulation
+    m_drawer   # menu is drawn even on top of everything
+    net_update # send out any new accumulation
 
     d_display_load if @@do_loading_disk
 
     # normal update
     if !wipe
-      CDoom.i_finish_update # page flip or blit buffer
+      i_finish_update # page flip or blit buffer
       return
     end
 
@@ -232,25 +232,25 @@ module Doocr
   def self.d_doom_loop
     until (!@@headless && Raylib.close_window?) || @@closing
       # frame syncronous IO operations
-      CDoom.i_start_frame
+      i_start_frame
 
       # process one or more tics
       if Doocr.singletics != 0
         i_start_tic
-        CDoom.d_process_events
+        d_process_events
         g_build_ticcmd((Doocr.netcmds.to_unsafe + Doocr.consoleplayer).value.to_unsafe + Doocr.maketic % CDoom::BACKUPTICS)
-        CDoom.d_do_advance_demo if Doocr.advancedemo != 0
-        CDoom.m_ticker
-        CDoom.g_ticker
+        d_do_advance_demo if Doocr.advancedemo != 0
+        m_ticker
+        g_ticker
         Doocr.gametic &+= 1
         Doocr.maketic += 1
       else
-        CDoom.try_run_tics # will run at least one tic
+        try_run_tics # will run at least one tic
       end
 
       CDoom.s_update_sounds(@@players[Doocr.consoleplayer].mo) # move positional sounds
       # Update display, next frame, with current state.
-      CDoom.d_display
+      d_display
     end
 
     i_quit
@@ -259,7 +259,7 @@ module Doocr
   # Handles timing for warped projection
   def self.d_page_ticker
     Doocr.pagetic -= 1
-    CDoom.d_advance_demo if Doocr.pagetic < 0
+    d_advance_demo if Doocr.pagetic < 0
   end
 
   def self.d_page_drawer
@@ -335,7 +335,7 @@ module Doocr
   def self.d_start_title
     Doocr.gameaction = CDoom::Gameaction::Nothing
     Doocr.demosequence = -1
-    CDoom.d_advance_demo
+    d_advance_demo
   end
 
   # Adds a wad file
@@ -731,9 +731,9 @@ Other Args
       exit(0)
     end
 
-    CDoom.find_response_file
+    find_response_file
 
-    CDoom.identify_version
+    identify_version
 
     Doocr.modifiedgame = 0
 
@@ -871,13 +871,13 @@ Other Args
 
     # init subsystems
     puts "v_init: Allocate screens."
-    CDoom.v_init
+    v_init
 
     puts "m_load_defaults: Load system defaults."
-    CDoom.m_load_defaults # load before initing other systems
+    m_load_defaults # load before initing other systems
 
     print "z_init: Init zone memory - "
-    CDoom.z_init
+    z_init
 
     puts "w_init: Init Wadfiles."
     wadnames = uninitialized StaticArray(UInt8*, CDoom::MAXWADFILES)
@@ -999,25 +999,25 @@ Other Args
     m_init
 
     print "r_init: Init DOO-CR refresh daemon - "
-    CDoom.r_init
+    r_init
 
     puts "p_init: Init Playloop state."
-    CDoom.p_init
+    p_init
 
     puts "i_init: Setting up machine state."
-    CDoom.i_init
+    i_init
 
     puts "s_init: Setting up sound."
     CDoom.s_init(@@snd_sfx_volume, Doocr.snd_music_volume)
 
     puts "hu_init: Setting up heads up display."
-    CDoom.hu_init
+    hu_init
 
     puts "d_check_net_game: Checking network game status."
-    CDoom.d_check_net_game
+    d_check_net_game
 
     puts "st_init: Init status bar."
-    CDoom.st_init
+    st_init
 
     # check for a driver that wants intermission stats
     {% if false %}
@@ -1042,14 +1042,14 @@ Other Args
     if p && p < ARGV.size - 1
       Doocr.singledemo = 1 # quit after one demo
       CDoom.g_defered_play_demo(ARGV[p + 1])
-      CDoom.d_doom_loop # never returns
+      d_doom_loop # never returns
       demo_deferred = true
     end
 
     p = ARGV.index("-timedemo")
     if p && p < ARGV.size - 1
       CDoom.g_time_demo(ARGV[p + 1])
-      CDoom.d_doom_loop # never returns
+      d_doom_loop # never returns
       demo_deferred = true
     end
 
@@ -1063,11 +1063,11 @@ Other Args
       if Doocr.autostart != 0 || Doocr.netgame != 0
         CDoom.g_init_new(Doocr.startskill, Doocr.startepisode, Doocr.startmap)
       else
-        CDoom.d_start_title # start up intro loop
+        d_start_title # start up intro loop
       end
     end
 
-    CDoom.g_begin_recording if Doocr.demorecording != 0
+    g_begin_recording if Doocr.demorecording != 0
 
     if ARGV.includes?("-debugfile")
       filename = "debug#{Doocr.consoleplayer}.txt"
@@ -1075,7 +1075,7 @@ Other Args
       Doocr.debugfile = File.open(filename, "w")
     end
 
-    CDoom.d_doom_loop # never returns [ddos] Called by app
+    d_doom_loop # never returns [ddos] Called by app
   end
 
   # An attempt to replicate VGA Endoom text printing to console
