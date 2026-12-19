@@ -4,7 +4,7 @@ jobs:
   artifact:
     name: Main Artifact
     runs-on: windows-latest
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     defaults:
       run:
         shell: msys2 {0}

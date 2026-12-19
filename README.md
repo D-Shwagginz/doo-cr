@@ -5,9 +5,9 @@ A DOOM source port written in [Crystal Lang](https://crystal-lang.org/) based on
 Demo Tests & Artifacts<br>
 <sup>After clicking on your OS's link, click on the top most
 action with the green checkmark, then scroll down and click on the name of the artifact to download!</sup><br>
-[![Windows](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows.yml)<br>
-[![Ubuntu](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu.yml)<br>
-[![MacOS](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos.yml)
+[![Windows](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/windows.yml?query=branch%3Amaster)<br>
+[![Ubuntu](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/ubuntu.yml?query=branch%3Amaster)<br>
+[![MacOS](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos.yml/badge.svg)](https://github.com/D-Shwagginz/doo-cr/actions/workflows/macos.yml?query=branch%3Amaster)
 
 ## Features
 
