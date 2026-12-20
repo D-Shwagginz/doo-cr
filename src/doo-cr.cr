@@ -68,6 +68,7 @@ require "raylib-cr"
 require "raylib-cr/audio.cr"
 require "./adlmidi.cr"
 require "./crymble.cr"
+require "./bpio.cr"
 
 # The Doocr module housing all code
 #
@@ -176,7 +177,8 @@ end
 
 # Make it happen!
 begin
-  Doocr.doom_init
+  Doocr.testing
+  #Doocr.doom_init
 rescue exception
   Doocr.i_error("Caught at top level!\n#{exception.message}")
 end
