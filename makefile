@@ -39,7 +39,7 @@ ifeq ($(DETECTED_OS),Windows)
 	./rsrc/crymble/csfml3/lib/win32/csfml-system-3.dll \
 	./rsrc/crymble/csfml3/lib/win32/csfml-window-3.dll
 	CHANGE_LIB_NAMES := 
-	CRYSTAL_LIBS := libiconv-2.dll libgc-1.dll libwinpthread-1.dll libpcre2-8-0.dll libstdc++-6.dll libgcc_s_seh-1.dll libcrypto-4-x64.dll
+	CRYSTAL_LIBS := libiconv-2.dll libgc-1.dll libwinpthread-1.dll libpcre2-8-0.dll libstdc++-6.dll libgcc_s_seh-1.dll libcrypto-4-x64.dll libssl-4-x64.dll libz-1.dll 
 	PREREQS := pacman -S --noconfirm mingw-w64-ucrt-x86_64-gcc \
             mingw-w64-ucrt-x86_64-crystal \
             mingw-w64-ucrt-x86_64-pkg-config \
