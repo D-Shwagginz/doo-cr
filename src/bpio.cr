@@ -8,7 +8,7 @@ class Buttplug
   @id = 1
   @ping_ms : Int32? = nil
 
-  def initialize(url = "ws://127.0.0.1:12345", name = "doo-cr")
+  def initialize(url = "ws://192.168.68.60::20010", name = "doo-cr")
     @ws = HTTP::WebSocket.new(URI.parse(url))
 
     @ws.on_message { |msg| handle(msg) }
