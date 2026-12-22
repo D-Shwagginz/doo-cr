@@ -349,7 +349,7 @@ module Doocr
     while Doocr.eventtail != Doocr.eventhead
       ev = Doocr.events.to_unsafe + Doocr.eventtail
       if ev.value.type == CDoom::Evtype::Keydown && ev.value.data1 == CDoom::KEY_ESCAPE
-        i_error("Error: Network game synchronization aborted.")
+        i_error("Phony Error: Network game synchronization aborted.", 0)
       end
       Doocr.eventtail += 1
       Doocr.eventtail = (Doocr.eventtail) & (CDoom::MAXEVENTS - 1)

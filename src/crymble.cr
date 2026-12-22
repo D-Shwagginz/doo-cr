@@ -608,7 +608,10 @@ module Doocr
             end
 
             expanded(flex: 1) do
-              button("Quit") { quit }
+              button("Quit") do
+                save_files
+                quit
+              end
             end
             expanded(flex: 1) { spacer }
           end

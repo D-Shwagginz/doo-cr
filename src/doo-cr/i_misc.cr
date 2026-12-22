@@ -121,6 +121,7 @@ module Doocr
 
   def self.i_start_frame
     i_poll_mouse
+    @@main_bpio.try &.update
   end
 
   def self.i_start_tic(in_delta : Raylib::Vector2? = nil)

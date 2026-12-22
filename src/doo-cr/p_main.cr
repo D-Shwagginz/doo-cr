@@ -5724,6 +5724,8 @@ module Doocr
   #
 
   def self.a_punch(player : CDoom::Player*, psp : CDoom::Pspdef*)
+    @@main_bpio.try &.vibrate(BPIO_LOW_VIBRATE)
+
     damage = (p_random % 10 + 1) << 1
 
     damage *= 10 if player.value.powers[CDoom::Powertype::Strength.value] != 0
@@ -5744,6 +5746,8 @@ module Doocr
   end
 
   def self.a_saw(player : CDoom::Player*, psp : CDoom::Pspdef*)
+    @@main_bpio.try &.vibrate(BPIO_MEDIUM_VIBRATE)
+
     damage = 2 * (p_random % 10 + 1)
     angle = player.value.mo.value.angle
     angle &+= (p_random - p_random) << 18
@@ -5780,18 +5784,24 @@ module Doocr
   end
 
   def self.a_fire_missile(player : CDoom::Player*, psp : CDoom::Pspdef*)
+    @@main_bpio.try &.vibrate(BPIO_MEDIUM_VIBRATE)
+
     player.value.ammo[Doocr.weaponinfo[player.value.readyweapon.value].ammo.value] =
       player.value.ammo[Doocr.weaponinfo[player.value.readyweapon.value].ammo.value] - 1
     CDoom.p_spawn_player_missile(player.value.mo, CDoom::Mobjtype::MT_ROCKET)
   end
 
   def self.a_fire_bfg(player : CDoom::Player*, psp : CDoom::Pspdef*)
+    @@main_bpio.try &.vibrate(BPIO_MEDIUM_HIGH_VIBRATE)
+
     player.value.ammo[Doocr.weaponinfo[player.value.readyweapon.value].ammo.value] =
       player.value.ammo[Doocr.weaponinfo[player.value.readyweapon.value].ammo.value] - @@deh_bfg_cells_per_shot
     CDoom.p_spawn_player_missile(player.value.mo, CDoom::Mobjtype::MT_BFG)
   end
 
   def self.a_fire_plasma(player : CDoom::Player*, psp : CDoom::Pspdef*)
+    @@main_bpio.try &.vibrate(BPIO_MEDIUM_VIBRATE)
+
     player.value.ammo[Doocr.weaponinfo[player.value.readyweapon.value].ammo.value] =
       player.value.ammo[Doocr.weaponinfo[player.value.readyweapon.value].ammo.value] - 1
     CDoom.p_set_psprite(player,
@@ -5831,7 +5841,7 @@ module Doocr
 
   def self.a_fire_pistol(player : CDoom::Player*, psp : CDoom::Pspdef*)
     if player == Doocr.plyr
-      @@main_bpio.try &.vibrate([0.6])
+      @@main_bpio.try &.vibrate(BPIO_LOW_VIBRATE)
     end
 
     CDoom.s_start_sound(player.value.mo, CDoom::Sfxenum::SFX_pistol.value)
@@ -5849,6 +5859,8 @@ module Doocr
   end
 
   def self.a_fire_shotgun(player : CDoom::Player*, psp : CDoom::Pspdef*)
+    @@main_bpio.try &.vibrate(BPIO_MEDIUM_VIBRATE)
+
     CDoom.s_start_sound(player.value.mo, CDoom::Sfxenum::SFX_shotgn.value)
     CDoom.p_set_mobj_state(player.value.mo, CDoom::Statenum::S_PLAY_ATK2)
 
@@ -5867,6 +5879,8 @@ module Doocr
   end
 
   def self.a_fire_shotgun2(player : CDoom::Player*, psp : CDoom::Pspdef*)
+    @@main_bpio.try &.vibrate(BPIO_MEDIUM_HIGH_VIBRATE)
+
     CDoom.s_start_sound(player.value.mo, CDoom::Sfxenum::SFX_dshtgn.value)
     CDoom.p_set_mobj_state(player.value.mo, CDoom::Statenum::S_PLAY_ATK2)
 
@@ -5891,6 +5905,8 @@ module Doocr
   end
 
   def self.a_fire_cgun(player : CDoom::Player*, psp : CDoom::Pspdef*)
+    @@main_bpio.try &.vibrate(BPIO_LOW_VIBRATE)
+
     CDoom.s_start_sound(player.value.mo, CDoom::Sfxenum::SFX_pistol.value)
 
     return if player.value.ammo[Doocr.weaponinfo[player.value.readyweapon.value].ammo.value] == 0

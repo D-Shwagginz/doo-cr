@@ -2,6 +2,10 @@ require "http/web_socket"
 require "json"
 
 module Doocr
+  BPIO_LOW_VIBRATE = 0.2
+  BPIO_MEDIUM_VIBRATE = 0.4
+  BPIO_MEDIUM_HIGH_VIBRATE = 0.6
+
   @@main_bpio : Buttplug?
 
   class Buttplug
@@ -9,6 +13,7 @@ module Doocr
     @vibrators = {} of Int32 => Array(Int32)
     @ws : HTTP::WebSocket
     @id = 1
+    @vibrate_until : Time::Instant? = nil
 
     def initialize(ip : String, port : Int32, name = "doo-cr")
       @ws = HTTP::WebSocket.new(URI.new(scheme: "ws", host: ip, port: port))
@@ -18,17 +23,25 @@ module Doocr
       send({RequestServerInfo: {Id: next_id, ClientName: name, MessageVersion: 3}})
     end
 
+    def update
+      @vibrate_until.try do |vibrate_until|
+        stop if Time.instant > vibrate_until
+      end
+    end
+
     def wait_for_device(timeout : Time::Span = 10.seconds) : Bool
-      deadline = Time.monotonic + timeout
+      deadline = Time.instant + timeout
       while @devices.empty?
-        return false if Time.monotonic > deadline
+        return false if Time.instant > deadline
         sleep 100.milliseconds # yields so the websocket fiber can run
       end
       true
     end
 
     # Same strength on every vibration motor
-    def vibrate(strength : Float64, device : Int32? = nil)
+    def vibrate(strength : Float64, length : Time::Span? = nil, device : Int32? = nil)
+      length.try { |length| @vibrate_until = Time.instant + length }
+
       strength = strength.clamp(0.0, 1.0)
       targets = device ? [device] : @devices.keys
       targets.each do |idx|
@@ -58,6 +71,8 @@ module Doocr
     end
 
     def stop
+      @vibrate_until = nil
+
       @devices.keys.each do |idx|
         motors = @vibrators[idx]? || [] of Int32
         unless motors.empty?
