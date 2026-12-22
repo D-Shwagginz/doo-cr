@@ -89,6 +89,9 @@ module Doocr
     state nospectre : Bool = false
     state blockmap : Bool = false
 
+    state bpioaddress : String = ""
+    state bpioport : String = ""
+
     def play
       save_files
 
@@ -142,6 +145,9 @@ module Doocr
       ARGV << "-nospectre" if nospectre
       ARGV << "-blockmap" if blockmap
 
+      ARGV.concat(["-initfaceip", bpioaddress]) unless bpioaddress.empty?
+      ARGV.concat(["-initfaceport", bpioport]) unless bpioport.empty?
+
       Doocr.should_boot = true
       quit
     end
@@ -156,41 +162,44 @@ module Doocr
 
       if File.exists?(CONFIGFILE)
         ini = INI.parse(File.read(CONFIGFILE))["gui"]
-        ini["warp_mapepi"].try { |i| self.warp_mapepi = i }
-        ini["warp_level"].try { |i| self.warp_level = i }
-        ini["skill"].try { |i| self.skill = i.to_i32 }
-        ini["nomonsters"].try { |i| self.nomonsters = i == "true" }
-        ini["respawn"].try { |i| self.respawn = i == "true" }
-        ini["fastmonsters"].try { |i| self.fastmonsters = i == "true" }
+        ini["warp_mapepi"]?.try { |i| self.warp_mapepi = i }
+        ini["warp_level"]?.try { |i| self.warp_level = i }
+        ini["skill"]?.try { |i| self.skill = i.to_i32 }
+        ini["nomonsters"]?.try { |i| self.nomonsters = i == "true" }
+        ini["respawn"]?.try { |i| self.respawn = i == "true" }
+        ini["fastmonsters"]?.try { |i| self.fastmonsters = i == "true" }
 
-        ini["netmode"].try { |i| self.netmode = i.to_i32 }
-        ini["connectip"].try { |i| self.connectip = i }
+        ini["netmode"]?.try { |i| self.netmode = i.to_i32 }
+        ini["connectip"]?.try { |i| self.connectip = i }
         self.start_text = self.connectip.empty? ? STARTTEXT : CONNECTTEXT
-        ini["port"].try { |i| self.port = i }
-        ini["timer"].try { |i| self.timer = i }
-        ini["dup"].try { |i| self.dup = i }
-        ini["extratic"].try { |i| self.extratic = i }
+        ini["port"]?.try { |i| self.port = i }
+        ini["timer"]?.try { |i| self.timer = i }
+        ini["dup"]?.try { |i| self.dup = i }
+        ini["extratic"]?.try { |i| self.extratic = i }
 
-        ini["iwad"].try { |i| self.iwad = i }
-        ini["fwad"].try { |i| self.fwad = i == "true" }
-        ini["patch"].try { |i| self.patch = i }
-        ini["merge"].try { |i| self.merge = i }
+        ini["iwad"]?.try { |i| self.iwad = i }
+        ini["fwad"]?.try { |i| self.fwad = i == "true" }
+        ini["patch"]?.try { |i| self.patch = i }
+        ini["merge"]?.try { |i| self.merge = i }
 
-        ini["demo"].try { |i| self.demo = i }
+        ini["demo"]?.try { |i| self.demo = i }
         self.host_text = self.demo.empty? ? HOSTTEXT : HOSTDEMOTEXT
-        ini["nodraw"].try { |i| self.nodraw = i == "true" }
-        ini["noblit"].try { |i| self.noblit = i == "true" }
-        ini["maxdemo"].try { |i| self.maxdemo = i }
+        ini["nodraw"]?.try { |i| self.nodraw = i == "true" }
+        ini["noblit"]?.try { |i| self.noblit = i == "true" }
+        ini["maxdemo"]?.try { |i| self.maxdemo = i }
 
-        ini["loadgame"].try { |i| self.loadgame = i }
-        ini["config"].try { |i| self.config = i }
-        ini["headless"].try { |i| self.headless = i == "true" }
-        ini["nosound"].try { |i| self.nosound = i == "true" }
-        ini["devparm"].try { |i| self.devparm = i == "true" }
-        ini["turbo"].try { |i| self.turbo = i }
-        ini["mem"].try { |i| self.mem = i }
-        ini["nospectre"].try { |i| self.nospectre = i == "true" }
-        ini["blockmap"].try { |i| self.blockmap = i == "true" }
+        ini["loadgame"]?.try { |i| self.loadgame = i }
+        ini["config"]?.try { |i| self.config = i }
+        ini["headless"]?.try { |i| self.headless = i == "true" }
+        ini["nosound"]?.try { |i| self.nosound = i == "true" }
+        ini["devparm"]?.try { |i| self.devparm = i == "true" }
+        ini["turbo"]?.try { |i| self.turbo = i }
+        ini["mem"]?.try { |i| self.mem = i }
+        ini["nospectre"]?.try { |i| self.nospectre = i == "true" }
+        ini["blockmap"]?.try { |i| self.blockmap = i == "true" }
+
+        ini["initfaceip"]?.try { |i| self.bpioaddress = i }
+        ini["initfaceport"]?.try { |i| self.bpioport = i }
       end
     end
 
@@ -232,6 +241,10 @@ module Doocr
           "mem"       => self.mem,
           "nospectre" => self.nospectre ? "true" : "false",
           "blockmap"  => self.blockmap ? "true" : "false",
+
+          "initfaceip"   => self.bpioaddress,
+          "initfaceport" => self.bpioport,
+
         },
       }
 
@@ -418,6 +431,18 @@ module Doocr
                               end
                               checkbox("No Spectres", nospectre)
                               checkbox("Generate Blockmaps", blockmap)
+                              text("Intiface IP")
+                              text_input(value: bpioaddress, placeholder: "127.0.0.1") do |value|
+                                self.bpioaddress = value
+                              end
+                              text("Intiface Port")
+                              text_input(value: bpioport, placeholder: "12345") do |value|
+                                if value.to_i?
+                                  self.port = value
+                                else
+                                  self.port = value.rchop
+                                end
+                              end
                             end
                           end
                         end
@@ -603,19 +628,19 @@ module Doocr
       end
     end
 
-     def initialize(log : String)
-        super()
-        
-        self.log = "DOO-CR encountered a fatal error!\n" +
-        "DOO-CR v#{Doocr::VERSION_STR} - #{BUILD_TIME} - DEMO v#{Doocr::DEMOVERSION} | SAVE v#{Doocr::SAVEVERSION} | NET v#{Doocr::NETVERSION}\n" +
-        "#{log}"
-      end
+    def initialize(log : String)
+      super()
+
+      self.log = "DOO-CR encountered a fatal error!\n" +
+                 "DOO-CR v#{Doocr::VERSION_STR} - #{BUILD_TIME} - DEMO v#{Doocr::DEMOVERSION} | SAVE v#{Doocr::SAVEVERSION} | NET v#{Doocr::NETVERSION}\n" +
+                 "#{log}"
+    end
 
     def build : CrymbleUI::Widget
       window("DOO-CR Crash Log", 700, 500) do
         button("Copy log to clipboard") do
-            LibCSFMLClipboard.sfClipboard_setString(self.log)
-          end
+          LibCSFMLClipboard.sfClipboard_setString(self.log)
+        end
         expanded do
           scroll_view do
             wrapped_text(log)

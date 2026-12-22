@@ -112,7 +112,6 @@ fun g_responder = G_Responder(ev : CDoom::Event*) : CDoom::DoomBool
   Doocr.g_responder(ev)
 end
 
-
 fun g_check_spot = G_CheckSpot(playernum : LibC::Int, mthing : CDoom::Mapthing*) : CDoom::DoomBool
   Doocr.g_check_spot(playernum, mthing)
 end

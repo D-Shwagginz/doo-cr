@@ -2116,7 +2116,7 @@ module Doocr
 
       # regular flat
       Doocr.ds_source = w_cache_lump_num(Doocr.firstflat +
-                                               Doocr.flattranslation[pl.value.picnum],
+                                         Doocr.flattranslation[pl.value.picnum],
         CDoom::PU_STATIC).as(CDoom::Byte*)
 
       Doocr.planeheight = doom_abs(pl.value.height - Doocr.viewz)

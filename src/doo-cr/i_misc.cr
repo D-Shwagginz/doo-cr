@@ -61,6 +61,7 @@ module Doocr
     i_shutdown_music
     m_save_defaults
     i_shutdown_graphics
+    i_shutdown_bpio
     sleep 2.millisecond # give audio time to shutdown
     exit(0)
   end
@@ -94,6 +95,7 @@ module Doocr
     i_shutdown_sound
     i_shutdown_music
     i_shutdown_graphics
+    i_shutdown_bpio
 
     CrymbleUI.run(Doocr::CrashApp.new(error)) unless ARGV.includes?("-nogui")
 
@@ -101,9 +103,9 @@ module Doocr
   end
 
   def self.i_shutdown_graphics
-    Raylib.enable_cursor()
-    Raylib.show_cursor()
-    
+    Raylib.enable_cursor
+    Raylib.show_cursor
+
     @@screen_texture.try do |st|
       Raylib.unload_texture(st) if Raylib.texture_valid?(st)
     end

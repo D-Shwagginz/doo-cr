@@ -658,7 +658,6 @@ lib CDoom
 
   # Called by main loop.
 
-
   # __F_WIPE_H__
 
   #
@@ -677,7 +676,6 @@ lib CDoom
   # GAME
   #
 
-
   # Can be called by the startup code or M_Responder.
   # A normal game starts at map 1,
   # but a warp test can start elsewhere
@@ -689,20 +687,15 @@ lib CDoom
   # calls P_SetupLevel or W_EnterWorld.
   fun g_load_game = G_LoadGame(name : LibC::Char*)
 
-
   # Called by M_Responder.
   fun g_save_game = G_SaveGame(slot : LibC::Int, description : LibC::Char*)
 
   # Only called by startup code.
   fun g_record_demo = G_RecordDemo(name : LibC::Char*)
 
-
   fun g_time_demo = G_TimeDemo(name : LibC::Char*)
 
-
-
   fun g_responder = G_Responder(ev : Event*) : DoomBool
-
 
   # __HU_STUFF_H__
 
@@ -733,7 +726,6 @@ lib CDoom
   # __I_NET__
 
   # Called by D_DoomMain
-
 
   # __I_SYSTEM__
 
@@ -774,7 +766,6 @@ lib CDoom
   # Allocates from low memory under dos,
   # just mallocs under unix
 
-
   fun i_error = I_Error(error : LibC::Char*)
 
   # __I_VIDEO__
@@ -783,15 +774,12 @@ lib CDoom
   # determines the hardware configuration
   # and sets up the video mode
 
-
   # Takes full 8 bit values.
   fun i_set_palette = I_SetPalette(palette : Byte*)
-
 
   # Wait for vertical retrace or pause a bit.
 
   fun i_read_screen = I_ReadScreen(scr : Byte*)
-
 
   # __INFO__
 
@@ -2111,7 +2099,6 @@ lib CDoom
 
   alias Fixed = LibC::Int
 
-
   # __M_BBOX__
 
   # Bounding box coordinate storage.
@@ -2226,7 +2213,6 @@ lib CDoom
   # Updates music & sounds
   #
   fun s_update_sounds = S_UpdateSounds(listener_p : Void*)
-
 
   # __SOUNDS__
 
@@ -3963,7 +3949,6 @@ lib CDoom
 
   # Low resolution mode, 160x200?
 
-
   # Initialize color translation tables,
   #  for player rendering etc.
 
@@ -4079,7 +4064,6 @@ lib CDoom
   # __R_PLANE__
 
   # Visplane related.
-
 
   # __R_THINGS__
 
@@ -4400,7 +4384,6 @@ lib CDoom
 
   # Allocates buffer screens, call before R_Init.
 
-
   fun v_draw_patch = V_DrawPatch(x : LibC::Int,
                                  y : LibC::Int,
                                  scrn : LibC::Int,
@@ -4428,7 +4411,6 @@ lib CDoom
                                width : LibC::Int,
                                height : LibC::Int,
                                dest : Byte*)
-
 
   # __W_WAD__
 
@@ -4501,7 +4483,6 @@ lib CDoom
   # IMPLEMENTATION
 
   SCREEN_PALETTE_SIZE = 256 * 3
-
 
   REDS        = (256 - 5*16)
   REDRANGE    = 16
@@ -4617,39 +4598,15 @@ lib CDoom
 
   # print title for every printed line
 
-
   fun d_post_event = D_PostEvent(ev : Event*)
-
-
-
-
 
   #
   # DEMO LOOP
   #
 
-
-
-
-
-
   fun d_add_file = D_AddFile(file : LibC::Char*)
 
-
-
-
-
-
-
   fun h_send_packet = HSendPacket(node : LibC::Int, flags : LibC::Int)
-
-
-
-
-
-
-
-
 
   TEXTSPEED =   3
   TEXTWAIT  = 250
@@ -4661,21 +4618,13 @@ lib CDoom
   fun f_cast_responder = F_CastResponder(ev : Event*) : DoomBool
   fun v_draw_patch_flipped = V_DrawPatchFlipped(x : LibC::Int, y : LibC::Int, scrn : LibC::Int, patch : Patch*)
 
-
   fun f_responder = F_Responder(event : Event*) : DoomBool
-
-
-
-
 
   fun f_cast_responder = F_CastResponder(ev : Event*) : DoomBool
 
   fun f_cast_print = F_CastPrint(text : LibC::Char*)
 
-
   fun f_draw_patch_col = F_DrawPatchCol(x : LibC::Int, patch : Patch*, col : LibC::Int)
-
-
 
   SAVEGAMESIZE   = 0x2c000
   SAVESTRINGSIZE =      24
@@ -4699,12 +4648,7 @@ lib CDoom
 
   # DOOM Par Times
 
-
-
-
-
   fun g_check_spot = G_CheckSpot(playernum : LibC::Int, mthing : Mapthing*) : DoomBool
-
 
   NOTERASED = CDoom.viewwindowx
 
@@ -4719,7 +4663,6 @@ lib CDoom
   # DOOM 2 map names.
 
   fun foreign_translation = ForeignTranslation(ch : LibC::Char) : LibC::Char
-
 
   fun hu_queue_chat_char = HU_queueChatChar(c : LibC::Char)
 
@@ -4802,12 +4745,7 @@ lib CDoom
 
   # Hardware left and right channel volume lookup.
 
-
   fun getsfx(sfxname : LibC::Char*, len : LibC::Int*) : Void*
-
-
-
-
 
   fun a_light0 = A_Light0(player : Player*, psp : Pspdef*)
   fun a_weapon_ready = A_WeaponReady(player : Player*, psp : Pspdef*)
@@ -5011,18 +4949,11 @@ lib CDoom
     LoadEnd
   end
 
-
-
-
-
-
-
   STRING_VALUE = 0xffff
 
   #
   # SCREEN SHOTS
   #
-
 
   MAXSPECIALCROSS = 8
   FATSPREAD       = Doocr::ANG90 // 8
@@ -5146,7 +5077,6 @@ lib CDoom
 
   MAX_DEATHMATCH_STARTS = 10
 
-
   fun p_divline_side = P_DivlineSide(x : Fixed, y : Fixed, node : Divline*) : LibC::Int
   fun p_intercept_vector2 = P_InterceptVector2(v2 : Divline*, v1 : Divline*) : Fixed
 
@@ -5262,7 +5192,6 @@ lib CDoom
 
   # just for profiling purposes
 
-
   fun r_setup_frame = R_SetupFrame(player : Player*)
 
   MAXVISPLANES = 128
@@ -5288,7 +5217,6 @@ lib CDoom
 
   # OPTIMIZE: closed two sided lines as single sided
 
-
   MINZ        = Doocr::FRACUNIT * 4
   BASEYCENTER = 100
 
@@ -5308,7 +5236,6 @@ lib CDoom
   #  which increases counter clockwise (protractor).
   # There was a lot of stuff grabbed wrong, so I changed it...
   #
-
 
   fun r_draw_vis_sprite = R_DrawVisSprite(vis : Vissprite*, x1 : LibC::Int, x2 : LibC::Int)
   fun r_project_sprite = R_ProjectSprite(thing : Mobj*)
@@ -5498,8 +5425,6 @@ lib CDoom
 
   # Now what?
 
-
-
   fun st_draw_widgets = ST_drawWidgets(refresh : DoomBool)
 
   fun doom_strupr(s : LibC::Char*)
@@ -5627,9 +5552,7 @@ lib CDoom
   # CODE
   #
 
-
   fun wi_draw_on_lnode = WI_drawOnLnode(n : LibC::Int, c : Patch**)
-
 
   ZONEID      = 0x1d4a11
   MINFRAGMENT =       64

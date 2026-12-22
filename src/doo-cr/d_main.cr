@@ -152,7 +152,7 @@ module Doocr
     # see if the border needs to be initially drawn
     if Doocr.gamestate == CDoom::Gamestate::Level && @@oldgamestate != CDoom::Gamestate::Level.value
       @@viewactivestate = false # view was not active
-      r_fill_back_screen  # draw the pattern into the back screen
+      r_fill_back_screen        # draw the pattern into the back screen
     end
 
     # see if the border needs to be updated to the screen
@@ -724,7 +724,9 @@ Other Args
  -turbo <mul>                 | The player's speed is multiplied by mul%. If unspecified, x defaults to 200. Values are rounded up to 10 and down to 400
  -mem <mb>                    | Sets the default zone memory size in MB. The default is 12MB
  -nospectre                   | Spawns all spectres in as normal pinkies
- -blockmap                    | Build each map's blockmap at runtime"
+ -blockmap                    | Build each map's blockmap at runtime
+ -intifaceip <ip>             | Sets the IP to use for the Intiface server. Default is 127.0.0.1/localhost
+ -initfaceport <port>         | Sets the port to use for the Intiface server. Default is 12345"
       exit(0)
     elsif ARGV.includes?("-dbcfg")
       Mod.build_doombuilder_cfg
@@ -878,6 +880,9 @@ Other Args
 
     print "z_init: Init zone memory - "
     z_init
+
+    print "bpio_init: Init Intiface - "
+    bpio_init
 
     puts "w_init: Init Wadfiles."
     wadnames = uninitialized StaticArray(UInt8*, CDoom::MAXWADFILES)

@@ -5648,6 +5648,10 @@ module Doocr
   # without lowering it entirely.
   #
   def self.a_refire(player : CDoom::Player*, psp : CDoom::Pspdef*)
+    if player == Doocr.plyr
+      @@main_bpio.try &.stop
+    end
+
     # check for fire
     #  (if a weaponchange is pending, let it go through instead)
     if (player.value.cmd.buttons & CDoom::Buttoncode::BT_ATTACK.value != 0) &&
@@ -5826,6 +5830,10 @@ module Doocr
   end
 
   def self.a_fire_pistol(player : CDoom::Player*, psp : CDoom::Pspdef*)
+    if player == Doocr.plyr
+      @@main_bpio.try &.vibrate([0.6])
+    end
+
     CDoom.s_start_sound(player.value.mo, CDoom::Sfxenum::SFX_pistol.value)
 
     CDoom.p_set_mobj_state(player.value.mo, CDoom::Statenum::S_PLAY_ATK2)
