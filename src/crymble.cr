@@ -634,9 +634,7 @@ module Doocr
     def initialize(log : String)
       super()
 
-      self.log = "DOO-CR encountered a fatal error!\n" +
-                 "DOO-CR v#{Doocr::VERSION_STR} - #{BUILD_TIME} - DEMO v#{Doocr::DEMOVERSION} | SAVE v#{Doocr::SAVEVERSION} | NET v#{Doocr::NETVERSION}\n" +
-                 "#{log}"
+      self.log = log
     end
 
     def build : CrymbleUI::Widget

@@ -85,8 +85,24 @@ module Doocr
   #
   def self.i_error(error : String, code : Int32 = -1)
     @@closing = true
+
+    log = "DOO-CR encountered a fatal error!\n" +
+          "DOO-CR v#{Doocr::VERSION_STR} - #{BUILD_TIME} - DEMO v#{Doocr::DEMOVERSION} | SAVE v#{Doocr::SAVEVERSION} | NET v#{Doocr::NETVERSION}\n"
+          
+    log += "Loaded WADS:\n" unless @@wadfiles.empty?
+
+    @@wadfiles.each { |wad| log += "#{wad}\n"}
+    
+    log += "Loaded Merges:\n" unless @@merge_files.empty?
+    @@merge_files.each { |merge| log += "#{merge}\n"}
+
+    log += "Loaded Dehackeds\n" unless @@dehackeds.empty?
+    @@dehackeds.each { |dehacked| log += "#{dehacked}\n"}
+          
+    log += "#{error}"
+
     # Message first.
-    STDERR.puts error
+    STDERR.puts log
 
     # Shutdown. Here might be other errors.
     g_check_demo_status if Doocr.demorecording != 0
@@ -97,7 +113,7 @@ module Doocr
     i_shutdown_graphics
     i_shutdown_bpio
 
-    CrymbleUI.run(Doocr::CrashApp.new(error)) unless ARGV.includes?("-nogui")
+    CrymbleUI.run(Doocr::CrashApp.new(log)) unless ARGV.includes?("-nogui")
 
     exit(code)
   end
