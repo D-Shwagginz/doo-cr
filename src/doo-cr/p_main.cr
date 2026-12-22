@@ -2803,7 +2803,7 @@ module Doocr
         target.value.x,
         target.value.y)
 
-      thrust = damage*(FRACUNIT >> 3) &* 100.tdiv(target.value.info.value.mass)
+      thrust = (damage * (FRACUNIT >> 3) &* 100).tdiv(target.value.info.value.mass)
 
       # make fall forwards sometimes
       if damage < 40 &&
@@ -5768,7 +5768,7 @@ module Doocr
       Doocr.linetarget.value.x,
       Doocr.linetarget.value.y)
     if angle &- player.value.mo.value.angle > ANG180
-      if angle &- player.value.mo.value.angle < (-ANG90).tdiv(20)
+      if angle &- player.value.mo.value.angle < (-ANG90).tdiv(20).to_u32!
         player.value.mo.value.angle = angle &+ ANG90.tdiv(21)
       else
         player.value.mo.value.angle = player.value.mo.value.angle &- ANG90.tdiv(20)

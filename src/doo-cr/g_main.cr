@@ -601,8 +601,8 @@ module Doocr
     (@@players.to_unsafe + player).value.itemcount = itemcount
     (@@players.to_unsafe + player).value.secretcount = secretcount
 
-    p.value.usedown = 0 # don't do anything immediately
-    p.value.attackdown = 0
+    p.value.usedown = 1 # don't do anything immediately
+    p.value.attackdown = 1
     p.value.playerstate = CDoom::Playerstate::PST_LIVE
     p.value.health = @@deh_initial_health
     p.value.readyweapon = CDoom::Weapontype::Pistol

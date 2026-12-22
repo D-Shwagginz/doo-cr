@@ -349,7 +349,8 @@ module Doocr
     while Doocr.eventtail != Doocr.eventhead
       ev = Doocr.events.to_unsafe + Doocr.eventtail
       if ev.value.type == CDoom::Evtype::Keydown && ev.value.data1 == CDoom::KEY_ESCAPE
-        i_error("Phony Error: Network game synchronization aborted.", 0)
+        # i_error("Phony Error: Network game synchronization aborted.", 0)
+        i_quit
       end
       Doocr.eventtail += 1
       Doocr.eventtail = (Doocr.eventtail) & (CDoom::MAXEVENTS - 1)
@@ -782,8 +783,8 @@ module Doocr
         @@server_ready_clients.delete_at(i)
         @@server_ready_clients << ClientReadyStatus::NoClient
 
-        @@doomcom.value.numnodes -= 1
-        @@doomcom.value.numplayers -= 1
+        @@doomcom.value.numnodes = @@doomcom.value.numnodes - 1
+        @@doomcom.value.numplayers = @@doomcom.value.numplayers - 1
       end
 
       # No usable packet, so h_get_packet doesn't reuse stale data
