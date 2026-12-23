@@ -438,9 +438,9 @@ module Doocr
                               text("Intiface Port")
                               text_input(value: bpioport, placeholder: "12345") do |value|
                                 if value.to_i?
-                                  self.port = value
+                                  self.bpioport = value
                                 else
-                                  self.port = value.rchop
+                                  self.bpioport = value.rchop
                                 end
                               end
                             end
