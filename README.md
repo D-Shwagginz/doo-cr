@@ -26,6 +26,7 @@ action with the green checkmark, then scroll down and click on the name of the a
 - DeHackEd and BEX support
 - Multiple sprite and flat section support
 - Custom Mod API for use in Crystal
+- Intiface/Buttplug.io support
 
 ## Usage
 Running doo-cr will boot up a gui to help you configure doo-cr to your liking.

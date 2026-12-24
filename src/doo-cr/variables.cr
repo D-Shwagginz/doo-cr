@@ -5770,9 +5770,9 @@ module Doocr
   @@save_old_string = ""
 
   @@defaults = [CDoom::Default.new(name: "mouse_sensitivity", location: pointerof(@@mouse_sensitivity), defaultvalue: 5),
-                CDoom::Default.new(name: "sfx_volume", location: pointerof(@@snd_sfx_volume), defaultvalue: 5),
-                CDoom::Default.new(name: "music_volume", location: Doocr.snd_music_volume_ptr, defaultvalue: 5),
-                CDoom::Default.new(name: "show_messages", location: Doocr.show_messages_ptr, defaultvalue: 1),
+                CDoom::Default.new(name: "sfx_volume", location: pointerof(@@snd_sfx_volume), defaultvalue: 2),
+                CDoom::Default.new(name: "music_volume", location: pointerof(@@snd_music_volume), defaultvalue: 2),
+                CDoom::Default.new(name: "show_messages", location: pointerof(@@show_messages), defaultvalue: 1),
 
                 CDoom::Default.new(name: "key_right", location: pointerof(@@key_right), defaultvalue: CDoom::KEY_RIGHTARROW),
                 CDoom::Default.new(name: "key_left", location: pointerof(@@key_left), defaultvalue: CDoom::KEY_LEFTARROW),

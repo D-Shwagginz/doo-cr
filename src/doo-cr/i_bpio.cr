@@ -2,8 +2,8 @@ require "http/web_socket"
 require "json"
 
 module Doocr
-  BPIO_LOW_VIBRATE = 0.2
-  BPIO_MEDIUM_VIBRATE = 0.4
+  BPIO_LOW_VIBRATE         = 0.2
+  BPIO_MEDIUM_VIBRATE      = 0.4
   BPIO_MEDIUM_HIGH_VIBRATE = 0.6
 
   @@main_bpio : Buttplug?

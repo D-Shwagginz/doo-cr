@@ -873,7 +873,7 @@ module Doocr
       CDoom::ST_AMMOY,
       Doocr.tallnum.to_unsafe.as(CDoom::Patch**),
       Doocr.plyr.value.ammo.to_unsafe + Doocr.weaponinfo[Doocr.plyr.value.readyweapon.value].ammo.value,
-      Doocr.st_statusbaron_ptr,
+      pointerof(@@st_statusbaron),
       CDoom::ST_AMMOWIDTH)
 
     # the last weapon type
@@ -885,7 +885,7 @@ module Doocr
       CDoom::ST_HEALTHY,
       Doocr.tallnum.to_unsafe.as(CDoom::Patch**),
       pointerof(Doocr.plyr.value.@health),
-      Doocr.st_statusbaron_ptr,
+      pointerof(@@st_statusbaron),
       Doocr.tallpercent)
 
     # arms background
@@ -893,8 +893,8 @@ module Doocr
       CDoom::ST_ARMSBGX,
       CDoom::ST_ARMSBGY,
       Doocr.armsbg,
-      Doocr.st_notdeathmatch_ptr,
-      Doocr.st_statusbaron_ptr)
+      pointerof(@@st_notdeathmatch),
+      pointerof(@@st_statusbaron))
 
     # weapons owned
     6.times do |i|
@@ -903,7 +903,7 @@ module Doocr
         CDoom::ST_ARMSY + (i // 3) * CDoom::ST_ARMSYSPACE,
         Doocr.arms[i].to_unsafe,
         Doocr.plyr.value.weaponowned.to_unsafe + (i + 1),
-        Doocr.st_armson_ptr)
+        pointerof(@@st_armson))
     end
 
     # frags sum
@@ -911,8 +911,8 @@ module Doocr
       CDoom::ST_FRAGSX,
       CDoom::ST_FRAGSY,
       Doocr.tallnum.to_unsafe.as(CDoom::Patch**),
-      Doocr.st_fragscount_ptr,
-      Doocr.st_fragson_ptr,
+      pointerof(@@st_fragscount),
+      pointerof(@@st_fragson),
       CDoom::ST_FRAGSWIDTH)
 
     # faces
@@ -920,8 +920,8 @@ module Doocr
       CDoom::ST_FACESX,
       CDoom::ST_FACESY,
       Doocr.faces.to_unsafe.as(CDoom::Patch**),
-      Doocr.st_faceindex_ptr,
-      Doocr.st_statusbaron_ptr)
+      pointerof(@@st_faceindex),
+      pointerof(@@st_statusbaron))
 
     # armor percentage - should be colored later
     CDoom.stlib_init_percent(Doocr.w_armor.to_unsafe,
@@ -929,7 +929,7 @@ module Doocr
       CDoom::ST_ARMORY,
       Doocr.tallnum.to_unsafe.as(CDoom::Patch**),
       pointerof(Doocr.plyr.value.@armorpoints),
-      Doocr.st_statusbaron_ptr,
+      pointerof(@@st_statusbaron),
       Doocr.tallpercent)
 
     # keyboxes 0-2
@@ -938,21 +938,21 @@ module Doocr
       CDoom::ST_KEY0Y,
       Doocr.keys.to_unsafe.as(CDoom::Patch**),
       Doocr.keyboxes.to_unsafe,
-      Doocr.st_statusbaron_ptr)
+      pointerof(@@st_statusbaron))
 
     CDoom.stlib_init_mult_icon(Doocr.w_keyboxes.to_unsafe + 1,
       CDoom::ST_KEY1X,
       CDoom::ST_KEY1Y,
       Doocr.keys.to_unsafe.as(CDoom::Patch**),
       Doocr.keyboxes.to_unsafe + 1,
-      Doocr.st_statusbaron_ptr)
+      pointerof(@@st_statusbaron))
 
     CDoom.stlib_init_mult_icon(Doocr.w_keyboxes.to_unsafe + 2,
       CDoom::ST_KEY2X,
       CDoom::ST_KEY2Y,
       Doocr.keys.to_unsafe.as(CDoom::Patch**),
       Doocr.keyboxes.to_unsafe + 2,
-      Doocr.st_statusbaron_ptr)
+      pointerof(@@st_statusbaron))
 
     # ammo count (all four kinds)
     CDoom.stlib_init_num(Doocr.w_ammo.to_unsafe,
@@ -960,7 +960,7 @@ module Doocr
       CDoom::ST_AMMO0Y,
       Doocr.shortnum.to_unsafe.as(CDoom::Patch**),
       Doocr.plyr.value.ammo.to_unsafe,
-      Doocr.st_statusbaron_ptr,
+      pointerof(@@st_statusbaron),
       CDoom::ST_AMMO0WIDTH)
 
     CDoom.stlib_init_num(Doocr.w_ammo.to_unsafe + 1,
@@ -968,7 +968,7 @@ module Doocr
       CDoom::ST_AMMO1Y,
       Doocr.shortnum.to_unsafe.as(CDoom::Patch**),
       Doocr.plyr.value.ammo.to_unsafe + 1,
-      Doocr.st_statusbaron_ptr,
+      pointerof(@@st_statusbaron),
       CDoom::ST_AMMO1WIDTH)
 
     CDoom.stlib_init_num(Doocr.w_ammo.to_unsafe + 2,
@@ -976,7 +976,7 @@ module Doocr
       CDoom::ST_AMMO2Y,
       Doocr.shortnum.to_unsafe.as(CDoom::Patch**),
       Doocr.plyr.value.ammo.to_unsafe + 2,
-      Doocr.st_statusbaron_ptr,
+      pointerof(@@st_statusbaron),
       CDoom::ST_AMMO2WIDTH)
 
     CDoom.stlib_init_num(Doocr.w_ammo.to_unsafe + 3,
@@ -984,7 +984,7 @@ module Doocr
       CDoom::ST_AMMO3Y,
       Doocr.shortnum.to_unsafe.as(CDoom::Patch**),
       Doocr.plyr.value.ammo.to_unsafe + 3,
-      Doocr.st_statusbaron_ptr,
+      pointerof(@@st_statusbaron),
       CDoom::ST_AMMO3WIDTH)
 
     # max ammo count (all four kinds)
@@ -993,7 +993,7 @@ module Doocr
       CDoom::ST_MAXAMMO0Y,
       Doocr.shortnum.to_unsafe.as(CDoom::Patch**),
       Doocr.plyr.value.maxammo.to_unsafe,
-      Doocr.st_statusbaron_ptr,
+      pointerof(@@st_statusbaron),
       CDoom::ST_MAXAMMO0WIDTH)
 
     CDoom.stlib_init_num(Doocr.w_maxammo.to_unsafe + 1,
@@ -1001,7 +1001,7 @@ module Doocr
       CDoom::ST_MAXAMMO1Y,
       Doocr.shortnum.to_unsafe.as(CDoom::Patch**),
       Doocr.plyr.value.maxammo.to_unsafe + 1,
-      Doocr.st_statusbaron_ptr,
+      pointerof(@@st_statusbaron),
       CDoom::ST_MAXAMMO1WIDTH)
 
     CDoom.stlib_init_num(Doocr.w_maxammo.to_unsafe + 2,
@@ -1009,7 +1009,7 @@ module Doocr
       CDoom::ST_MAXAMMO2Y,
       Doocr.shortnum.to_unsafe.as(CDoom::Patch**),
       Doocr.plyr.value.maxammo.to_unsafe + 2,
-      Doocr.st_statusbaron_ptr,
+      pointerof(@@st_statusbaron),
       CDoom::ST_MAXAMMO2WIDTH)
 
     CDoom.stlib_init_num(Doocr.w_maxammo.to_unsafe + 3,
@@ -1017,7 +1017,7 @@ module Doocr
       CDoom::ST_MAXAMMO3Y,
       Doocr.shortnum.to_unsafe.as(CDoom::Patch**),
       Doocr.plyr.value.maxammo.to_unsafe + 3,
-      Doocr.st_statusbaron_ptr,
+      pointerof(@@st_statusbaron),
       CDoom::ST_MAXAMMO3WIDTH)
   end
 

@@ -585,46 +585,6 @@ module Doocr
   class_property st_fragson : Int32 = 0
   class_property st_fragscount : Int32 = 0
 
-  def self.st_faceindex_ptr : Int32*
-    pointerof(@@st_faceindex)
-  end
-
-  def self.snd_music_volume_ptr : Int32*
-    pointerof(@@snd_music_volume)
-  end
-
-  def self.show_messages_ptr : Int32*
-    pointerof(@@show_messages)
-  end
-
-  def self.chat_on_ptr : Int32*
-    pointerof(@@chat_on)
-  end
-
-  def self.always_off_ptr : Int32*
-    pointerof(@@always_off)
-  end
-
-  def self.st_notdeathmatch_ptr : Int32*
-    pointerof(@@st_notdeathmatch)
-  end
-
-  def self.st_armson_ptr : Int32*
-    pointerof(@@st_armson)
-  end
-
-  def self.st_fragson_ptr : Int32*
-    pointerof(@@st_fragson)
-  end
-
-  def self.st_fragscount_ptr : Int32*
-    pointerof(@@st_fragscount)
-  end
-
-  def self.st_statusbaron_ptr : Int32*
-    pointerof(@@st_statusbaron)
-  end
-
   macro crystal_int_state(*names)
 		{% for name in names %}
 			@@{{name.id}} : Int32 = 0
@@ -1169,52 +1129,12 @@ module Doocr
   class_property setblocks : Int32 = 11
   class_property setdetail : Int32 = 0
   class_property detailshift : Int32 = 0
-  @@usemouse : Int32 = 1
-  @@usejoystick : Int32 = 0
-  @@crosshair : Int32 = 0
-  @@always_run : Int32 = 0
+  class_property usemouse : Int32 = 1
+  class_property usejoystick : Int32 = 0
+  class_property crosshair : Int32 = 0
+  class_property always_run : Int32 = 0
 
-  def self.usemouse
-    @@usemouse
-  end
-
-  def self.usemouse=(value : Int32)
-    @@usemouse = value
-  end
-
-  def self.usejoystick
-    @@usejoystick
-  end
-
-  def self.usejoystick=(value : Int32)
-    @@usejoystick = value
-  end
-
-  def self.crosshair
-    @@crosshair
-  end
-
-  def self.crosshair=(value : Int32)
-    @@crosshair = value
-  end
-
-  def self.always_run
-    @@always_run
-  end
-
-  def self.always_run=(value : Int32)
-    @@always_run = value
-  end
-
-  @@mouse_sensitivity : Int32 = 5
-
-  def self.mouse_sensitivity
-    @@mouse_sensitivity
-  end
-
-  def self.mouse_sensitivity=(value : Int32)
-    @@mouse_sensitivity = value
-  end
+  class_property mouse_sensitivity : Int32 = 5
 
   @@lnodes : Array(Array(Point)) = [] of Array(Point)
   @@castorder : Array(Castinfo) = Array.new(18) { Castinfo.new }

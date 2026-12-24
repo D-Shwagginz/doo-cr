@@ -313,11 +313,11 @@ module Doocr
 
     # create the chat widget
     CDoom.hulib_init_i_text(Doocr.w_chat.to_unsafe, CDoom::HU_MSGX, CDoom::HU_MSGY + CDoom::HU_MSGHEIGHT*(Doocr.hu_font[0].value.height.to_i16! + 1),
-      Doocr.hu_font.to_unsafe.as(CDoom::Patch**), CDoom::HU_FONTSTART, Doocr.chat_on_ptr)
+      Doocr.hu_font.to_unsafe.as(CDoom::Patch**), CDoom::HU_FONTSTART, pointerof(@@chat_on))
 
     # create the inputbuffer widgets
     CDoom::MAXPLAYERS.times do |i|
-      CDoom.hulib_init_i_text(Doocr.w_inputbuffer.to_unsafe + i, 0, 0, Pointer(Pointer(CDoom::Patch)).null, 0, Doocr.always_off_ptr)
+      CDoom.hulib_init_i_text(Doocr.w_inputbuffer.to_unsafe + i, 0, 0, Pointer(Pointer(CDoom::Patch)).null, 0, pointerof(@@always_off))
     end
 
     Doocr.headsupactive = 1
