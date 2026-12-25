@@ -4,6 +4,7 @@ CRYSTAL_FLAGS := -DRANGECHECK -DPRECOMPUTED
 EXEC := doo-cr
 OUTDIR := ./bin/pkg
 SIGN_ID ?= -
+LINUX_PKG_FILE := get_linux_packages.sh
 
 RELEASE ?= 0
 ifeq ($(RELEASE), 1)
@@ -38,8 +39,8 @@ ifeq ($(DETECTED_OS),Windows)
 	./rsrc/crymble/csfml3/lib/win32/csfml-graphics-3.dll \
 	./rsrc/crymble/csfml3/lib/win32/csfml-system-3.dll \
 	./rsrc/crymble/csfml3/lib/win32/csfml-window-3.dll
-	CHANGE_LIB_NAMES := 
-	CRYSTAL_LIBS := libiconv-2.dll libgc-1.dll libwinpthread-1.dll libpcre2-8-0.dll libstdc++-6.dll libgcc_s_seh-1.dll libcrypto-4-x64.dll
+	CHANGE_LIB_NAMES :=
+	CRYSTAL_LIBS := libiconv-2.dll libgc-1.dll libwinpthread-1.dll libpcre2-8-0.dll libstdc++-6.dll libgcc_s_seh-1.dll libcrypto-4-x64.dll libssl-4-x64.dll libz-1.dll
 	PREREQS := pacman -S --noconfirm mingw-w64-ucrt-x86_64-gcc \
             mingw-w64-ucrt-x86_64-crystal \
             mingw-w64-ucrt-x86_64-pkg-config \
@@ -66,9 +67,7 @@ else ifeq ($(DETECTED_OS),Linux)
 	CHANGE_LIB_NAMES := patchelf --replace-needed libADLMIDI.$(LIB_EXT).1 libADLMIDI.$(LIB_EXT) $(OUTDIR)/$(EXEC) && \
 	patchelf --replace-needed libraylib.$(LIB_EXT).600 libraylib.$(LIB_EXT) $(OUTDIR)/$(EXEC)
 	CRYSTAL_LIBS :=
-	PREREQS := sudo apt update && \
-	sudo apt install -y git libfuse2 wget make curl libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev xserver-xorg-dev && \
-	curl -fsSL https://crystal-lang.org/install.sh | sudo bash
+	PREREQS := ./$(LINUX_PKG_FILE)
 	CRYMBLE := -L$(CURRENT_DIR)/rsrc/crymble/sfml3/lib/linux -L$(CURRENT_DIR)/rsrc/crymble/csfml3/lib/linux -Wl,-rpath,\$$ORIGIN
 else ifeq ($(DETECTED_OS),macOS)
 	LIB_EXT := dylib
@@ -106,7 +105,7 @@ all: prereq libraylib.$(LIB_EXT) libADLMIDI.$(LIB_EXT) $(addprefix $(OUTDIR)/,$(
 	$(CHANGE_LIB_NAMES)
 	$(MAKE) package
 
-package: 
+package:
 ifeq ($(DETECTED_OS),macOS)
 	cp -Rf ./rsrc/doo-cr.app ./bin/
 	cp -f libraylib.dylib ./bin/doo-cr.app/Contents/Frameworks/
@@ -146,7 +145,7 @@ else ifeq ($(DETECTED_OS),Linux)
 	mv -f $(OUTDIR)/* $(OUTDIR)/..
 	mv -f ./doo-cr-*.AppImage $(OUTDIR)/doo-cr.AppImage
 	cp -f ./DOOM1.WAD $(OUTDIR)
-	
+
 else ifeq ($(DETECTED_OS),Windows)
 	cp -f ./DOOM1.WAD $(OUTDIR)
 	cp -f $(CRYMBLE_LIBS) $(OUTDIR)
@@ -186,10 +185,10 @@ $(OUTDIR)/$(1): $$(shell $(CRYSTAL_LIBRARY_PATH))/$(2)
 	-cp -f "$$(shell $(CRYSTAL_LIBRARY_PATH))/$(1)" "$(OUTDIR)/$(1)"
 endef
 
-$(foreach lib,$(CRYSTAL_LIBS),$(eval $(call COPY_LIB,$(lib)))) 
+$(foreach lib,$(CRYSTAL_LIBS),$(eval $(call COPY_LIB,$(lib))))
 
 libraylib.$(LIB_EXT):
-	test -d raylib || git clone --depth 1 --branch 6.0 --recursive https://github.com/raysan5/raylib 
+	test -d raylib || git clone --depth 1 --branch 6.0 --recursive https://github.com/raysan5/raylib
 	sed -i.bak 's/^    #define SUPPORT_SCREEN_CAPTURE          1/\/\/    #define SUPPORT_SCREEN_CAPTURE          1/' raylib/src/config.h
 	cd raylib && \
 	test -d build || mkdir build && \
